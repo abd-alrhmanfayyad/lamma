@@ -1,0 +1,128 @@
+<?php
+require_once __DIR__ . '/../includes/admin.php';
+
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+if (!$id) {
+    http_response_code(404);
+    exit(escapeHtml($lang['review_closed']));
+}
+
+$error = null;
+$reason = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $decision = formField('decision');
+    $reason = trim(formField('reason'));
+    try {
+        $error = $review->decide($id, $decision, $reason, formField('version'));
+        if ($error === null || $error === 'review_closed') {
+            $_SESSION['listing_review_notice'] = $error ?? 'review_' . $decision;
+            header('Location: properties.php', true, 303);
+            exit;
+        }
+    } catch (Throwable $exception) {
+        error_log($exception->getMessage());
+        $error = 'review_failed';
+    }
+    http_response_code($error === 'review_changed' ? 409 : 422);
+}
+
+$details = $review->getDetails($id);
+if (!$details) {
+    http_response_code(404);
+    exit(escapeHtml($lang['review_closed']));
+}
+
+$place = $details['place'];
+$photos = $details['photos'];
+$galleryClass = 'review-photos';
+$filters = ['id' => $id];
+$pageTitle = $lang['open_review'];
+require __DIR__ . '/../includes/header.php';
+?>
+<main class="host-page">
+    <a class="back" href="properties.php"><?= $lang['review_listings'] ?></a>
+    <h1><?= escapeHtml($place["name_$locale"]) ?></h1>
+    <p class="muted">
+        <?= escapeHtml($place["category_$locale"]) ?> · <?= (int) $place['capacity'] ?> <?= $lang['guests'] ?>
+        · <?= $lang['listing_owner'] ?> <bdi><?= escapeHtml($place['owner_name'] ?? $lang['no_owner']) ?></bdi>
+    </p>
+    <span class="status pending"><?= $lang['pending'] ?></span>
+    <?php if (!$place['is_active']): ?>
+        <span class="status"><?= $lang['inactive'] ?></span>
+    <?php endif; ?>
+
+    <?php if ($error): ?>
+        <p class="notice" role="alert"><?= $lang[$error] ?></p>
+    <?php endif; ?>
+    <div class="review-layout">
+        <div class="review-details">
+            <section>
+                <h2><?= $lang['photos'] ?></h2>
+                <?php if ($photos): ?>
+                    <?php require __DIR__ . '/../includes/property-photos.php'; ?>
+                <?php else: ?>
+                    <p class="muted"><?= $lang['review_no_photos'] ?></p>
+                <?php endif; ?>
+            </section>
+            <section>
+                <h2><?= $lang['basics'] ?></h2>
+                <div class="pair">
+                    <?php foreach ([$locale, $locale === 'ar' ? 'en' : 'ar'] as $language): ?>
+                        <div class="review-copy" lang="<?= $language ?>" dir="<?= $language === 'ar' ? 'rtl' : 'ltr' ?>">
+                            <strong><?= escapeHtml($place["name_$language"]) ?></strong>
+                            <p class="muted"><?= escapeHtml($place["city_$language"] . ' · ' . $place["address_$language"]) ?></p>
+                            <p class="review-description"><?= escapeHtml($place["description_$language"]) ?></p>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            </section>
+            <section>
+                <h2><?= $lang['rates'] ?></h2>
+                <?php if (!$details['options']): ?>
+                    <p class="muted"><?= $lang['review_no_options'] ?></p>
+                <?php endif; ?>
+                <?php foreach ($details['options'] as $option): ?>
+                    <div class="review-rate">
+                        <strong><?= $lang[$option['booking_type']] ?> · <?= escapeHtml($option['price']) ?> <?= $lang['currency'] ?></strong>
+                        <span><?= $lang['check_in'] ?> <bdi><?= substr($option['check_in'], 0, 5) ?></bdi></span>
+                        <span><?= $lang[$option['booking_type'] === 'overnight' ? 'next_day' : 'check_out'] ?>
+                            <bdi><?= substr($option['check_out'], 0, 5) ?></bdi>
+                        </span>
+                    </div>
+                <?php endforeach; ?>
+                <p><?= $lang['deposit'] ?> <bdi><?= escapeHtml($place['deposit_percentage']) ?>%</bdi></p>
+            </section>
+            <section>
+                <h2><?= $lang['review_amenities'] ?></h2>
+                <?php if ($details['amenities']): ?>
+                    <ul class="review-amenities">
+                        <?php foreach ($details['amenities'] as $amenity): ?>
+                            <li><?= escapeHtml($amenity["name_$locale"]) ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php else: ?>
+                    <p class="muted"><?= $lang['review_no_amenities'] ?></p>
+                <?php endif; ?>
+            </section>
+        </div>
+
+        <aside class="review-actions" aria-labelledby="review-action-title">
+            <h2 id="review-action-title"><?= $lang['review_decision'] ?></h2>
+            <form method="post">
+                <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+                <input type="hidden" name="version" value="<?= $details['version'] ?>">
+                <button class="primary" name="decision" value="approved" type="submit"><?= $lang['approve_listing'] ?></button>
+            </form>
+            <form method="post">
+                <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
+                <input type="hidden" name="version" value="<?= $details['version'] ?>">
+                <label for="reason"><?= $lang['rejection_reason'] ?></label>
+                <textarea id="reason" name="reason" rows="4" maxlength="500" dir="auto"
+                          required><?= escapeHtml($reason) ?></textarea>
+                <button class="review-reject" name="decision" value="rejected" type="submit"><?= $lang['reject_listing'] ?></button>
+            </form>
+        </aside>
+    </div>
+</main>
+</body>
+</html>

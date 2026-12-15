@@ -1,0 +1,22 @@
+<?php
+return [
+    'account' => 'My account',
+    'logout' => 'Log out',
+    'name' => 'Name',
+    'email' => 'Email address',
+    'password' => 'Password',
+    'confirm' => 'Confirm password',
+    'bad_name' => 'Enter your name using up to 100 characters.',
+    'bad_email' => 'Check your email address.',
+    'bad_password' => 'Use at least 8 characters.',
+    'password_too_long' => 'Your password is too long. Try a shorter one.',
+    'invalid_password_character' => 'Your password contains an unsupported character.',
+    'mismatch' => 'The passwords do not match.',
+    'existing' => 'Unable to register with this email. Try logging in.',
+    'invalid' => 'Incorrect email or password.',
+    'expired' => 'This form has expired. Reload the page and try again.',
+    'welcome' => 'Welcome',
+    'new_here' => 'New here?',
+    'returning' => 'Already have an account?',
+    'back' => 'Browse stays',
+];

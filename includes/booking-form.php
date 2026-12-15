@@ -1,0 +1,105 @@
+<?php
+if (!isset($booking)) {
+    http_response_code(404);
+    exit;
+}
+?>
+<aside id="booking" class="stay-rates" aria-labelledby="stay-rate-heading">
+    <?php if ($summary): ?>
+        <h2 id="stay-rate-heading"><?= $lang['booking_summary'] ?> <bdi>#<?= (int) $summary['id'] ?></bdi></h2>
+        <p class="stay-status"><?= $lang['booking_status_' . $summary['status']] ?></p>
+        <dl class="stay-booking-details">
+            <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$summary['booking_type']] ?></dd></div>
+            <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['start_datetime'], 0, 16)) ?></bdi></dd></div>
+            <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['end_datetime'], 0, 16)) ?></bdi></dd></div>
+            <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $summary['guests_count'] ?></dd></div>
+            <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi><?= displayAmount($summary['total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+            <div><dt><?= $lang['stay_deposit'] ?></dt><dd><bdi><?= displayAmount($summary['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+            <div><dt><?= $lang['booking_expiry'] ?></dt><dd><bdi><?= escapeHtml($summary['expires_at']) ?></bdi></dd></div>
+        </dl>
+        <a class="stay-back" href="property.php?<?= escapeHtml(http_build_query(['id' => $id] + $search)) ?>#booking"><?= $lang['booking_back'] ?></a>
+    <?php else: ?>
+        <h2 id="stay-rate-heading"><?= $lang['place_rates'] ?></h2>
+        <?php if ($bookingError): ?>
+            <p class="stay-booking-error" role="alert"><?= $lang[$bookingError] ?></p>
+        <?php endif; ?>
+        <?php if (!$options): ?>
+            <p class="stay-muted"><?= $lang['no_rates'] ?></p>
+        <?php else: ?>
+            <?php
+            $optionsByType = array_column($options, null, 'booking_type');
+            $selected = $optionsByType[$choices['type'] ?? ''] ?? $options[0];
+            ?>
+            <p class="stay-muted"><?= $lang['whole_place'] ?></p>
+            <form class="stay-booking" method="post" action="property.php?<?= escapeHtml(http_build_query(['id' => $id] + $search)) ?>#booking">
+                <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                <fieldset>
+                    <legend class="stay-field-label"><?= $lang['booking_type'] ?></legend>
+                    <?php foreach ($options as $option): ?>
+                        <?php $overnight = $option['booking_type'] === 'overnight'; ?>
+                        <label class="stay-rate">
+                            <span class="stay-rate-top">
+                                <span class="stay-rate-name">
+                                    <input type="radio" name="type" value="<?= escapeHtml($option['booking_type']) ?>"
+                                           data-price="<?= displayAmount($option['price']) ?>"
+                                           data-deposit="<?= displayAmount($option['deposit_amount']) ?>"
+                                           <?= $selected['booking_type'] === $option['booking_type'] ? 'checked' : '' ?> required>
+                                    <?php icon($overnight ? 'moon' : 'sun'); ?> <?= $lang[$option['booking_type']] ?>
+                                </span>
+                                <strong><bdi><?= displayAmount($option['price']) ?></bdi> <?= $lang['jod'] ?></strong>
+                            </span>
+                            <span class="stay-rate-times">
+                                <span><?= $lang['check_in'] ?> <bdi><?= substr($option['check_in'], 0, 5) ?></bdi></span>
+                                <span><?= $lang[$overnight ? 'next_day' : 'check_out'] ?> <bdi><?= substr($option['check_out'], 0, 5) ?></bdi></span>
+                            </span>
+                        </label>
+                    <?php endforeach; ?>
+                </fieldset>
+                <label class="stay-field" data-native-date>
+                    <?= $lang['booking_date'] ?>
+                    <input type="date" name="date" min="<?= $today ?>" max="<?= $lastDate ?>"
+                           value="<?= escapeHtml($choices['date'] ?? '') ?>" required>
+                </label>
+                <section class="stay-calendar" aria-label="<?= $lang['booking_date'] ?>" hidden
+                         data-property="<?= (int) $id ?>"
+                         data-available="<?= $lang['calendar_available'] ?>"
+                         data-blocked="<?= $lang['calendar_blocked'] ?>"
+                         data-held="<?= $lang['calendar_held'] ?>"
+                         data-outside="<?= $lang['calendar_outside'] ?>"
+                         data-loading="<?= $lang['calendar_loading'] ?>"
+                         data-required="<?= $lang['calendar_required'] ?>"
+                         data-error="<?= $lang['calendar_error'] ?>">
+                    <div class="stay-calendar-selection">
+                        <strong><?= $lang['booking_date'] ?></strong>
+                        <bdi data-calendar-selection></bdi>
+                    </div>
+                    <div class="stay-calendar-heading">
+                        <button type="button" data-calendar-prev aria-label="<?= $lang['calendar_prev'] ?>"><?php icon($dir === 'rtl' ? 'right' : 'left'); ?></button>
+                        <strong data-calendar-month></strong>
+                        <button type="button" data-calendar-next aria-label="<?= $lang['calendar_next'] ?>"><?php icon($dir === 'rtl' ? 'left' : 'right'); ?></button>
+                    </div>
+                    <div class="stay-calendar-grid" data-calendar-days></div>
+                    <ul class="stay-calendar-legend">
+                        <?php foreach (['available', 'blocked', 'held', 'outside'] as $status): ?>
+                            <li class="stay-calendar-<?= $status ?>"><?= $lang['calendar_' . $status] ?></li>
+                        <?php endforeach; ?>
+                    </ul>
+                    <button class="stay-calendar-refresh" type="button" data-calendar-refresh><?= $lang['calendar_refresh'] ?></button>
+                </section>
+                <p class="stay-calendar-message" data-calendar-message role="status" hidden></p>
+                <label class="stay-field">
+                    <?= $lang['booking_guests'] ?>
+                    <input type="number" name="guests" min="1" max="<?= (int) $place['capacity'] ?>"
+                           value="<?= escapeHtml($choices['guests'] ?? '1') ?>" required>
+                </label>
+                <dl class="stay-booking-details" aria-live="polite">
+                    <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi data-booking-price><?= displayAmount($selected['price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                    <div><dt><?= $lang['stay_deposit'] ?> <bdi>(<?= displayAmount($place['deposit_percentage']) ?>%)</bdi></dt>
+                        <dd><bdi data-booking-deposit><?= displayAmount($selected['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                </dl>
+                <button class="stay-booking-submit" type="submit"><?= $lang[$user ? 'booking_submit' : 'booking_login'] ?></button>
+            </form>
+            <script src="assets/js/booking.js" defer></script>
+        <?php endif; ?>
+    <?php endif; ?>
+</aside>

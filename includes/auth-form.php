@@ -1,0 +1,50 @@
+<?php
+if (!isset($isRegister)) {
+    http_response_code(404);
+    exit;
+}
+?>
+<h1><?= escapeHtml($pageTitle) ?></h1>
+
+<?php if ($error !== null): ?>
+    <p role="alert"><?= escapeHtml($lang[$error]) ?></p>
+<?php endif; ?>
+<form method="post">
+    <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+
+    <?php if ($isRegister): ?>
+        <label for="name"><?= escapeHtml($lang['name']) ?></label>
+        <input id="name" name="name" autocomplete="name" dir="auto" required
+               maxlength="100" value="<?= escapeHtml($name) ?>">
+    <?php endif; ?>
+
+    <label for="email"><?= escapeHtml($lang['email']) ?></label>
+    <input id="email" type="email" name="email" autocomplete="username" dir="ltr"
+           maxlength="255" value="<?= escapeHtml($email) ?>" required>
+
+    <label for="password"><?= escapeHtml($lang['password']) ?></label>
+    <?php if ($isRegister): ?>
+        <input id="password" type="password" name="password" required
+               autocomplete="new-password" minlength="8" aria-describedby="hint">
+        <small id="hint"><?= escapeHtml($lang['bad_password']) ?></small>
+
+        <label for="confirm"><?= escapeHtml($lang['confirm']) ?></label>
+        <input id="confirm" type="password" name="confirm" autocomplete="new-password" required>
+    <?php else: ?>
+        <input id="password" type="password" name="password" autocomplete="current-password" required>
+    <?php endif; ?>
+
+    <button type="submit"><?= escapeHtml($pageTitle) ?></button>
+</form>
+<p>
+    <?php if ($isRegister): ?>
+        <?= escapeHtml($lang['returning']) ?>
+        <a href="login.php<?= escapeHtml($authSuffix) ?>"><?= escapeHtml($lang['login']) ?></a>
+    <?php else: ?>
+        <?= escapeHtml($lang['new_here']) ?>
+        <a href="register.php<?= escapeHtml($authSuffix) ?>"><?= escapeHtml($lang['register']) ?></a>
+    <?php endif; ?>
+</p>
+</main>
+</body>
+</html>
