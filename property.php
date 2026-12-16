@@ -53,7 +53,19 @@ if ($place) {
         unset($_SESSION['booking_draft']);
     }
 
+    $rebookId = filter_input(INPUT_GET, 'rebook', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($user && $rebookId && !$reservationId && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        $previous = $booking->findForUser($rebookId, (int) $user['id'], $id);
+        if ($previous && in_array($previous['status'], ['completed', 'cancelled', 'expired'], true)) {
+            $choices = [
+                'type' => $previous['booking_type'],
+                'guests' => (string) min((int) $place['capacity'], (int) $previous['guests_count']),
+            ];
+            $filters['rebook'] = $rebookId;
+        }
+    }
     if ($user && $reservationId) {
+        header('Cache-Control: no-store');
         $summary = $booking->findForUser($reservationId, (int) $user['id'], $id);
         if ($summary) {
             $filters['reservation'] = $reservationId;

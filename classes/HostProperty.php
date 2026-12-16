@@ -14,18 +14,37 @@ class HostProperty
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getByOwner(int $ownerId): array
+    public function hasListings(int $ownerId): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM properties WHERE owner_id = ? LIMIT 1');
+        $stmt->execute([$ownerId]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    public function countByOwner(int $ownerId): array
     {
         $stmt = $this->pdo->prepare(
+            "SELECT COUNT(*) AS total, COUNT(CASE WHEN approval_status = 'pending' THEN 1 END) AS pending
+             FROM properties WHERE owner_id = ?"
+        );
+        $stmt->execute([$ownerId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function getByOwner(int $ownerId, ?int $limit = null): array
+    {
+        $limitSql = $limit === null ? '' : " LIMIT $limit";
+        $stmt = $this->pdo->prepare(
             "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.capacity,
-                    p.approval_status, p.rejection_reason, p.is_active, p.booking_window_days, i.image_path,
+                    p.approval_status, p.rejection_reason, p.is_active, p.booking_window_days,
+                    (SELECT image_path FROM property_images WHERE property_id = p.id
+                     ORDER BY is_main DESC, id LIMIT 1) AS image_path,
                     c.name_ar AS category_ar, c.name_en AS category_en,
                     (SELECT MIN(price) FROM booking_options
                      WHERE property_id = p.id AND is_active = 1) AS price
              FROM properties p
              JOIN categories c ON c.id = p.category_id
-             LEFT JOIN property_images i ON i.property_id = p.id AND i.is_main = 1
-             WHERE p.owner_id = ? ORDER BY p.id DESC"
+             WHERE p.owner_id = ? ORDER BY p.id DESC$limitSql"
         );
         $stmt->execute([$ownerId]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);

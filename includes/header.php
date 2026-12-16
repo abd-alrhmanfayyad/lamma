@@ -5,6 +5,30 @@ if (!isset($auth)) {
 }
 
 $currentUser = $user ?? $auth->currentUser();
+$lang = array_merge($lang, require __DIR__ . "/../languages/dashboard_$locale.php");
+$hostPanel = $hostPanel ?? false;
+$ownsPlace = false;
+if ($currentUser && !$hostPanel) {
+    require_once __DIR__ . '/../classes/HostProperty.php';
+    $ownsPlace = (new HostProperty($pdo))->hasListings((int) $currentUser['id']);
+}
+$isAdmin = $currentUser && $currentUser['role'] === 'admin';
+$primaryLinks = [];
+if ($hostPanel) {
+    $primaryLinks['back_browsing'] = 'index.php';
+} else {
+    if ($currentUser) {
+        $primaryLinks['my_reservations'] = 'my-reservations.php';
+    }
+    if ($isAdmin) {
+        $primaryLinks['admin_panel'] = 'admin/properties.php';
+    }
+    if ($ownsPlace && !$isAdmin) {
+        $primaryLinks['host_dashboard'] = 'host/dashboard.php';
+    } elseif (!$ownsPlace && (!$currentUser || $currentUser['can_list_properties'])) {
+        $primaryLinks['host'] = 'host/add-property.php';
+    }
+}
 $base = $base ?? '';
 $style = $style ?? ($isHome ? 'home' : 'account');
 if (!empty($listingPage)) {
@@ -30,25 +54,29 @@ function icon(string $name): void
     <script src="<?= $base ?>assets/js/theme.js"></script>
     <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
     <link rel="stylesheet" href="<?= $base ?>assets/css/<?= $style ?>.css">
+    <?php if ($hostPanel): ?>
+        <link rel="stylesheet" href="<?= $base ?>assets/css/dashboard.css">
+    <?php endif; ?>
+    <?php if (($hostSection ?? '') === 'calendar.php'): ?>
+        <link rel="stylesheet" href="<?= $base ?>assets/css/host-calendar.css">
+        <script src="<?= $base ?>assets/js/host-calendar.js" defer></script>
+    <?php endif; ?>
     <?php if (!empty($photos)): ?>
         <link rel="stylesheet" href="<?= $base ?>assets/css/photo-viewer.css">
     <?php endif; ?>
     <script src="<?= $base ?>assets/js/header.js" defer></script>
 </head>
 <body>
-<header class="navbar container">
-    <a class="brand" href="<?= $base ?>index.php" aria-label="<?= $lang['home'] ?>">
+<header class="navbar container <?= $hostPanel ? 'host-navbar' : '' ?>">
+    <a class="brand" href="<?= $base ?><?= $hostPanel ? 'host/dashboard.php' : 'index.php' ?>?lang=<?= $locale ?>" aria-label="<?= $lang[$hostPanel ? 'host_dashboard' : 'home'] ?>">
         <img src="<?= $base ?>assets/images/lamma.svg" width="52" height="46" alt="">
         <?= $lang['site_title'] ?>
     </a>
 
-    <?php if (!$currentUser || $currentUser['can_list_properties']): ?>
-        <a class="host-link" href="<?= $base ?>host/add-property.php">
-            <?php icon('host'); ?> <?= $lang['host'] ?>
-        </a>
-    <?php endif; ?>
-
-    <nav>
+    <nav class="header-actions">
+        <?php foreach ($primaryLinks as $label => $path): ?>
+            <a class="desktop header-link" href="<?= $base . $path ?>?lang=<?= $locale ?>"><?= $lang[$label] ?></a>
+        <?php endforeach; ?>
         <a class="language" href="?<?= escapeHtml(http_build_query($languageLink)) ?>" aria-label="<?= $lang['switch_language'] ?>">
             <?php icon('globe'); ?> <?= $locale === 'ar' ? 'EN' : 'عربي' ?>
         </a>
@@ -56,38 +84,42 @@ function icon(string $name): void
             <?php icon('moon'); icon('sun'); ?>
         </button>
         <?php if (!$currentUser): ?>
-            <a class="desktop" href="login.php<?= escapeHtml($authSuffix) ?>"><?= $lang['login'] ?></a>
-            <a class="desktop primary" href="register.php<?= escapeHtml($authSuffix) ?>"><?= $lang['register'] ?></a>
+            <a class="desktop" href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"><?= $lang['login'] ?></a>
+            <a class="desktop primary" href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"><?= $lang['register'] ?></a>
         <?php endif; ?>
 
-        <details class="menu <?= $currentUser ? '' : 'mobile-only' ?>">
+        <details class="menu <?= $currentUser ? '' : 'mobile-trigger' ?>">
             <summary aria-label="<?= $lang['menu'] ?>">
                 <?php if ($currentUser): ?>
                     <span class="avatar"><?= escapeHtml(mb_substr($currentUser['name'], 0, 1)) ?></span>
-                    <bdi><?= escapeHtml($currentUser['name']) ?></bdi>
+                    <bdi class="desktop"><?= escapeHtml($currentUser['name']) ?></bdi>
                     <?php icon('down'); ?>
                 <?php else: ?>
                     <?php icon('menu'); ?>
                 <?php endif; ?>
             </summary>
             <div class="dropdown">
+                <div class="mobile-menu">
+                    <?php foreach ($primaryLinks as $label => $path): ?>
+                        <a href="<?= $base . $path ?>?lang=<?= $locale ?>"><?= $lang[$label] ?></a>
+                    <?php endforeach; ?>
+                </div>
                 <?php if ($currentUser): ?>
+                    <div class="menu-identity">
+                        <strong dir="auto"><?= escapeHtml($currentUser['name']) ?></strong>
+                        <bdi><?= escapeHtml($currentUser['email']) ?></bdi>
+                    </div>
                     <a href="<?= $base ?>profile.php"><?= $lang['account'] ?></a>
-                    <a href="<?= $base ?>host/my-properties.php"><?= $lang['my_properties'] ?></a>
-                    <?php if ($currentUser['role'] === 'admin'): ?>
-                        <a href="<?= $base ?>admin/properties.php"><?= $lang['review_listings'] ?></a>
-                    <?php endif; ?>
-                    <?php if ($currentUser['can_list_properties']): ?>
-                        <a class="mobile-only" href="<?= $base ?>host/add-property.php"><?= $lang['host'] ?></a>
+                    <?php if ($isAdmin && $ownsPlace): ?>
+                        <a href="<?= $base ?>host/dashboard.php"><?= $lang['host_dashboard'] ?></a>
                     <?php endif; ?>
                     <form action="<?= $base ?>logout.php" method="post">
                         <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
                         <button><?= $lang['logout'] ?></button>
                     </form>
                 <?php else: ?>
-                    <a href="login.php<?= escapeHtml($authSuffix) ?>"><?= $lang['login'] ?></a>
-                    <a href="register.php<?= escapeHtml($authSuffix) ?>"><?= $lang['register'] ?></a>
-                    <a href="host/add-property.php"><?= $lang['host'] ?></a>
+                    <a href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"><?= $lang['login'] ?></a>
+                    <a href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"><?= $lang['register'] ?></a>
                 <?php endif; ?>
             </div>
         </details>

@@ -1,0 +1,52 @@
+.host-calendar-heading, .host-calendar-heading nav, .host-calendar-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+}
+.host-calendar-heading { justify-content: space-between; margin-block-end: 12px; }
+.host-calendar-heading h2 { margin: 0; }
+.host-calendar-heading a { color: var(--link); text-decoration: underline; }
+.host-calendar-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: clamp(3px, 1vw, 9px);
+}
+.host-calendar-weekday { text-align: center; color: var(--muted); font-weight: 700; }
+.host-calendar-grid a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 6px;
+    min-height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--calendar-fill, var(--surface));
+    color: var(--calendar-ink, var(--muted));
+    font-weight: 700;
+}
+.host-calendar-grid a[data-today] bdi { text-decoration: underline; text-underline-offset: 4px; }
+.host-calendar-grid a[aria-current] { outline: 2px solid var(--link); outline-offset: -2px; }
+.host-calendar-grid a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.host-calendar-legend { list-style: none; padding: 0; margin-block: 14px; }
+.host-calendar-legend li { display: inline-flex; align-items: center; gap: 5px; }
+.host-calendar-legend span {
+    background: var(--calendar-fill, var(--surface));
+    color: var(--calendar-ink, var(--muted));
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    min-width: 23px;
+    text-align: center;
+}
+.host-calendar [data-status="available"] { --calendar-fill: #e4f4e9; --calendar-ink: #20653d; }
+.host-calendar [data-status="confirmed"] { --calendar-fill: #fae3e4; --calendar-ink: #9d2733; }
+.host-calendar [data-status="held"] { --calendar-fill: #fff0d8; --calendar-ink: #914704; }
+.host-calendar [data-status="blocked"] { --calendar-fill: #4d5158; --calendar-ink: #fff; }
+.host-calendar [data-status="outside"] { --calendar-fill: #e9eaed; --calendar-ink: #49515c; }
+.host-calendar [data-status="past"] { opacity: .7; }
+[data-theme="dark"] .host-calendar [data-status="available"] { --calendar-fill: #20392a; --calendar-ink: #a9e3bd; }
+[data-theme="dark"] .host-calendar [data-status="confirmed"] { --calendar-fill: #48292e; --calendar-ink: #ffbac2; }
+[data-theme="dark"] .host-calendar [data-status="held"] { --calendar-fill: #42321e; --calendar-ink: #f4cf8d; }
+[data-theme="dark"] .host-calendar [data-status="blocked"] { --calendar-fill: #292c31; --calendar-ink: #e0e3e8; }
+[data-theme="dark"] .host-calendar [data-status="outside"] { --calendar-fill: #424750; --calendar-ink: #e8eaf0; }

@@ -115,6 +115,9 @@
 .stay-booking-details div { display: flex; gap: 4px 12px; justify-content: space-between; flex-wrap: wrap; }
 .stay-booking-details dd { margin: 0; font-weight: 700; }
 .stay-booking-error, .stay-status { color: var(--link); font-weight: 700; }
+.stay-payment-link { display: block; text-align: center; margin-block: 12px; text-decoration: none; }
+.stay-payment-link[hidden] { display: none; }
+#booking .payment-reference { overflow-wrap: anywhere; }
 .stay-booking-submit {
     min-height: 44px;
     padding: 8px 12px;

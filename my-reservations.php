@@ -1,0 +1,111 @@
+<?php
+require_once __DIR__ . '/includes/account.php';
+require_once __DIR__ . '/includes/property-display.php';
+require_once __DIR__ . '/classes/Reservation.php';
+
+header('Cache-Control: no-store');
+$filter = $_GET['filter'] ?? 'all';
+if (!in_array($filter, Reservation::listFilters(), true)) {
+    $filter = 'all';
+}
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+$user = $auth->currentUser();
+if (!$user) {
+    header('Location: login.php?' . http_build_query([
+        'next' => 'reservations', 'filter' => $filter, 'page' => $page, 'lang' => $locale,
+    ]), true, 303);
+    exit;
+}
+
+$lang = array_merge($lang, require __DIR__ . "/languages/booking_$locale.php",
+    require __DIR__ . "/languages/reservations_$locale.php");
+$booking = new Reservation($pdo, new Property($pdo));
+$clock = Property::bookingClock();
+$userId = (int) $user['id'];
+$pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / 10));
+$page = min($page, $pageCount);
+$reservations = $booking->getByUser($userId, $filter, $clock, $page);
+$filters = ['filter' => $filter, 'page' => $page];
+$listUrl = static fn (string $filter, int $page = 1): string => 'my-reservations.php?' . escapeHtml(
+    http_build_query(['filter' => $filter, 'page' => $page, 'lang' => $locale])
+);
+$style = 'reservations';
+$pageTitle = $lang['my_reservations'];
+require __DIR__ . '/includes/header.php';
+?>
+<main class="reservations-page container">
+    <h1><?= $pageTitle ?></h1>
+    <nav class="reservation-filters" aria-label="<?= $lang['reservation_filters'] ?>">
+        <?php foreach (Reservation::listFilters() as $tab): ?>
+            <a href="<?= $listUrl($tab) ?>" <?= $filter === $tab ? 'aria-current="page"' : '' ?>><?= $lang['reservation_filter_' . $tab] ?></a>
+        <?php endforeach; ?>
+    </nav>
+    <?php if (!$reservations): ?>
+        <section class="reservation-card reservation-empty">
+            <p><?= $lang['reservation_empty'] ?></p>
+            <a href="index.php?lang=<?= $locale ?>#results"><?= $lang['reservation_browse'] ?></a>
+        </section>
+    <?php endif; ?>
+    <div class="reservation-list">
+        <?php foreach ($reservations as $row): ?>
+            <?php
+            $id = (int) $row['id'];
+            $status = $row['status'];
+            $seconds = $status === 'pending' ? Reservation::secondsRemaining($row, $clock) : 0;
+            $pending = $status === 'pending' && !$row['payment_status'];
+            $details = 'payment.php?' . escapeHtml(http_build_query(['reservation' => $id, 'lang' => $locale]));
+            $place = 'property.php?' . escapeHtml(http_build_query(['id' => $row['property_id'], 'lang' => $locale]));
+            ?>
+            <article class="reservation-card" <?php if ($pending): ?>data-hold-seconds="<?= $seconds ?>"
+                data-hold-status="reservation-status-<?= $id ?>" data-hold-refresh<?php endif; ?>>
+                <img class="reservation-photo" src="<?= escapeHtml($row['image_path'] ?: 'assets/images/lamma.svg') ?>" alt="" loading="lazy">
+                <div class="reservation-body">
+                    <header>
+                        <div>
+                            <h2><?= escapeHtml($row["name_$locale"]) ?></h2>
+                            <p><?= escapeHtml($row["city_$locale"]) ?> · <bdi>#<?= $id ?></bdi></p>
+                        </div>
+                        <span id="reservation-status-<?= $id ?>" class="reservation-status" data-status="<?= $status ?>"><?= $lang['booking_status_' . $status] ?></span>
+                    </header>
+                    <dl class="reservation-data">
+                        <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$row['booking_type']] ?></dd></div>
+                        <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi></dd></div>
+                        <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi></dd></div>
+                        <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $row['guests_count'] ?></dd></div>
+                        <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_paid_amount', 'remaining_amount' => 'payment_remaining'] as $field => $label): ?>
+                            <div><dt><?= $lang[$label] ?></dt><dd><bdi><?= displayAmount($row[$field]) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                        <?php endforeach; ?>
+                    </dl>
+                    <?php if ($pending): ?>
+                        <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></bdi></p>
+                        <span hidden data-hold-expired><?= $lang['booking_status_expired'] ?></span>
+                    <?php endif; ?>
+                    <div class="reservation-actions">
+                        <?php if ($pending): ?>
+                            <a class="reservation-primary" data-hold-action href="<?= $details ?>"><?= $lang['payment_continue'] ?></a>
+                        <?php endif; ?>
+                        <?php if ($status !== 'expired'): ?>
+                            <a href="<?= $details ?>"><?= $lang[$status === 'confirmed' ? 'reservation_receipt' : 'reservation_details'] ?></a>
+                        <?php endif; ?>
+                        <?php if ($row['property_visible']): ?>
+                            <?php if (in_array($status, ['completed', 'cancelled', 'expired'], true)): ?>
+                                <a href="<?= $place ?>&amp;rebook=<?= $id ?>#booking"><?= $lang['reservation_rebook'] ?></a>
+                            <?php endif; ?>
+                            <a href="<?= $place ?>"><?= $lang['reservation_place'] ?></a>
+                        <?php endif; ?>
+                    </div>
+                </div>
+            </article>
+        <?php endforeach; ?>
+    </div>
+    <?php if ($pageCount > 1): ?>
+        <nav class="reservation-pages" aria-label="<?= $lang['reservation_pages'] ?>">
+            <?php if ($page > 1): ?><a href="<?= $listUrl($filter, $page - 1) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
+            <bdi><?= $page ?> / <?= $pageCount ?></bdi>
+            <?php if ($page < $pageCount): ?><a href="<?= $listUrl($filter, $page + 1) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
+        </nav>
+    <?php endif; ?>
+</main>
+<script src="assets/js/payment.js" defer></script>
+</body>
+</html>

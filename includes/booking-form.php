@@ -6,18 +6,37 @@ if (!isset($booking)) {
 ?>
 <aside id="booking" class="stay-rates" aria-labelledby="stay-rate-heading">
     <?php if ($summary): ?>
+        <?php
+        $remaining = Reservation::secondsRemaining($summary);
+        $status = $summary['status'] === 'pending' && $remaining === 0 ? 'expired' : $summary['status'];
+        ?>
         <h2 id="stay-rate-heading"><?= $lang['booking_summary'] ?> <bdi>#<?= (int) $summary['id'] ?></bdi></h2>
-        <p class="stay-status"><?= $lang['booking_status_' . $summary['status']] ?></p>
+        <p class="stay-status" id="booking-status"><?= $lang['booking_status_' . $status] ?></p>
         <dl class="stay-booking-details">
             <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$summary['booking_type']] ?></dd></div>
             <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['start_datetime'], 0, 16)) ?></bdi></dd></div>
             <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['end_datetime'], 0, 16)) ?></bdi></dd></div>
             <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $summary['guests_count'] ?></dd></div>
             <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi><?= displayAmount($summary['total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
-            <div><dt><?= $lang['stay_deposit'] ?></dt><dd><bdi><?= displayAmount($summary['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
-            <div><dt><?= $lang['booking_expiry'] ?></dt><dd><bdi><?= escapeHtml($summary['expires_at']) ?></bdi></dd></div>
+            <?php if (in_array($status, ['confirmed', 'completed'], true)): ?>
+                <?php require __DIR__ . '/payment-receipt.php'; ?>
+            <?php elseif ($status === 'pending'): ?>
+                <div><dt><?= $lang['stay_deposit'] ?></dt><dd><bdi><?= displayAmount($summary['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+            <?php endif; ?>
         </dl>
-        <a class="stay-back" href="property.php?<?= escapeHtml(http_build_query(['id' => $id] + $search)) ?>#booking"><?= $lang['booking_back'] ?></a>
+        <?php if ($status === 'pending' && !$summary['payment_status']): ?>
+            <div data-hold-seconds="<?= $remaining ?>" data-hold-status="booking-status">
+                <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($remaining, 60), $remaining % 60) ?></bdi></p>
+                <p data-hold-expired class="stay-status" role="status" hidden><?= $lang['booking_status_expired'] ?></p>
+                <a class="stay-booking-submit stay-payment-link" data-hold-action href="payment.php?reservation=<?= (int) $summary['id'] ?>"><?= $lang['payment_continue'] ?></a>
+            </div>
+            <script src="assets/js/payment.js" defer></script>
+        <?php endif; ?>
+        <?php if (in_array($status, ['confirmed', 'completed'], true)): ?>
+            <a class="stay-back" href="index.php"><?= $lang['home'] ?></a>
+        <?php else: ?>
+            <a class="stay-back" href="property.php?<?= escapeHtml(http_build_query(['id' => $id] + $search)) ?>#booking"><?= $lang['booking_back'] ?></a>
+        <?php endif; ?>
     <?php else: ?>
         <h2 id="stay-rate-heading"><?= $lang['place_rates'] ?></h2>
         <?php if ($bookingError): ?>

@@ -42,10 +42,44 @@ function formField(string $key): string
     return $value;
 }
 
-function authDestination(string $next): string
+function accountAuthQuery(array $query): array
 {
+    $next = $query['next'] ?? '';
+    if (!in_array($next, ['host', 'host-dashboard', 'host-properties', 'host-reservations', 'host-calendar', 'host-earnings', 'booking', 'reservations', 'payment'], true)) {
+        return [];
+    }
+    $keys = match ($next) {
+        'reservations' => ['filter', 'page'],
+        'payment' => ['reservation'],
+        'host-calendar' => ['property', 'type', 'month', 'day'],
+        'host-earnings' => ['property', 'period', 'month', 'page'],
+        default => [],
+    };
+    return ['next' => $next] + array_filter(array_intersect_key($query, array_flip($keys)), 'is_string');
+}
+
+function authDestination(array $query, string $locale): string
+{
+    $next = $query['next'] ?? '';
+    if (in_array($next, ['reservations', 'payment'], true)) {
+        unset($query['next']);
+        $path = $next === 'reservations' ? 'my-reservations.php' : 'payment.php';
+        return $path . '?' . http_build_query($query + ['lang' => $locale]);
+    }
     if ($next === 'host') {
         return 'host/add-property.php';
+    }
+    $hostPath = match ($next) {
+        'host-dashboard' => 'host/dashboard.php',
+        'host-properties' => 'host/my-properties.php',
+        'host-reservations' => 'host/reservations.php',
+        'host-calendar' => 'host/calendar.php',
+        'host-earnings' => 'host/earnings.php',
+        default => null,
+    };
+    if ($hostPath !== null) {
+        unset($query['next']);
+        return $hostPath . '?' . http_build_query($query + ['lang' => $locale]);
     }
     if ($next === 'booking' && isset($_SESSION['booking_draft'])) {
         return 'property.php?' . http_build_query($_SESSION['booking_draft']['filters']) . '#booking';

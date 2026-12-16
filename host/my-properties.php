@@ -1,4 +1,5 @@
 <?php
+$hostDestination = 'host-properties';
 require_once __DIR__ . '/../includes/host.php';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -20,13 +21,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $places = $host->getByOwner($user['id']);
 $pageTitle = $lang['my_properties'];
+$hostSection = 'my-properties.php';
 require __DIR__ . '/../includes/header.php';
+require __DIR__ . '/../includes/host-sidebar.php';
 ?>
 <main class="host-page">
     <div class="page-title">
         <h1><?= $pageTitle ?></h1>
         <?php if ($user['can_list_properties']): ?>
-            <a class="primary" href="add-property.php"><?= $lang['host'] ?></a>
+            <a class="primary" href="add-property.php"><?= $lang['host_add_property'] ?></a>
         <?php endif; ?>
     </div>
     <?php if (isset($_SESSION['listing_saved'])): ?>
@@ -55,8 +58,11 @@ require __DIR__ . '/../includes/header.php';
                     <?php endif; ?>
                     <h2><?= escapeHtml($place["name_$locale"]) ?></h2>
                     <p class="muted"><?= escapeHtml($place["category_$locale"]) ?> · <?= escapeHtml($place["city_$locale"]) ?> · <?= (int) $place['capacity'] ?> <?= $lang['guests'] ?></p>
-                    <?php if ($place['price']): ?>
+                    <?php if ($place['price'] !== null): ?>
                         <strong><?= $lang['from'] ?> <?= escapeHtml($place['price']) ?> <?= $lang['currency'] ?></strong>
+                    <?php endif; ?>
+                    <?php if ($place['approval_status'] === 'approved' && $place['is_active']): ?>
+                        <a class="edit-link" href="../property.php?id=<?= (int) $place['id'] ?>&amp;lang=<?= $locale ?>"><?= $lang['host_view_listing'] ?></a>
                     <?php endif; ?>
                     <?php if ($place['approval_status'] === 'rejected'): ?>
                         <p><?= escapeHtml($place['rejection_reason'] ?? '') ?></p>
@@ -78,5 +84,6 @@ require __DIR__ . '/../includes/header.php';
         <?php endforeach; ?>
     </div>
 </main>
+</div>
 </body>
 </html>

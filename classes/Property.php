@@ -200,11 +200,11 @@ class Property
             ? [$start, $end] : null;
     }
 
-    public function monthlyAvailability(int $id, DateTimeImmutable $month, array $option, DateTimeImmutable $clock, int $windowDays): array
+    public function monthlyAvailability(int $id, DateTimeImmutable $month, array $option, DateTimeImmutable $clock, int $windowDays, bool $hostView = false): array
     {
         $last = $month->modify('last day of this month');
         $firstInWindow = max($month, $clock->setTime(0, 0));
-        $lastInWindow = min($last, self::lastBookingDay($clock, $windowDays));
+        $lastInWindow = $hostView ? $last : min($last, self::lastBookingDay($clock, $windowDays));
         $conflicts = [];
         if ($firstInWindow <= $lastInWindow) {
             [$start] = $this->bookingPeriod($firstInWindow, $option);
@@ -214,7 +214,7 @@ class Property
         $days = [];
         for ($day = $month; $day <= $last; $day = $day->modify('+1 day')) {
             [$start, $end] = $this->bookingPeriod($day, $option);
-            $days[$day->format('Y-m-d')] = $this->periodStatus($day, $start, $end, $clock, $windowDays, $conflicts);
+            $days[$day->format('Y-m-d')] = $this->periodStatus($day, $start, $end, $clock, $windowDays, $conflicts, $hostView);
         }
         return $days;
     }
@@ -231,34 +231,43 @@ class Property
             "SELECT start_datetime, end_datetime, 'blocked' AS status FROM blocked_dates
              WHERE property_id = ? AND start_datetime < ? AND end_datetime > ?
              UNION ALL
-             SELECT r.start_datetime, r.end_datetime, IF(r.status = 'confirmed', 'blocked', 'held') AS status
+             SELECT r.start_datetime, r.end_datetime, IF(r.status = 'confirmed', 'confirmed', 'held') AS status
              FROM reservations r JOIN booking_options o ON o.id = r.booking_option_id
              WHERE o.property_id = ? AND r.start_datetime < ? AND r.end_datetime > ?
-             AND (r.status = 'confirmed' OR (r.status = 'pending' AND r.expires_at > ?))"
+             AND (r.status = 'confirmed' OR (r.status = 'pending' AND LEAST(r.expires_at, r.start_datetime) > ?))"
         );
         $stmt->execute([$id, $end, $start, $id, $end, $start, $clock->format('Y-m-d H:i:s')]);
         return ['closures' => $closures, 'ranges' => $stmt->fetchAll(PDO::FETCH_ASSOC)];
     }
 
-    private function periodStatus(DateTimeImmutable $day, string $start, string $end, DateTimeImmutable $clock, int $windowDays, array $conflicts): string
+    private function periodStatus(DateTimeImmutable $day, string $start, string $end, DateTimeImmutable $clock, int $windowDays, array $conflicts, bool $hostView = false): string
     {
-        if (!$this->inBookingWindow($day, $clock, $windowDays)) {
+        if ($hostView && $day < $clock->setTime(0, 0)) {
+            return 'past';
+        }
+        $inWindow = $this->inBookingWindow($day, $clock, $windowDays);
+        if (!$hostView && !$inWindow) {
             return 'outside';
         }
-        if ($start < $clock->format('Y-m-d H:i:s') || $end <= $start || in_array((int) $day->format('N') - 1, $conflicts['closures'], true)) {
-            return 'blocked';
-        }
-
-        $status = 'available';
+        $closed = $start <= $clock->format('Y-m-d H:i:s') || $end <= $start
+            || in_array((int) $day->format('N') - 1, $conflicts['closures'], true);
+        $held = false;
         foreach ($conflicts['ranges'] as $range) {
             if ($range['start_datetime'] < $end && $range['end_datetime'] > $start) {
-                if ($range['status'] === 'blocked') {
-                    return 'blocked';
+                if ($range['status'] === 'confirmed') {
+                    return $hostView ? 'confirmed' : 'blocked';
                 }
-                $status = 'held';
+                $closed = $closed || $range['status'] === 'blocked';
+                $held = $held || $range['status'] === 'held';
             }
         }
-        return $status;
+        if ($hostView && $held) {
+            return 'held';
+        }
+        if (!$inWindow) {
+            return 'outside';
+        }
+        return $closed ? 'blocked' : ($held ? 'held' : 'available');
     }
 
 }

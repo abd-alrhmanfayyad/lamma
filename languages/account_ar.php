@@ -1,5 +1,6 @@
 <?php
 return [
+    'my_reservations' => 'حجوزاتي',
     'account' => 'حسابي',
     'logout' => 'تسجيل الخروج',
     'name' => 'الاسم',

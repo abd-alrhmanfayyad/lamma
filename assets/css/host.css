@@ -210,3 +210,22 @@
     .rate-inputs label { font-size: 15px; }
     .review-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.host-filters input[type="month"] {
+    width: 100%;
+    min-height: 46px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 8px 10px;
+    background: var(--surface);
+    color: var(--text);
+}
+.host-earnings-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--soft);
+}
+.host-metrics.host-earnings-metrics { grid-template-columns: repeat(auto-fit, minmax(min(176px, 100%), 1fr)); }

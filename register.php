@@ -1,9 +1,8 @@
 <?php
 require_once __DIR__ . '/includes/account.php';
 
-$next = $_GET['next'] ?? '';
-$authQuery = in_array($next, ['host', 'booking'], true) ? ['next' => $next] : [];
-$destination = authDestination($authQuery['next'] ?? '');
+$authQuery = accountAuthQuery($_GET);
+$destination = authDestination($authQuery, $locale);
 $filters = $authQuery;
 
 if ($auth->currentUser() !== null) {

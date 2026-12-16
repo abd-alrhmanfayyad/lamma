@@ -1,0 +1,74 @@
+.payment-page {
+    width: min(100% - 32px, 960px);
+    margin: 32px auto 64px;
+    overflow-wrap: anywhere;
+}
+.payment-page h1 { margin-block: 0 20px; }
+.payment-layout {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    align-items: start;
+}
+.payment-card {
+    padding: clamp(16px, 3vw, 28px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    box-shadow: var(--shadow);
+}
+.payment-card h2 { margin-block-start: 0; }
+.payment-photo {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 12px;
+    margin-block-end: 16px;
+}
+.payment-details { margin-block: 16px; }
+.payment-details div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px 16px;
+    padding-block: 8px;
+    border-block-end: 1px solid var(--line);
+}
+.payment-details dt { color: var(--muted); }
+.payment-details dd { margin: 0; font-weight: 700; text-align: end; }
+.payment-reference { overflow-wrap: anywhere; }
+.payment-options { border: 0; margin: 0; min-width: 0; padding: 0; }
+.payment-options legend { font-weight: 700; margin-block-end: 8px; }
+.payment-option {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    margin-block-end: 8px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    cursor: pointer;
+}
+.payment-option:has(:checked) { background: var(--soft); border-color: var(--link); }
+.payment-option input { margin: 0; accent-color: var(--link); }
+.payment-option strong { margin-inline-start: auto; }
+.payment-notice { padding: 10px 12px; background: var(--soft); border-radius: 8px; }
+[data-countdown] { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--link); }
+.payment-actions { display: grid; gap: 8px; }
+.payment-actions button {
+    min-height: 44px;
+    padding: 10px;
+    color: var(--background);
+    background: var(--link);
+    border: 1px solid var(--link);
+    border-radius: 10px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+.payment-actions button[value="failure"] { color: var(--link); background: var(--surface); }
+.payment-link { display: inline-block; padding-block: 12px; color: var(--link); font-weight: 700; }
+@media (max-width: 700px) {
+    .payment-layout { grid-template-columns: minmax(0, 1fr); }
+}
+
+.payment-photo-fallback { object-fit: contain; padding: 24px; background: var(--soft); }

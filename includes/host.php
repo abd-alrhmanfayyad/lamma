@@ -2,14 +2,18 @@
 require_once __DIR__ . '/account.php';
 require_once __DIR__ . '/../classes/HostProperty.php';
 
+header('Cache-Control: no-store');
 $user = $auth->currentUser();
 if (!$user) {
-    header('Location: ../login.php?next=host');
+    $returnQuery = accountAuthQuery(['next' => $hostDestination ?? 'host'] + $_GET);
+    header('Location: ../login.php?' . http_build_query($returnQuery + ['lang' => $locale]));
     exit;
 }
 
 $base = '../';
 $isHome = false;
 $listingPage = true;
-$lang = array_merge($lang, require __DIR__ . "/../languages/host_$locale.php");
+$hostPanel = true;
+$lang = array_merge($lang, require __DIR__ . "/../languages/host_$locale.php",
+    require __DIR__ . "/../languages/dashboard_$locale.php");
 $host = new HostProperty($pdo);

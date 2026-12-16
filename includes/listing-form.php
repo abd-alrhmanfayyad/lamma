@@ -155,6 +155,7 @@ foreach ($existingPhotos as $photo) {
         </aside>
     </form>
 </main>
+</div>
 <script src="../assets/js/host.js"></script>
 </body>
 </html>

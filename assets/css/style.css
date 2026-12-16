@@ -104,11 +104,22 @@ a { color: inherit; text-decoration: none; }
 }
 .dropdown a, .dropdown button { padding: 10px; width: 100%; border-radius: 9px; }
 .dropdown a:hover, .dropdown button:hover { background: var(--soft); }
-.navbar .mobile-only { display: none; }
-@media (max-width: 800px) {
+.navbar .mobile-trigger, .mobile-menu { display: none; }
+.navbar .header-link { white-space: nowrap; }
+.dropdown { width: min(260px, 88vw); }
+.menu-identity {
+    display: grid;
+    gap: 2px;
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+    overflow-wrap: anywhere;
+}
+.menu-identity bdi { max-width: none; white-space: normal; color: var(--muted); font-size: .9em; }
+@media (max-width: 940px) {
     .navbar { min-height: 78px; padding: 0; }
-    .navbar .desktop, .navbar .host-link, .menu bdi { display: none; }
-    .navbar .mobile-only { display: flex; }
+    .navbar .desktop { display: none; }
+    .navbar .mobile-trigger, .mobile-menu { display: block; }
+    .mobile-menu { padding-bottom: 4px; border-bottom: 1px solid var(--line); }
     .navbar nav { gap: 6px; }
     #theme, .language, .menu summary { justify-content: center; min-width: 44px; }
     #theme { padding: 0; border: none; }

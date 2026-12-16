@@ -1,5 +1,6 @@
 <?php
 return [
+    'my_reservations' => 'My reservations',
     'account' => 'My account',
     'logout' => 'Log out',
     'name' => 'Name',

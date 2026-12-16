@@ -1,0 +1,131 @@
+<?php
+require_once __DIR__ . '/includes/account.php';
+require_once __DIR__ . '/includes/property-display.php';
+require_once __DIR__ . '/classes/Reservation.php';
+require_once __DIR__ . '/classes/Payment.php';
+
+header('Cache-Control: no-store');
+$reservationId = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$user = $auth->currentUser();
+if (!$user) {
+    header('Location: login.php?' . http_build_query([
+        'next' => 'payment', 'reservation' => $reservationId ?: '', 'lang' => $locale,
+    ]), true, 303);
+    exit;
+}
+$userId = (int) $user['id'];
+$property = new Property($pdo);
+$booking = new Reservation($pdo, $property);
+$summary = $reservationId ? $booking->findForUser($reservationId, $userId) : null;
+$lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php", require __DIR__ . "/languages/booking_$locale.php", require __DIR__ . "/languages/reservations_$locale.php");
+$payment = new Payment($pdo, $_SESSION['payment_signing_key'] ??= bin2hex(random_bytes(32)));
+$pageUrl = 'payment.php?' . http_build_query(['reservation' => $reservationId, 'lang' => $locale]);
+
+if (!$summary) {
+    http_response_code(404);
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $type = formField('payment_type');
+    $result = $payment->simulate($reservationId, $userId, formField('attempt'), $type, formField('outcome'));
+    $_SESSION['payment_notice'] = [
+        'reservation' => $reservationId, 'message' => $result, 'type' => $type === 'full' ? 'full' : null,
+    ];
+    header('Location: ' . $pageUrl, true, 303);
+    exit;
+}
+
+$notice = null;
+$previousType = null;
+if ($summary && ($_SESSION['payment_notice']['reservation'] ?? null) === $reservationId) {
+    $notice = $_SESSION['payment_notice']['message'];
+    $previousType = $_SESSION['payment_notice']['type'];
+    unset($_SESSION['payment_notice']);
+}
+$remaining = ($summary['status'] ?? null) === 'pending' ? Reservation::secondsRemaining($summary) : 0;
+$canPay = $summary && $summary['status'] === 'pending' && !$summary['payment_status'] && $remaining > 0;
+$placePhoto = $summary['image_path'] ?? null;
+$style = 'payment';
+$pageTitle = $lang['payment_title'];
+$filters = $reservationId ? ['reservation' => $reservationId] : [];
+require __DIR__ . '/includes/header.php';
+?>
+<main class="payment-page">
+    <a class="payment-link" href="my-reservations.php?lang=<?= $locale ?>"><?= $lang['my_reservations'] ?></a>
+    <h1><?= $canPay ? $pageTitle : $lang['reservation_details'] ?></h1>
+    <?php if (!$summary): ?>
+        <p><?= $lang['payment_unavailable'] ?></p>
+        <a class="payment-link" href="index.php"><?= $lang['home'] ?></a>
+    <?php else: ?>
+        <div class="payment-layout">
+            <section class="payment-card" aria-labelledby="payment-property">
+                <img class="payment-photo<?= $placePhoto ? '' : ' payment-photo-fallback' ?>" src="<?= escapeHtml($placePhoto ?: 'assets/images/lamma.svg') ?>" alt="">
+                <h2 id="payment-property"><?= escapeHtml($summary["name_$locale"]) ?></h2>
+                <p><?= escapeHtml($summary["city_$locale"]) ?></p>
+                <p><?= $lang['booking_summary'] ?> <bdi>#<?= $reservationId ?></bdi></p>
+                <dl class="payment-details">
+                    <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$summary['booking_type']] ?></dd></div>
+                    <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['start_datetime'], 0, 16)) ?></bdi></dd></div>
+                    <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['end_datetime'], 0, 16)) ?></bdi></dd></div>
+                    <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $summary['guests_count'] ?></dd></div>
+                    <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi><?= displayAmount($summary['total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                    <?php if ($canPay): ?>
+                        <div><dt><?= $lang['payment_paid_amount'] ?></dt><dd><bdi><?= displayAmount($summary['paid_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                    <?php endif; ?>
+                    <div><dt><?= $lang['reservation_created'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['created_at'] ?? '—', 0, 16)) ?></bdi></dd></div>
+                </dl>
+            </section>
+            <section class="payment-card" aria-labelledby="payment-status">
+                <h2 id="payment-status"><?= $lang['booking_status_' . ($remaining === 0 && $summary['status'] === 'pending' ? 'expired' : $summary['status'])] ?></h2>
+                <?php if ($notice && $notice !== 'payment_confirmed'): ?>
+                    <p class="payment-notice" role="status"><?= $lang[$notice] ?></p>
+                <?php endif; ?>
+                <?php if ($canPay): ?>
+                    <div data-hold-seconds="<?= $remaining ?>" data-hold-status="payment-status">
+                        <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($remaining, 60), $remaining % 60) ?></bdi></p>
+                        <p data-hold-expired role="status" hidden><?= $lang['booking_status_expired'] ?></p>
+                        <form method="post" action="<?= escapeHtml($pageUrl) ?>" data-hold-action>
+                            <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                            <input type="hidden" name="attempt" value="<?= escapeHtml($payment->issueAttempt($reservationId, $userId)) ?>">
+                            <?php
+                            $hasDeposit = Payment::depositAvailable($summary);
+                            $selected = $hasDeposit && $previousType !== 'full' ? 'deposit' : 'full';
+                            ?>
+                            <fieldset class="payment-options">
+                                <legend><?= $lang['payment_type_label'] ?></legend>
+                                <?php foreach ($hasDeposit ? ['deposit', 'full'] : ['full'] as $type): ?>
+                                    <?php $due = $summary[$type === 'deposit' ? 'deposit_amount' : 'total_price']; ?>
+                                    <label class="payment-option">
+                                        <input type="radio" name="payment_type" value="<?= $type ?>"
+                                            data-due="<?= displayAmount($due) ?>"
+                                            data-balance="<?= $type === 'deposit' ? displayAmount($summary['deposit_remaining']) : '0' ?>"
+                                            <?= $type === $selected ? 'checked' : '' ?>>
+                                        <?= $lang['payment_type_' . $type] ?>
+                                        <strong><bdi><?= displayAmount($due) ?></bdi> <?= $lang['jod'] ?></strong>
+                                    </label>
+                                <?php endforeach; ?>
+                            </fieldset>
+                            <dl class="payment-details" aria-live="polite">
+                                <div><dt><?= $lang['payment_due'] ?></dt><dd><bdi data-payment-due><?= displayAmount($summary[$selected === 'deposit' ? 'deposit_amount' : 'total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                                <div><dt><?= $lang['payment_remaining'] ?></dt><dd><bdi data-payment-balance><?= $selected === 'deposit' ? displayAmount($summary['deposit_remaining']) : '0' ?></bdi> <?= $lang['jod'] ?></dd></div>
+                            </dl>
+                            <p class="payment-notice"><?= $lang['payment_simulated'] ?></p>
+                            <div class="payment-actions">
+                                <button name="outcome" value="success"><?= $lang['payment_success_button'] ?></button>
+                                <button name="outcome" value="failure"><?= $lang['payment_failure_button'] ?></button>
+                            </div>
+                        </form>
+                    </div>
+                <?php else: ?>
+                    <dl class="payment-details"><?php require __DIR__ . '/includes/payment-receipt.php'; ?></dl>
+                <?php endif; ?>
+                <?php if ($summary['property_visible'] && in_array($summary['status'], ['expired', 'cancelled', 'completed'], true)): ?>
+                    <a class="payment-link" href="property.php?id=<?= (int) $summary['property_id'] ?>&amp;rebook=<?= $reservationId ?>&amp;lang=<?= $locale ?>#booking"><?= $lang['reservation_rebook'] ?></a>
+                <?php elseif ($summary['property_visible'] && $canPay): ?>
+                    <a class="payment-link" href="property.php?id=<?= (int) $summary['property_id'] ?>&amp;lang=<?= $locale ?>#booking"><?= $lang['booking_back'] ?></a>
+                <?php endif; ?>
+            </section>
+        </div>
+    <?php endif; ?>
+</main>
+<script src="assets/js/payment.js" defer></script>
+</body>
+</html>
