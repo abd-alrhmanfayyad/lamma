@@ -3,7 +3,9 @@ if (!isset($summary)) {
     http_response_code(404);
     exit;
 }
-if (!$summary['payments']) {
+if ($summary['status'] === 'cancelled') {
+    $receiptStatus = 'payment_cancelled_no_balance';
+} elseif (!$summary['payments']) {
     $receiptStatus = 'payment_no_record';
 } elseif (Payment::mills($summary['remaining_amount']) > 0) {
     $receiptStatus = 'payment_partially_paid';

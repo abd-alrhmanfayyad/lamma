@@ -93,7 +93,7 @@ class HostPayment
             );
             $stmt->execute([$reservationId, $propertyId]);
             $reservation = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!$reservation) {
+            if (!$reservation || $reservation['status'] === 'cancelled') {
                 return 'host_collection_unavailable';
             }
 

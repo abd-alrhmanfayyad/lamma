@@ -88,7 +88,7 @@ class Payment
             );
             $stmt->execute([$reservationId, $userId]);
             $reservation = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!$reservation) {
+            if (!$reservation || $reservation['status'] === 'cancelled') {
                 return 'payment_unavailable';
             }
 

@@ -29,6 +29,7 @@ return [
     'payment_declined' => 'The mock payment failed. You can try again before the hold expires.',
     'payment_error' => 'We couldn’t save the mock payment. Please try again.',
     'payment_status_label' => 'Payment status',
+    'payment_cancelled_no_balance' => 'No amount due',
     'payment_paid' => 'Paid',
     'payment_mock_paid' => 'Paid in simulation',
     'payment_no_record' => 'Payment record unavailable',

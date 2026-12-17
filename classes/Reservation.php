@@ -113,7 +113,8 @@ class Reservation
                        (SELECT image_path FROM property_images WHERE property_id = b.property_id
                         ORDER BY is_main DESC, id LIMIT 1) AS image_path,
                        pay.amount AS payment_amount, pay.payment_method, pay.currency, pay.paid_at,
-                       b.total_price - b.deposit_amount AS deposit_remaining
+                       CASE WHEN b.display_status = 'cancelled' THEN 0
+                            ELSE b.total_price - b.deposit_amount END AS deposit_remaining
                 FROM ($sql) b
                 LEFT JOIN payments pay ON pay.reservation_id = b.id AND pay.payment_status = 'paid'";
     }
@@ -146,7 +147,8 @@ class Reservation
             $booking['payment_status'] = $booking['payments'] ? 'paid' : null;
             $booking['paid_amount'] = Payment::money($booking['paid_mills']);
             $booking['simulated_amount'] = Payment::money($booking['simulated_mills']);
-            $booking['remaining_amount'] = Payment::money(max(0, Payment::mills($booking['total_price']) - $booking['paid_mills']));
+            $remaining = $booking['status'] === 'cancelled' ? 0 : max(0, Payment::mills($booking['total_price']) - $booking['paid_mills']);
+            $booking['remaining_amount'] = Payment::money($remaining);
             unset($booking['paid_mills'], $booking['simulated_mills']);
         }
         unset($booking);

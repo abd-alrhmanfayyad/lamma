@@ -3,6 +3,10 @@
         <?php
         $reservationId = (int) $row['id'];
         $paymentLink = 'payment.php?' . http_build_query(['reservation' => $reservationId, 'lang' => $locale]);
+        $cancellationLink = 'cancellation.php?' . http_build_query([
+            'reservation' => $reservationId, 'lang' => $locale,
+            'day' => $hostSection === 'calendar.php' ? $day : null,
+        ]);
         ?>
         <article class="host-booking" data-host-payment-card="<?= $reservationId ?>">
             <header>
@@ -45,6 +49,11 @@
                 <?php endif; ?>
                 <a class="host-payment-link" data-host-payment-open="history" aria-haspopup="dialog"
                     href="<?= escapeHtml($paymentLink . '&mode=history') ?>"><?= $lang['host_collection_history'] ?></a>
+                <?php if ($row['status'] === 'cancelled' || HostCancellation::canCancel($row, $clock)): ?>
+                    <a class="host-payment-link" href="<?= escapeHtml($cancellationLink) ?>"><?= $lang[
+                        $row['status'] === 'cancelled' ? 'host_cancel_details' : 'host_cancel_title'
+                    ] ?></a>
+                <?php endif; ?>
             </div>
         </article>
     <?php endforeach; ?>

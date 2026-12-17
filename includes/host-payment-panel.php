@@ -15,7 +15,9 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
     <p class="host-payment-context">
         <bdi class="host-payment-guest"><?= escapeHtml($reservation['guest_name'] ?? '—') ?></bdi>
         <span><bdi><?= escapeHtml($reservation["name_$locale"]) ?></bdi> ·
-            <bdi>#<?= $id ?></bdi> · <bdi><?= escapeHtml(substr($reservation['start_datetime'], 0, 16)) ?></bdi></span>
+            <bdi>#<?= $id ?></bdi> · <bdi><?= escapeHtml(substr($reservation['start_datetime'], 0, 16)) ?></bdi>
+            <?php if ($reservation['status'] === 'cancelled'): ?> · <?= $lang['booking_status_cancelled'] ?><?php endif; ?>
+        </span>
     </p>
     <?php if ($notice): ?>
         <p class="host-payment-message" role="<?= $success ? 'status' : 'alert' ?>" tabindex="-1"><?= $lang[$notice] ?></p>

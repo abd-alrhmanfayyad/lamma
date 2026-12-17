@@ -11,12 +11,14 @@ class HostEarnings
     public function totals(int $ownerId, ?int $propertyId = null, ?DateTimeImmutable $month = null): array
     {
         [$scope, $parameters] = $this->scope($ownerId, $propertyId, $month);
-        $stmt = $this->pdo->prepare("SELECT COALESCE(SUM(bookings.total_price), 0) AS total,
+        $stmt = $this->pdo->prepare("SELECT COALESCE(SUM(CASE WHEN bookings.status <> 'cancelled'
+                        THEN bookings.total_price ELSE 0 END), 0) AS total,
                     COALESCE(SUM(bookings.paid - bookings.simulated), 0) AS received,
                     COALESCE(SUM(bookings.simulated), 0) AS simulated,
-                    COALESCE(SUM(GREATEST(bookings.total_price - bookings.paid, 0)), 0) AS remaining
+                    COALESCE(SUM(CASE WHEN bookings.status <> 'cancelled'
+                        THEN GREATEST(bookings.total_price - bookings.paid, 0) ELSE 0 END), 0) AS remaining
             FROM (
-                SELECT r.total_price, COALESCE((SELECT SUM(pay.amount) FROM payments pay
+                SELECT r.status, r.total_price, COALESCE((SELECT SUM(pay.amount) FROM payments pay
                     WHERE pay.reservation_id = r.id AND pay.payment_status = 'paid' AND pay.currency = 'JOD'), 0) AS paid,
                     COALESCE((SELECT SUM(pay.amount) FROM payments pay
                     WHERE pay.reservation_id = r.id AND pay.payment_status = 'paid' AND pay.currency = 'JOD'
@@ -34,7 +36,7 @@ class HostEarnings
              LEFT JOIN users u ON u.id = r.user_id");
         $limit = self::PAGE_SIZE + 1;
         $offset = (min($page, intdiv(PHP_INT_MAX, self::PAGE_SIZE)) - 1) * self::PAGE_SIZE;
-        $stmt = $this->pdo->prepare("SELECT r.id, r.payment_type, r.booking_source, p.name_ar, p.name_en,
+        $stmt = $this->pdo->prepare("SELECT r.id, r.status, r.payment_type, r.booking_source, p.name_ar, p.name_en,
                    COALESCE(r.manual_guest_name, u.name) AS guest_name, pay.amount, pay.currency, pay.paid_at,
                    pay.payment_method, pay.transaction_id, pay.transfer_reference, pay.host_payment_notes
             $scope ORDER BY pay.paid_at DESC, pay.id DESC LIMIT $limit OFFSET $offset");
@@ -64,7 +66,7 @@ class HostEarnings
             JOIN booking_options o ON o.id = r.booking_option_id
             JOIN properties p ON p.id = o.property_id
             $joins
-            WHERE p.owner_id = ? AND r.status IN ('confirmed', 'completed')";
+            WHERE p.owner_id = ? AND r.status IN ('confirmed', 'completed', 'cancelled')";
         $parameters = [$ownerId];
         if ($propertyId !== null) {
             $sql .= ' AND p.id = ?';

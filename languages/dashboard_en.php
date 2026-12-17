@@ -107,7 +107,7 @@ return [
     'host_action_quote_changed' => 'Booking details changed. Review the updated reservation before confirming.',
     'host_action_review_expired' => 'Review the reservation again before confirming.',
     'host_action_failed' => 'The change could not be saved. Please try again.',
-    'host_earnings_payment_notice' => 'Simulated payments reduce booking balances. Actual payments received are shown separately.',
+    'host_earnings_payment_notice' => 'Actual receipts include payments retained from cancelled bookings. Simulated payments are shown separately.',
     'host_earnings_simulated' => 'Simulated payments',
     'host_collection_title' => 'Record payment',
     'host_collection_entry_step' => '1. Record payment',

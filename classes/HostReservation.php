@@ -82,7 +82,7 @@ class HostReservation
     {
         $ownerBookings = self::OWNER_BOOKINGS;
         $status = Reservation::displayStatusSql();
-        return "SELECT r.id, r.start_datetime, r.end_datetime, r.guests_count, r.total_price, r.expires_at,
+        return "SELECT r.id, p.id AS property_id, r.start_datetime, r.end_datetime, r.guests_count, r.total_price, r.expires_at,
                        p.name_ar, p.name_en, COALESCE(r.manual_guest_name, u.name) AS guest_name,
                        r.booking_source, r.manual_guest_phone, r.manual_notes, r.payment_type, o.booking_type, $status AS status
                 $ownerBookings
@@ -93,7 +93,8 @@ class HostReservation
 
     private function withAmounts(string $sql): string
     {
-        return "SELECT b.*, GREATEST(b.total_price - b.paid_amount, 0) AS remaining_amount
+        return "SELECT b.*, CASE WHEN b.status = 'cancelled' THEN 0
+                                 ELSE GREATEST(b.total_price - b.paid_amount, 0) END AS remaining_amount
                 FROM (SELECT bookings.*, COALESCE(
                     (SELECT SUM(amount) FROM payments WHERE reservation_id = bookings.id AND payment_status = 'paid'
                      AND currency = 'JOD'), 0

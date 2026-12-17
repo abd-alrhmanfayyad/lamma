@@ -107,7 +107,7 @@ return [
     'host_action_quote_changed' => 'تغيّرت تفاصيل الحجز. راجع التفاصيل المحدّثة قبل التأكيد.',
     'host_action_review_expired' => 'راجع الحجز من جديد قبل التأكيد.',
     'host_action_failed' => 'ما قدرنا نحفظ التغيير. جرّب مرة ثانية.',
-    'host_earnings_payment_notice' => 'الدفعات التجريبية بتنخصم من رصيد الحجز. الدفعات المستلمة فعلياً بتنعرض لحالها.',
+    'host_earnings_payment_notice' => 'المبالغ المستلمة فعلياً بتشمل اللي ضلّ من دفعات الحجوزات الملغية. الدفعات التجريبية بتنعرض لحالها.',
     'host_earnings_simulated' => 'الدفعات التجريبية',
     'host_collection_title' => 'تسجيل دفعة',
     'host_collection_entry_step' => '1. تسجيل دفعة',

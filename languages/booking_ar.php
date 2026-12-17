@@ -29,6 +29,7 @@ return [
     'payment_declined' => 'فشلت عملية الدفع التجريبية. بتقدر تجرّب مرة ثانية قبل ما تنتهي المهلة.',
     'payment_error' => 'ما قدرنا نحفظ عملية الدفع التجريبية. جرّب مرة ثانية.',
     'payment_status_label' => 'حالة الدفع',
+    'payment_cancelled_no_balance' => 'ما في مبلغ مستحق',
     'payment_paid' => 'مدفوع',
     'payment_mock_paid' => 'تمّ الدفع تجريبيًا',
     'payment_no_record' => 'سجل الدفع غير متاح',

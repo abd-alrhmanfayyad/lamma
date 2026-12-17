@@ -90,9 +90,14 @@ require __DIR__ . '/../includes/host-sidebar.php';
                                 <h3 dir="auto"><?= escapeHtml($payment["name_$locale"]) ?></h3>
                                 <p class="muted"><bdi>#<?= (int) $payment['id'] ?></bdi> · <?= $lang['host_guest'] ?> <bdi><?= escapeHtml($payment['guest_name']) ?></bdi></p>
                             </div>
-                            <?php if ($payment['booking_source'] === 'manual'): ?>
-                                <span class="host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
-                            <?php endif; ?>
+                            <div class="host-booking-badges">
+                                <?php if ($payment['booking_source'] === 'manual'): ?>
+                                    <span class="host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
+                                <?php endif; ?>
+                                <?php if ($payment['status'] === 'cancelled'): ?>
+                                    <span class="host-booking-status" data-status="cancelled"><?= $lang['booking_status_cancelled'] ?></span>
+                                <?php endif; ?>
+                            </div>
                         </header>
                         <?php require __DIR__ . '/../includes/host-payment-entry.php'; ?>
                     </article>
