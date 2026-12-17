@@ -130,3 +130,19 @@ a { color: inherit; text-decoration: none; }
     .language .icon, .menu .avatar + bdi + svg { display: none; }
     .navbar { gap: 4px; }
 }
+.guest-payment-history {
+    display: grid;
+    gap: 6px;
+    margin-block: 8px;
+    padding: 0;
+    list-style: none;
+}
+.guest-payment-history li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 14px;
+    padding-block: 8px;
+    border-block-start: 1px solid var(--line);
+}
+.reservation-payment-history summary { cursor: pointer; color: var(--link); font-weight: 700; }

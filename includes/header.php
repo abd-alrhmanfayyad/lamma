@@ -37,6 +37,7 @@ if (!empty($listingPage)) {
 $languageLink = $filters ?? [];
 $languageLink['lang'] = $locale === 'ar' ? 'en' : 'ar';
 $authSuffix = !empty($authQuery) ? '?' . http_build_query($authQuery) : '';
+$hostAsset = static fn (string $path): string => $base . $path . '?v=' . filemtime(__DIR__ . '/../' . $path);
 
 function icon(string $name): void
 {
@@ -55,11 +56,18 @@ function icon(string $name): void
     <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
     <link rel="stylesheet" href="<?= $base ?>assets/css/<?= $style ?>.css">
     <?php if ($hostPanel): ?>
-        <link rel="stylesheet" href="<?= $base ?>assets/css/dashboard.css">
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
     <?php endif; ?>
-    <?php if (($hostSection ?? '') === 'calendar.php'): ?>
-        <link rel="stylesheet" href="<?= $base ?>assets/css/host-calendar.css">
-        <script src="<?= $base ?>assets/js/host-calendar.js" defer></script>
+    <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php'], true)): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/host-payment.css') ?>">
+        <script src="<?= $hostAsset('assets/js/host-payment.js') ?>" defer></script>
+    <?php endif; ?>
+    <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php'], true)): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/host-calendar.css') ?>">
+        <script src="<?= $hostAsset('assets/js/host-calendar.js') ?>" defer></script>
+    <?php endif; ?>
+    <?php if (in_array($hostSection ?? '', ['my-properties.php', 'reservations.php', 'earnings.php'], true)): ?>
+        <script src="<?= $hostAsset('assets/js/host-filters.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($photos)): ?>
         <link rel="stylesheet" href="<?= $base ?>assets/css/photo-viewer.css">

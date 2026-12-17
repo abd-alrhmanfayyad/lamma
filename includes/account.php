@@ -51,7 +51,9 @@ function accountAuthQuery(array $query): array
     $keys = match ($next) {
         'reservations' => ['filter', 'page'],
         'payment' => ['reservation'],
-        'host-calendar' => ['property', 'type', 'month', 'day'],
+        'host-properties' => ['status'],
+        'host-reservations' => ['property', 'filter', 'page'],
+        'host-calendar' => ['property', 'type', 'month', 'day', 'open'],
         'host-earnings' => ['property', 'period', 'month', 'page'],
         default => [],
     };

@@ -31,9 +31,10 @@ class HostProperty
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }
 
-    public function getByOwner(int $ownerId, ?int $limit = null): array
+    public function getByOwner(int $ownerId, ?int $limit = null, ?string $status = null): array
     {
         $limitSql = $limit === null ? '' : " LIMIT $limit";
+        $statusSql = $status === null ? '' : ' AND p.approval_status = ?';
         $stmt = $this->pdo->prepare(
             "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.capacity,
                     p.approval_status, p.rejection_reason, p.is_active, p.booking_window_days,
@@ -44,10 +45,22 @@ class HostProperty
                      WHERE property_id = p.id AND is_active = 1) AS price
              FROM properties p
              JOIN categories c ON c.id = p.category_id
-             WHERE p.owner_id = ? ORDER BY p.id DESC$limitSql"
+             WHERE p.owner_id = ?$statusSql ORDER BY p.id DESC$limitSql"
+        );
+        $stmt->execute($status === null ? [$ownerId] : [$ownerId, $status]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function manualBookingPlaces(int $ownerId): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT p.id, p.name_ar, p.name_en FROM properties p
+             WHERE p.owner_id = ? AND p.approval_status = 'approved' AND p.is_active = 1
+               AND EXISTS (SELECT 1 FROM booking_options o WHERE o.property_id = p.id AND o.is_active = 1)
+             ORDER BY p.id DESC"
         );
         $stmt->execute([$ownerId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return array_column($stmt->fetchAll(PDO::FETCH_ASSOC), null, 'id');
     }
 
     public function findPending(int $id, int $ownerId): ?array

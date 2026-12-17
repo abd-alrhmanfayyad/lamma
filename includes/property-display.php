@@ -2,5 +2,8 @@
 
 function displayAmount(string $amount): string
 {
-    return rtrim(rtrim(number_format((float) $amount, 3, '.', ','), '0'), '.');
+    [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
+    $whole = preg_replace('/\B(?=(?:[0-9]{3})+(?![0-9]))/', ',', $whole);
+    $fraction = rtrim($fraction, '0');
+    return $whole . ($fraction === '' ? '' : '.' . $fraction);
 }

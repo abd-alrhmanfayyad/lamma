@@ -1,0 +1,173 @@
+.host-payment-modal-open { overflow: hidden; }
+
+.host-payment-dialog, .host-payment-page {
+    --payment-surface: var(--surface);
+    --payment-control: var(--surface);
+    --payment-tint: var(--soft);
+    --payment-secondary: #e9e9eb;
+    --payment-secondary-hover: #dbdbdf;
+    --payment-accent: #a72c22;
+    --payment-inset: clamp(14px, 4vw, 22px);
+    background: var(--payment-surface);
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+}
+[data-theme="dark"] :is(.host-payment-dialog, .host-payment-page) {
+    --payment-surface: #1e1f21;
+    --payment-control: #1d1e20;
+    --payment-tint: #2d2e31;
+    --payment-secondary: #414246;
+    --payment-secondary-hover: #505156;
+    --payment-accent: #93bfff;
+}
+.host-payment-dialog {
+    inline-size: min(560px, calc(100% - 20px));
+    max-block-size: min(92dvh, 780px);
+    padding: 0;
+    margin: auto;
+    box-shadow: var(--shadow);
+}
+.host-payment-dialog[open] { display: flex; flex-direction: column; }
+.host-payment-dialog::backdrop { background: rgb(10 11 15 / .72); }
+.host-payment-dialog [hidden], .host-payment-entry label[hidden] { display: none; }
+.host-payment-dialog-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px var(--payment-inset) 6px;
+}
+.host-payment-dialog-header h2 {
+    margin: 0;
+    font-size: clamp(22px, 4.8vw, 29px);
+    font-weight: 900;
+    line-height: 1.2;
+}
+.host-payment-dialog-header h2:focus { outline: none; }
+.host-payment-dialog-close {
+    display: grid;
+    place-items: center;
+    inline-size: 44px;
+    block-size: 44px;
+    border-radius: 10px;
+    background: var(--payment-tint);
+    font: 500 27px/1 sans-serif;
+}
+.host-payment-dialog-close:hover { background: var(--payment-secondary-hover); }
+.host-payment-dialog-body {
+    min-block-size: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    padding: 0 var(--payment-inset) 20px;
+}
+.host-payment-dialog-body:empty { padding: 0; }
+.host-payment-dialog-notice, .host-payment-dialog-footer { margin: 0; padding: 0 var(--payment-inset) 16px; }
+.host-payment-page { max-inline-size: 560px; padding: 16px var(--payment-inset); }
+
+.host-payment-panel, .host-payment-entry, .host-payment-review-form, .host-payment-history {
+    display: grid;
+    gap: 12px;
+}
+.host-payment-panel p { margin: 0; }
+.host-payment-context {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 12px;
+    color: var(--muted);
+    font-size: .86rem;
+    overflow-wrap: anywhere;
+}
+.host-payment-guest { font-weight: 700; font-size: 1.08rem; }
+.host-payment-message {
+    padding: 8px 12px;
+    border-inline-start: 3px solid var(--link);
+    border-radius: 6px;
+    background: var(--payment-tint);
+}
+.host-payment-balance {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--payment-tint);
+}
+.host-payment-panel dl { margin: 0; }
+.host-payment-panel dd { margin: 0; font-weight: 700; }
+
+.host-payment-field-pair {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(0, 1fr);
+    align-items: end;
+    gap: 12px;
+}
+.host-payment-entry label { display: grid; gap: 3px; min-inline-size: 0; font-weight: 700; }
+.host-payment-entry :is(input:not([type="hidden"]), select, textarea) {
+    inline-size: 100%;
+    min-inline-size: 0;
+    min-block-size: 44px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 6px 9px;
+    background: var(--payment-control);
+    color: var(--text);
+    font: inherit;
+    font-weight: 500;
+}
+.host-payment-entry textarea { min-block-size: 56px; line-height: 1.35; resize: vertical; }
+
+.host-payment-review > div {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px 12px;
+    padding: 7px 3px;
+    border-block-end: 1px solid var(--line);
+}
+.host-payment-review dd { text-align: end; overflow-wrap: anywhere; }
+.host-payment-review small { display: block; color: var(--muted); font-weight: 500; }
+.host-payment-notes { white-space: pre-wrap; }
+.host-payment-confirmation { display: flex; align-items: start; gap: 8px; cursor: pointer; }
+.host-payment-confirmation input {
+    inline-size: 18px;
+    block-size: 18px;
+    margin: 3px 0 0;
+    flex: none;
+    accent-color: var(--payment-accent);
+}
+.host-payment-buttons {
+    display: grid;
+    grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);
+    gap: 10px;
+}
+.host-payment-entry .primary, .host-payment-buttons button, .host-payment-dialog-footer .primary {
+    inline-size: 100%;
+    min-block-size: 46px;
+    padding: 8px 10px;
+    border-radius: 11px;
+    font-weight: 900;
+    line-height: 1.3;
+}
+.host-payment-entry .primary, .host-payment-buttons .primary, .host-payment-dialog-footer .primary { background: #c23428; }
+.host-payment-entry .primary:hover, .host-payment-buttons .primary:hover, .host-payment-dialog-footer .primary:hover { background: #a72c22; }
+.host-payment-secondary { background: var(--payment-secondary); }
+.host-payment-secondary:hover { background: var(--payment-secondary-hover); }
+.host-payment-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr));
+    gap: 7px 12px;
+}
+.host-payment-summary dt { color: var(--muted); }
+.host-payment-history .host-booking { padding: 10px; }
+.host-payment-history .host-booking dl { padding: 0; border: 0; }
+@media (max-width: 400px) {
+    .host-payment-dialog-header { padding-block-start: 10px; }
+    .host-payment-dialog-body { padding-block-end: 14px; }
+    .host-payment-panel, .host-payment-entry, .host-payment-review-form { gap: 10px; }
+    .host-payment-field-pair { gap: 8px; }
+    .host-payment-review > div { padding-block: 5px; }
+}

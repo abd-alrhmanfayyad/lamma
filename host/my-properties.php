@@ -2,6 +2,9 @@
 $hostDestination = 'host-properties';
 require_once __DIR__ . '/../includes/host.php';
 
+$status = ($_GET['status'] ?? '') === 'pending' ? 'pending' : null;
+$filters = ['status' => $status];
+
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'property_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     $days = Property::bookingWindowDays(formField('booking_window_days'));
@@ -15,23 +18,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
     $_SESSION['booking_window_notice'] = $notice;
-    header('Location: my-properties.php', true, 303);
+    header('Location: my-properties.php?' . http_build_query($filters + ['lang' => $locale]), true, 303);
     exit;
 }
 
-$places = $host->getByOwner($user['id']);
+$places = $host->getByOwner($user['id'], status: $status);
 $pageTitle = $lang['my_properties'];
 $hostSection = 'my-properties.php';
 require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/../includes/host-sidebar.php';
 ?>
-<main class="host-page">
+<main class="host-page dashboard-page">
     <div class="page-title">
         <h1><?= $pageTitle ?></h1>
         <?php if ($user['can_list_properties']): ?>
             <a class="primary" href="add-property.php"><?= $lang['host_add_property'] ?></a>
         <?php endif; ?>
     </div>
+    <form class="host-filters" method="get" data-host-filters>
+        <input type="hidden" name="lang" value="<?= $locale ?>">
+        <select name="status" aria-label="<?= escapeHtml($lang['host_approval_filter']) ?>">
+            <option value=""><?= $lang['host_all_properties'] ?></option>
+            <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>><?= $lang['host_awaiting'] ?></option>
+        </select>
+    </form>
     <?php if (isset($_SESSION['listing_saved'])): ?>
         <p class="notice" role="status"><?= $lang[$_SESSION['listing_saved'] === 'listing_updated' ? 'listing_updated' : 'submitted'] ?></p>
         <?php unset($_SESSION['listing_saved']); ?>
@@ -41,11 +51,11 @@ require __DIR__ . '/../includes/host-sidebar.php';
         <?php unset($_SESSION['booking_window_notice']); ?>
     <?php endif; ?>
     <?php if (!$places): ?>
-        <p class="muted"><?= $lang['no_listings'] ?></p>
+        <p class="muted"><?= $lang[$status === 'pending' ? 'host_no_pending_properties' : 'no_listings'] ?></p>
     <?php endif; ?>
     <div class="places">
         <?php foreach ($places as $place): ?>
-            <article>
+            <article id="property-<?= (int) $place['id'] ?>">
                 <?php if ($place['image_path']): ?>
                     <img src="../<?= escapeHtml($place['image_path']) ?>" alt="" loading="lazy">
                 <?php else: ?>

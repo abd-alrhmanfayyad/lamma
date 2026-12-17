@@ -21,6 +21,9 @@ if (!is_string($period) || !isset($periods[$period])) {
 $currentMonth = $clock->modify('first day of this month')->setTime(0, 0);
 $monthInput = $_GET['month'] ?? '';
 $customMonth = is_string($monthInput) && $monthInput < '9999' ? Property::bookingDate($monthInput . '-01') : null;
+if ($period === 'custom' && array_key_exists('month', $_GET) && !$customMonth) {
+    $period = 'all';
+}
 $month = match ($period) {
     'current' => $currentMonth,
     'previous' => $currentMonth->modify('-1 month'),
@@ -35,7 +38,7 @@ $hasNext = count($payments) > HostEarnings::PAGE_SIZE;
 if ($hasNext) {
     array_pop($payments);
 }
-$monthValue = ($customMonth ?? $currentMonth)->format('Y-m');
+$monthValue = $period === 'custom' ? $month->format('Y-m') : '';
 $filters = ['property' => $propertyId, 'period' => $period, 'month' => $monthValue, 'page' => $page];
 $pageUrl = static fn (int $number): string => '?' . escapeHtml(
     http_build_query(['page' => $number, 'lang' => $locale] + $filters)
@@ -46,32 +49,27 @@ require __DIR__ . '/../includes/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
     <h1><?= $pageTitle ?></h1>
-    <p class="host-earnings-notice"><?php icon('wallet'); ?> <?= $lang['payment_simulated'] ?></p>
-    <p class="muted"><?= $lang['host_earnings_filter_basis'] ?></p>
-    <form class="host-filters" method="get">
+    <form class="host-filters" method="get" data-host-filters>
         <input type="hidden" name="lang" value="<?= $locale ?>">
-        <label><?= $lang['place_name'] ?>
-            <select name="property">
-                <option value=""><?= $lang['host_all_properties'] ?></option>
-                <?php foreach ($places as $place): ?>
-                    <option value="<?= (int) $place['id'] ?>" <?= (int) $place['id'] === $propertyId ? 'selected' : '' ?>><?= escapeHtml($place["name_$locale"]) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <label><?= $lang['host_period'] ?>
-            <select name="period">
-                <?php foreach ($periods as $key => $label): ?>
-                    <option value="<?= $key ?>" <?= $key === $period ? 'selected' : '' ?>><?= $lang[$label] ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <label><?= $lang['host_month_year'] ?>
-            <input type="month" name="month" min="1000-01" max="9998-12" value="<?= $monthValue ?>">
-        </label>
-        <button class="primary" type="submit"><?= $lang['host_filter'] ?></button>
+        <select name="property" aria-label="<?= escapeHtml($lang['place_name']) ?>">
+            <option value=""><?= $lang['host_all_properties'] ?></option>
+            <?php foreach ($places as $place): ?>
+                <option value="<?= (int) $place['id'] ?>" <?= (int) $place['id'] === $propertyId ? 'selected' : '' ?>><?= escapeHtml($place["name_$locale"]) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <select name="period" aria-label="<?= escapeHtml($lang['host_period']) ?>">
+            <?php foreach ($periods as $key => $label): ?>
+                <option value="<?= $key ?>" <?= $key === $period ? 'selected' : '' ?>><?= $lang[$label] ?></option>
+            <?php endforeach; ?>
+        </select>
+        <input type="month" name="month" min="1000-01" max="9998-12" value="<?= $monthValue ?>"
+            aria-label="<?= escapeHtml($lang['host_month_year']) ?>">
     </form>
+    <p class="host-earnings-notice"><?php icon('wallet'); ?> <?= $lang['host_earnings_payment_notice'] ?></p>
+    <p class="muted"><?= $lang['host_earnings_filter_basis'] ?></p>
     <dl class="host-metrics host-earnings-metrics">
         <?php foreach (['total' => ['host_earnings_total', 'date'], 'received' => ['host_received', 'wallet'],
+            'simulated' => ['host_earnings_simulated', 'check'],
             'remaining' => ['host_remaining', 'overview']] as $field => [$label, $glyph]): ?>
             <div class="host-metric">
                 <dt><span class="metric-icon"><?php icon($glyph); ?></span><?= $lang[$label] ?></dt>
@@ -92,13 +90,11 @@ require __DIR__ . '/../includes/host-sidebar.php';
                                 <h3 dir="auto"><?= escapeHtml($payment["name_$locale"]) ?></h3>
                                 <p class="muted"><bdi>#<?= (int) $payment['id'] ?></bdi> · <?= $lang['host_guest'] ?> <bdi><?= escapeHtml($payment['guest_name']) ?></bdi></p>
                             </div>
+                            <?php if ($payment['booking_source'] === 'manual'): ?>
+                                <span class="host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
+                            <?php endif; ?>
                         </header>
-                        <dl>
-                            <div><dt><?= $lang['host_paid_at'] ?></dt><dd><bdi><?= escapeHtml($payment['paid_at'] ?? '—') ?></bdi></dd></div>
-                            <div><dt><?= $lang['payment_type_label'] ?></dt><dd><?= $lang['payment_type_' . $payment['payment_type']] ?? '—' ?></dd></div>
-                            <div><dt><?= $lang['payment_paid_amount'] ?></dt><dd><bdi><?= displayAmount($payment['amount']) ?></bdi> <?= $payment['currency'] === 'JOD' ? $lang['jod'] : escapeHtml($payment['currency']) ?></dd></div>
-                            <div><dt><?= $lang['host_payment_method'] ?></dt><dd><?= $payment['payment_method'] === 'mock' ? $lang['payment_title'] : escapeHtml($payment['payment_method'] ?? '—') ?></dd></div>
-                        </dl>
+                        <?php require __DIR__ . '/../includes/host-payment-entry.php'; ?>
                     </article>
                 <?php endforeach; ?>
             </div>

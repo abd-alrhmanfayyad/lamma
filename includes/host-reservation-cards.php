@@ -1,25 +1,51 @@
 <div class="host-bookings">
     <?php foreach ($reservations as $row): ?>
-        <article class="host-booking">
+        <?php
+        $reservationId = (int) $row['id'];
+        $paymentLink = 'payment.php?' . http_build_query(['reservation' => $reservationId, 'lang' => $locale]);
+        ?>
+        <article class="host-booking" data-host-payment-card="<?= $reservationId ?>">
             <header>
                 <div>
                     <h3 dir="auto"><?= escapeHtml($row["name_$locale"]) ?></h3>
-                    <p class="muted"><bdi>#<?= (int) $row['id'] ?></bdi> · <?= $lang['host_guest'] ?> <bdi><?= escapeHtml($row['guest_name']) ?></bdi></p>
+                    <p class="muted"><bdi>#<?= $reservationId ?></bdi> · <?= $lang['host_guest'] ?> <bdi><?= escapeHtml($row['guest_name'] ?? '—') ?></bdi></p>
                 </div>
-                <span class="host-booking-status" data-status="<?= escapeHtml($row['status']) ?>"><?= $lang['booking_status_' . $row['status']] ?></span>
+                <div class="host-booking-badges">
+                    <?php if ($row['booking_source'] === 'manual'): ?>
+                        <span class="host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
+                    <?php endif; ?>
+                    <span class="host-booking-status" data-status="<?= escapeHtml($row['status']) ?>"><?= $lang['booking_status_' . $row['status']] ?></span>
+                </div>
             </header>
             <dl>
                 <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$row['booking_type']] ?></dd></div>
                 <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $row['guests_count'] ?></dd></div>
+                <?php if ($row['booking_source'] === 'manual'): ?>
+                    <div><dt><?= $lang['host_action_phone'] ?></dt><dd><bdi><?= escapeHtml($row['manual_guest_phone'] ?? '') ?></bdi></dd></div>
+                    <?php if ($row['manual_notes']): ?>
+                        <div><dt><?= $lang['host_action_private_notes'] ?></dt><dd dir="auto"><?= escapeHtml($row['manual_notes']) ?></dd></div>
+                    <?php endif; ?>
+                <?php endif; ?>
                 <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi></dd></div>
                 <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi></dd></div>
                 <?php if (!empty($showHoldExpiry) && $row['status'] === 'pending' && $row['expires_at'] !== null): ?>
                     <div><dt><?= $lang['host_hold_expiry'] ?></dt><dd><bdi><?= escapeHtml(substr(min($row['expires_at'], $row['start_datetime']), 0, 16)) ?></bdi></dd></div>
                 <?php endif; ?>
                 <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_paid_amount', 'remaining_amount' => 'host_remaining'] as $field => $label): ?>
-                    <div><dt><?= $lang[$label] ?></dt><dd><bdi><?= displayAmount($row[$field]) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                    <div><dt><?= $lang[$label] ?></dt><dd><bdi data-payment-total="<?= $field ?>"><?= displayAmount($row[$field]) ?></bdi> <?= $lang['jod'] ?></dd></div>
                 <?php endforeach; ?>
+                <?php if (Payment::mills($row['simulated_amount']) > 0): ?>
+                    <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= displayAmount($row['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                <?php endif; ?>
             </dl>
+            <div class="host-payment-actions">
+                <?php if (HostPayment::canRecord($row)): ?>
+                    <a class="primary" data-host-payment-open="record" aria-haspopup="dialog"
+                        href="<?= escapeHtml($paymentLink) ?>"><?= $lang['host_collection_title'] ?></a>
+                <?php endif; ?>
+                <a class="host-payment-link" data-host-payment-open="history" aria-haspopup="dialog"
+                    href="<?= escapeHtml($paymentLink . '&mode=history') ?>"><?= $lang['host_collection_history'] ?></a>
+            </div>
         </article>
     <?php endforeach; ?>
 </div>

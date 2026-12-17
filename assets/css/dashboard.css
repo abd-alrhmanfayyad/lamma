@@ -37,18 +37,53 @@
 }
 .host-layout .host-page { width: 100%; margin: 0; }
 .host-layout .host-page h1 { margin-block: 0 8px; }
+.host-layout .host-page .host-booking-heading h1 { margin: 0; }
+.host-add-booking {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 12px;
+    max-width: 100%;
+}
+.host-add-booking .host-add-booking-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 8px 16px;
+    border-radius: 10px;
+    background: #c23428;
+    color: #fff;
+    font-weight: 700;
+    line-height: 1.25;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.host-add-booking-button .icon { width: 18px; height: 18px; }
+.host-add-booking .host-add-booking-button:hover { background: #a72c22; color: #fff; }
+.host-add-booking-button:focus-visible { outline: 2px solid var(--link); outline-offset: 3px; }
+.host-add-booking .host-add-booking-button:disabled { background: var(--soft); color: var(--muted); cursor: not-allowed; }
+.host-add-booking-destination { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 .host-metrics {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 14px;
     margin: 22px 0 32px;
 }
-.host-metric, .host-booking, .host-empty, .host-latest article {
+.host-metric, .host-booking, .host-empty, .host-latest .host-card-link {
     background: var(--surface);
     border: 1px solid var(--line);
     border-radius: 16px;
 }
 .host-metric { padding: 14px 16px; }
+.host-metric dl { margin: 0; }
+.host-card-link { display: block; min-width: 0; }
+.host-card-link:hover { border-color: var(--link); }
+.host-card-link:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 3px;
+}
 .metric-icon {
     display: grid;
     place-items: center;
@@ -100,9 +135,11 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
 }
-.host-latest article { overflow: hidden; }
-.host-latest article > div:last-child { padding: 12px; }
-.host-latest article p { margin: 8px 0 0; }
+.host-latest .host-card-link { overflow: hidden; }
+.host-latest .host-card-link > div:last-child { padding: 12px; }
+.host-latest .host-card-link p { margin: 8px 0 0; }
+.places article[id] { scroll-margin-block-start: 16px; }
+.places article:target { outline: 2px solid var(--link); outline-offset: 3px; }
 .host-latest img, .host-latest .no-photo { display: grid; width: 100%; aspect-ratio: 2; object-fit: cover; }
 .host-filters, .host-pages {
     display: flex;
@@ -111,14 +148,16 @@
     gap: 12px;
     margin-block: 16px;
 }
-.host-filters label { display: grid; gap: 4px; flex: 1 1 175px; min-width: 0; }
-.host-filters select {
-    width: 100%;
-    min-height: 46px;
+.host-filters { margin-block-start: 14px; }
+.host-filters :is(select, input[type="month"]) {
+    inline-size: min(100%, clamp(8.5rem, (100% - 12px) / 2, 12.5rem));
+    min-inline-size: 0;
+    min-block-size: 44px;
     border: 1px solid var(--line);
     border-radius: 10px;
-    padding: 8px 10px;
+    padding: 8px 12px;
     background: var(--surface);
+    font-weight: 700;
 }
 .host-pages { justify-content: center; }
 @media (min-width: 941px) {
@@ -137,3 +176,11 @@
     .host-metric { padding: 12px; }
     .host-latest { grid-template-columns: minmax(0, 1fr); }
 }
+
+.host-booking-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.host-booking dd { overflow-wrap: anywhere; }
+
+.host-payment-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block-start: 12px; }
+.host-payment-actions a, .host-payment-link { display: inline-flex; align-items: center; min-height: 44px; }
+.host-payment-actions [hidden] { display: none; }
+.host-payment-link { color: var(--link); text-decoration: underline; font-weight: 700; }

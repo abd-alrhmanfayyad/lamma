@@ -19,4 +19,7 @@ return [
     'reservation_previous_page' => 'Previous page',
     'reservation_next_page' => 'Next page',
     'reservation_created' => 'Booked on',
+    'reservation_payment_history' => 'Payment history',
+    'reservation_payment_clock' => 'Amman time',
+    'payment_partially_paid' => 'Partially paid',
 ];

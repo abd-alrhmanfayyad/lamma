@@ -3,13 +3,19 @@ if (!isset($summary)) {
     http_response_code(404);
     exit;
 }
+if (!$summary['payments']) {
+    $receiptStatus = 'payment_no_record';
+} elseif (Payment::mills($summary['remaining_amount']) > 0) {
+    $receiptStatus = 'payment_partially_paid';
+} elseif ($summary['paid_amount'] === $summary['simulated_amount']) {
+    $receiptStatus = 'payment_mock_paid';
+} else {
+    $receiptStatus = 'payment_paid';
+}
 ?>
-<?php if ($summary['payment_status'] === 'paid'): ?>
-    <div><dt><?= $lang['payment_type_label'] ?></dt><dd><?= $lang['payment_type_' . $summary['payment_type']] ?></dd></div>
+<div><dt><?= $lang['payment_status_label'] ?></dt><dd><?= $lang[$receiptStatus] ?></dd></div>
+<div><dt><?= $lang['payment_paid_amount'] ?></dt><dd><bdi><?= displayAmount($summary['paid_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+<?php if (Payment::mills($summary['simulated_amount']) > 0): ?>
+    <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= displayAmount($summary['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
 <?php endif; ?>
-<div><dt><?= $lang['payment_status_label'] ?></dt><dd><?= $lang[$summary['payment_status'] === 'paid' ? ($summary['payment_method'] === 'mock' ? 'payment_mock_paid' : 'payment_paid') : 'payment_no_record'] ?></dd></div>
-<?php if ($summary['payment_status'] === 'paid'): ?>
-    <div><dt><?= $lang['payment_reference'] ?></dt><dd class="payment-reference"><bdi><?= escapeHtml($summary['transaction_id'] ?? '—') ?></bdi></dd></div>
-<?php endif; ?>
-<div><dt><?= $lang['payment_paid_amount'] ?></dt><dd><bdi><?= displayAmount($summary['paid_amount']) ?></bdi> <?= escapeHtml(($summary['currency'] ?? 'JOD') === 'JOD' ? $lang['jod'] : $summary['currency']) ?></dd></div>
 <div><dt><?= $lang['payment_remaining'] ?></dt><dd><bdi><?= displayAmount($summary['remaining_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>

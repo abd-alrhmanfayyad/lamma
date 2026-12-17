@@ -19,4 +19,7 @@ return [
     'reservation_previous_page' => 'الصفحة السابقة',
     'reservation_next_page' => 'الصفحة التالية',
     'reservation_created' => 'تاريخ إنشاء الحجز',
+    'reservation_payment_history' => 'سجل الدفعات',
+    'reservation_payment_clock' => 'بتوقيت عمّان',
+    'payment_partially_paid' => 'مدفوع جزئياً',
 ];

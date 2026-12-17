@@ -7,36 +7,41 @@ $listingCounts = $host->countByOwner($ownerId);
 $bookingTotals = $hostReservations->summary($ownerId, $clock);
 $reservations = $hostReservations->upcoming($ownerId, $clock);
 $latest = $host->getByOwner($ownerId, 3);
+$dashboardUrl = static fn (string $path, array $query = []): string => escapeHtml(
+    $path . '?' . http_build_query($query + ['lang' => $locale])
+);
 $metrics = [
-    ['host_all_properties', 'host', (int) $listingCounts['total']],
-    ['host_checkins', 'date', $bookingTotals['upcoming']],
-    ['host_received', 'wallet', displayAmount($bookingTotals['received']) . ' ' . $lang['jod']],
-    ['host_awaiting', 'check', (int) $listingCounts['pending']],
+    ['host_all_properties', 'host', (int) $listingCounts['total'], $dashboardUrl('my-properties.php')],
+    ['host_checkins', 'date', $bookingTotals['upcoming'], $dashboardUrl('reservations.php', ['filter' => 'upcoming'])],
+    ['host_received', 'wallet', displayAmount($bookingTotals['received']) . ' ' . $lang['jod'], $dashboardUrl('earnings.php')],
+    ['host_awaiting', 'check', (int) $listingCounts['pending'], $dashboardUrl('my-properties.php', ['status' => 'pending'])],
 ];
 $pageTitle = $lang['host_dashboard'];
 $hostSection = 'dashboard.php';
 require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/../includes/host-sidebar.php';
 ?>
-<main class="host-page dashboard-page">
+<main class="host-page dashboard-page" data-host-dashboard>
     <div class="page-title">
         <h1><?= sprintf($lang['host_welcome'], '<bdi>' . escapeHtml($user['name']) . '</bdi>') ?></h1>
         <?php if ($user['can_list_properties']): ?>
             <a class="primary" href="add-property.php"><?= $lang['host_add_property'] ?></a>
         <?php endif; ?>
     </div>
-    <dl class="host-metrics">
-        <?php foreach ($metrics as [$label, $glyph, $value]): ?>
-            <div class="host-metric">
-                <dt><span class="metric-icon"><?php icon($glyph); ?></span><?= $lang[$label] ?></dt>
-                <dd><?= $value ?></dd>
-            </div>
+    <div class="host-metrics">
+        <?php foreach ($metrics as [$label, $glyph, $value, $url]): ?>
+            <a class="host-metric host-card-link" href="<?= $url ?>">
+                <dl>
+                    <dt><span class="metric-icon"><?php icon($glyph); ?></span><?= $lang[$label] ?></dt>
+                    <dd><?= $value ?></dd>
+                </dl>
+            </a>
         <?php endforeach; ?>
-    </dl>
+    </div>
     <section class="dashboard-section">
         <div class="section-title">
             <h2><?= $lang['host_checkins'] ?></h2>
-            <a href="reservations.php"><?= $lang['incoming_reservations'] ?></a>
+            <a href="<?= $dashboardUrl('reservations.php') ?>"><?= $lang['incoming_reservations'] ?></a>
         </div>
         <?php if ($reservations): ?>
             <?php require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
@@ -47,12 +52,18 @@ require __DIR__ . '/../includes/host-sidebar.php';
     <section class="dashboard-section">
         <div class="section-title">
             <h2><?= $lang['host_latest'] ?></h2>
-            <a href="my-properties.php"><?= $lang['my_properties'] ?></a>
+            <a href="<?= $dashboardUrl('my-properties.php') ?>"><?= $lang['my_properties'] ?></a>
         </div>
         <?php if ($latest): ?>
             <div class="host-latest">
                 <?php foreach ($latest as $place): ?>
-                    <article>
+                    <?php
+                    $placeId = (int) $place['id'];
+                    $url = $place['approval_status'] === 'approved' && $place['is_active']
+                        ? $dashboardUrl('../property.php', ['id' => $placeId])
+                        : $dashboardUrl('my-properties.php') . '#property-' . $placeId;
+                    ?>
+                    <a class="host-card-link" href="<?= $url ?>">
                         <?php if ($place['image_path']): ?>
                             <img src="../<?= escapeHtml($place['image_path']) ?>" alt="" loading="lazy">
                         <?php else: ?>
@@ -68,13 +79,14 @@ require __DIR__ . '/../includes/host-sidebar.php';
                                 <p><?= $lang['from'] ?> <bdi><?= displayAmount($place['price']) ?></bdi> <?= $lang['currency'] ?></p>
                             <?php endif; ?>
                         </div>
-                    </article>
+                    </a>
                 <?php endforeach; ?>
             </div>
         <?php else: ?>
             <p class="host-empty muted"><?= $lang['no_listings'] ?></p>
         <?php endif; ?>
     </section>
+    <?php require __DIR__ . '/../includes/host-payment-dialog.php'; ?>
 </main>
 </div>
 </body>

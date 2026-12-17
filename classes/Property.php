@@ -182,16 +182,16 @@ class Property
         return $day >= $clock->setTime(0, 0) && $day <= self::lastBookingDay($clock, $windowDays);
     }
 
-    private function bookingPeriod(DateTimeImmutable $day, array $option): array
+    public function bookingPeriod(DateTimeImmutable $day, array $option): array
     {
         $date = $day->format('Y-m-d');
         $endDate = $option['booking_type'] === 'overnight' ? $day->modify('+1 day')->format('Y-m-d') : $date;
         return [$date . ' ' . $option['check_in'], $endDate . ' ' . $option['check_out']];
     }
 
-    public function availablePeriod(int $id, DateTimeImmutable $day, array $option, DateTimeImmutable $clock, int $windowDays): ?array
+    public function availablePeriod(int $id, DateTimeImmutable $day, array $option, DateTimeImmutable $clock, ?int $windowDays): ?array
     {
-        if (!$this->inBookingWindow($day, $clock, $windowDays)) {
+        if ($windowDays !== null && !$this->inBookingWindow($day, $clock, $windowDays)) {
             return null;
         }
         [$start, $end] = $this->bookingPeriod($day, $option);
@@ -219,14 +219,18 @@ class Property
         return $days;
     }
 
-    private function availabilityConflicts(int $id, string $start, string $end, DateTimeImmutable $clock): array
+    public function weeklyClosureDays(int $id): array
     {
         $stmt = $this->pdo->prepare(
             'SELECT day_of_week FROM property_weekly_closures WHERE property_id = ?'
         );
         $stmt->execute([$id]);
-        $closures = array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+        return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+    }
 
+    public function availabilityConflicts(int $id, string $start, string $end, DateTimeImmutable $clock): array
+    {
+        $closures = $this->weeklyClosureDays($id);
         $stmt = $this->pdo->prepare(
             "SELECT start_datetime, end_datetime, 'blocked' AS status FROM blocked_dates
              WHERE property_id = ? AND start_datetime < ? AND end_datetime > ?
@@ -240,12 +244,12 @@ class Property
         return ['closures' => $closures, 'ranges' => $stmt->fetchAll(PDO::FETCH_ASSOC)];
     }
 
-    private function periodStatus(DateTimeImmutable $day, string $start, string $end, DateTimeImmutable $clock, int $windowDays, array $conflicts, bool $hostView = false): string
+    public function periodStatus(DateTimeImmutable $day, string $start, string $end, DateTimeImmutable $clock, ?int $windowDays, array $conflicts, bool $hostView = false): string
     {
         if ($hostView && $day < $clock->setTime(0, 0)) {
             return 'past';
         }
-        $inWindow = $this->inBookingWindow($day, $clock, $windowDays);
+        $inWindow = $windowDays === null || $this->inBookingWindow($day, $clock, $windowDays);
         if (!$hostView && !$inWindow) {
             return 'outside';
         }
@@ -263,6 +267,9 @@ class Property
         }
         if ($hostView && $held) {
             return 'held';
+        }
+        if ($hostView && $closed) {
+            return 'blocked';
         }
         if (!$inWindow) {
             return 'outside';

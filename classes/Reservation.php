@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/Property.php';
+require_once __DIR__ . '/Payment.php';
 
 class Reservation
 {
@@ -107,20 +107,50 @@ class Reservation
                 WHERE r.user_id = ?";
     }
 
-    private function withPaymentAndPhoto(string $sql): string
+    private function withPaymentsAndPhoto(string $sql): string
     {
         return "SELECT b.*, b.display_status AS status,
                        (SELECT image_path FROM property_images WHERE property_id = b.property_id
                         ORDER BY is_main DESC, id LIMIT 1) AS image_path,
-                       pay.transaction_id, pay.payment_status, pay.payment_method, pay.currency,
-                       COALESCE(pay.amount, 0) AS paid_amount,
-                       GREATEST(b.total_price - COALESCE(pay.amount, 0), 0) AS remaining_amount,
+                       pay.amount AS payment_amount, pay.payment_method, pay.currency, pay.paid_at,
                        b.total_price - b.deposit_amount AS deposit_remaining
                 FROM ($sql) b
-                LEFT JOIN payments pay ON pay.id = (
-                    SELECT id FROM payments WHERE reservation_id = b.id AND payment_status = 'paid'
-                    ORDER BY paid_at DESC, id DESC LIMIT 1
-                )";
+                LEFT JOIN payments pay ON pay.reservation_id = b.id AND pay.payment_status = 'paid'";
+    }
+
+    private function readWithPayments(PDOStatement $stmt): array
+    {
+        $bookings = [];
+        while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
+            $id = $row['id'];
+            if (!isset($bookings[$id])) {
+                $booking = $row;
+                unset($booking['payment_amount'], $booking['payment_method'], $booking['currency'], $booking['paid_at']);
+                $bookings[$id] = $booking + ['payments' => [], 'paid_mills' => 0, 'simulated_mills' => 0];
+            }
+            if ($row['payment_amount'] !== null) {
+                $bookings[$id]['payments'][] = [
+                    'amount' => $row['payment_amount'], 'currency' => $row['currency'],
+                    'method' => $row['payment_method'], 'paid_at' => $row['paid_at'],
+                ];
+                if ($row['currency'] === 'JOD') {
+                    $amount = Payment::mills($row['payment_amount']);
+                    $bookings[$id]['paid_mills'] += $amount;
+                    if ($row['payment_method'] === 'mock') {
+                        $bookings[$id]['simulated_mills'] += $amount;
+                    }
+                }
+            }
+        }
+        foreach ($bookings as &$booking) {
+            $booking['payment_status'] = $booking['payments'] ? 'paid' : null;
+            $booking['paid_amount'] = Payment::money($booking['paid_mills']);
+            $booking['simulated_amount'] = Payment::money($booking['simulated_mills']);
+            $booking['remaining_amount'] = Payment::money(max(0, Payment::mills($booking['total_price']) - $booking['paid_mills']));
+            unset($booking['paid_mills'], $booking['simulated_mills']);
+        }
+        unset($booking);
+        return array_values($bookings);
     }
 
     public static function listFilters(): array
@@ -149,16 +179,16 @@ class Reservation
     public function getByUser(int $userId, string $filter, DateTimeImmutable $clock, int $page): array
     {
         $offset = ($page - 1) * 10;
-        $sql = $this->withPaymentAndPhoto("SELECT * FROM ({$this->userRows()}) bookings {$this->listCondition($filter)}");
-        $stmt = $this->pdo->prepare("$sql
-            ORDER BY CASE b.display_status WHEN 'pending' THEN 0 WHEN 'confirmed' THEN 1 ELSE 2 END,
+        $order = "CASE b.display_status WHEN 'pending' THEN 0 WHEN 'confirmed' THEN 1 ELSE 2 END,
                      CASE WHEN b.display_status = 'pending' THEN LEAST(b.start_datetime, b.expires_at) END,
                      CASE WHEN b.display_status = 'confirmed' THEN b.start_datetime END,
                      CASE WHEN b.display_status NOT IN ('pending', 'confirmed') THEN b.start_datetime END DESC,
-                     b.id DESC
-            LIMIT 10 OFFSET $offset");
+                     b.id DESC";
+        $sql = $this->withPaymentsAndPhoto("SELECT * FROM ({$this->userRows()}) b {$this->listCondition($filter)}
+            ORDER BY $order LIMIT 10 OFFSET $offset");
+        $stmt = $this->pdo->prepare("$sql ORDER BY $order, pay.paid_at, pay.id");
         $stmt->execute([$clock->format('Y-m-d H:i:s'), $userId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return $this->readWithPayments($stmt);
     }
 
     public function findForUser(int $id, int $userId, ?int $propertyId = null): ?array
@@ -169,8 +199,8 @@ class Reservation
             $sql .= ' AND p.id = ?';
             $parameters[] = $propertyId;
         }
-        $stmt = $this->pdo->prepare($this->withPaymentAndPhoto($sql));
+        $stmt = $this->pdo->prepare($this->withPaymentsAndPhoto($sql) . ' ORDER BY pay.paid_at, pay.id');
         $stmt->execute($parameters);
-        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+        return $this->readWithPayments($stmt)[0] ?? null;
     }
 }

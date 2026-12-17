@@ -4,7 +4,8 @@ require_once __DIR__ . '/../includes/host.php';
 require_once __DIR__ . '/../includes/host-reservations.php';
 
 $statusLabels = [
-    'all' => 'reservation_filter_all',
+    'all' => 'host_all_reservations',
+    'upcoming' => 'host_checkins',
     'pending' => 'reservation_filter_pending',
     'confirmed' => 'reservation_filter_confirmed',
     'previous' => 'reservation_filter_previous',
@@ -28,6 +29,9 @@ if ($hasNext) {
     array_pop($reservations);
 }
 $filters = ['property' => $propertyId, 'filter' => $filter, 'page' => $page];
+$manualPlaces = $host->manualBookingPlaces($ownerId);
+$addBookingPropertyId = isset($manualPlaces[$propertyId]) ? $propertyId
+    : (count($manualPlaces) === 1 ? array_key_first($manualPlaces) : null);
 $pageUrl = static fn (int $number): string => '?' . escapeHtml(
     http_build_query(array_replace($filters, ['page' => $number, 'lang' => $locale]))
 );
@@ -37,25 +41,23 @@ require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/../includes/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
-    <h1><?= $pageTitle ?></h1>
-    <form class="host-filters" method="get">
+    <div class="page-title host-booking-heading">
+        <h1><?= $pageTitle ?></h1>
+        <?php require __DIR__ . '/../includes/host-add-booking.php'; ?>
+    </div>
+    <form class="host-filters" method="get" data-host-filters>
         <input type="hidden" name="lang" value="<?= $locale ?>">
-        <label><?= $lang['place_name'] ?>
-            <select name="property">
-                <option value=""><?= $lang['host_all_properties'] ?></option>
-                <?php foreach ($places as $place): ?>
-                    <option value="<?= (int) $place['id'] ?>" <?= (int) $place['id'] === $propertyId ? 'selected' : '' ?>><?= escapeHtml($place["name_$locale"]) ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <label><?= $lang['reservation_filters'] ?>
-            <select name="filter">
-                <?php foreach ($statusLabels as $value => $label): ?>
-                    <option value="<?= $value ?>" <?= $filter === $value ? 'selected' : '' ?>><?= $lang[$label] ?></option>
-                <?php endforeach; ?>
-            </select>
-        </label>
-        <button class="primary" type="submit"><?= $lang['host_filter'] ?></button>
+        <select name="property" aria-label="<?= escapeHtml($lang['place_name']) ?>">
+            <option value=""><?= $lang['host_all_properties'] ?></option>
+            <?php foreach ($places as $place): ?>
+                <option value="<?= (int) $place['id'] ?>" <?= (int) $place['id'] === $propertyId ? 'selected' : '' ?>><?= escapeHtml($place["name_$locale"]) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <select name="filter" aria-label="<?= escapeHtml($lang['reservation_filters']) ?>">
+            <?php foreach ($statusLabels as $value => $label): ?>
+                <option value="<?= $value ?>" <?= $filter === $value ? 'selected' : '' ?>><?= $lang[$label] ?></option>
+            <?php endforeach; ?>
+        </select>
     </form>
     <?php if ($reservations): ?>
         <?php require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
@@ -69,6 +71,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
             <?php if ($hasNext): ?><a href="<?= $pageUrl($page + 1) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
         </nav>
     <?php endif; ?>
+    <?php require __DIR__ . '/../includes/host-payment-dialog.php'; ?>
 </main>
 </div>
 </body>

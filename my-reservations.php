@@ -75,7 +75,17 @@ require __DIR__ . '/includes/header.php';
                         <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_paid_amount', 'remaining_amount' => 'payment_remaining'] as $field => $label): ?>
                             <div><dt><?= $lang[$label] ?></dt><dd><bdi><?= displayAmount($row[$field]) ?></bdi> <?= $lang['jod'] ?></dd></div>
                         <?php endforeach; ?>
+                        <?php if (Payment::mills($row['simulated_amount']) > 0): ?>
+                            <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= displayAmount($row['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                        <?php endif; ?>
                     </dl>
+                    <?php if ($row['payments']): ?>
+                        <details class="reservation-payment-history">
+                            <summary><?= $lang['reservation_payment_history'] ?></summary>
+                            <p><?= $lang['reservation_payment_clock'] ?></p>
+                            <?php $guestPayments = $row['payments']; require __DIR__ . '/includes/guest-payment-history.php'; ?>
+                        </details>
+                    <?php endif; ?>
                     <?php if ($pending): ?>
                         <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></bdi></p>
                         <span hidden data-hold-expired><?= $lang['booking_status_expired'] ?></span>
@@ -85,7 +95,7 @@ require __DIR__ . '/includes/header.php';
                             <a class="reservation-primary" data-hold-action href="<?= $details ?>"><?= $lang['payment_continue'] ?></a>
                         <?php endif; ?>
                         <?php if ($status !== 'expired'): ?>
-                            <a href="<?= $details ?>"><?= $lang[$status === 'confirmed' ? 'reservation_receipt' : 'reservation_details'] ?></a>
+                            <a href="<?= $details ?>"><?= $lang[$row['payments'] ? 'reservation_receipt' : 'reservation_details'] ?></a>
                         <?php endif; ?>
                         <?php if ($row['property_visible']): ?>
                             <?php if (in_array($status, ['completed', 'cancelled', 'expired'], true)): ?>

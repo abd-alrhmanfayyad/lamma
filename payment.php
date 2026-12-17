@@ -116,6 +116,11 @@ require __DIR__ . '/includes/header.php';
                     </div>
                 <?php else: ?>
                     <dl class="payment-details"><?php require __DIR__ . '/includes/payment-receipt.php'; ?></dl>
+                    <?php if ($summary['payments']): ?>
+                        <h3><?= $lang['reservation_payment_history'] ?></h3>
+                        <p><?= $lang['reservation_payment_clock'] ?></p>
+                        <?php $guestPayments = $summary['payments']; require __DIR__ . '/includes/guest-payment-history.php'; ?>
+                    <?php endif; ?>
                 <?php endif; ?>
                 <?php if ($summary['property_visible'] && in_array($summary['status'], ['expired', 'cancelled', 'completed'], true)): ?>
                     <a class="payment-link" href="property.php?id=<?= (int) $summary['property_id'] ?>&amp;rebook=<?= $reservationId ?>&amp;lang=<?= $locale ?>#booking"><?= $lang['reservation_rebook'] ?></a>
