@@ -7,8 +7,9 @@ if (!isset($booking)) {
 <aside id="booking" class="stay-rates" aria-labelledby="stay-rate-heading">
     <?php if ($summary): ?>
         <?php
-        $remaining = Reservation::secondsRemaining($summary);
+        $remaining = $summary['status'] === 'pending' ? Reservation::secondsRemaining($summary) : 0;
         $status = $summary['status'] === 'pending' && $remaining === 0 ? 'expired' : $summary['status'];
+        $showReceipt = in_array($status, ['confirmed', 'ongoing', 'completed'], true);
         ?>
         <h2 id="stay-rate-heading"><?= $lang['booking_summary'] ?> <bdi>#<?= (int) $summary['id'] ?></bdi></h2>
         <p class="stay-status" id="booking-status"><?= $lang['booking_status_' . $status] ?></p>
@@ -18,7 +19,7 @@ if (!isset($booking)) {
             <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['end_datetime'], 0, 16)) ?></bdi></dd></div>
             <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $summary['guests_count'] ?></dd></div>
             <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi><?= displayAmount($summary['total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
-            <?php if (in_array($status, ['confirmed', 'completed'], true)): ?>
+            <?php if ($showReceipt): ?>
                 <?php require __DIR__ . '/payment-receipt.php'; ?>
             <?php elseif ($status === 'pending'): ?>
                 <div><dt><?= $lang['stay_deposit'] ?></dt><dd><bdi><?= displayAmount($summary['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
@@ -32,7 +33,7 @@ if (!isset($booking)) {
             </div>
             <script src="assets/js/payment.js" defer></script>
         <?php endif; ?>
-        <?php if (in_array($status, ['confirmed', 'completed'], true)): ?>
+        <?php if ($showReceipt): ?>
             <a class="stay-back" href="index.php"><?= $lang['home'] ?></a>
         <?php else: ?>
             <a class="stay-back" href="property.php?<?= escapeHtml(http_build_query(['id' => $id] + $search)) ?>#booking"><?= $lang['booking_back'] ?></a>

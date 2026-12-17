@@ -7,6 +7,7 @@ return [
     'reservation_filter_all' => 'All',
     'reservation_filter_pending' => 'Pending payment',
     'reservation_filter_confirmed' => 'Confirmed',
+    'reservation_filter_ongoing' => 'In progress',
     'reservation_filter_previous' => 'Previous',
     'reservation_filter_cancelled' => 'Cancelled and expired',
     'reservation_empty' => 'There are no reservations in this view yet.',
@@ -21,5 +22,4 @@ return [
     'reservation_created' => 'Booked on',
     'reservation_payment_history' => 'Payment history',
     'reservation_payment_clock' => 'Amman time',
-    'payment_partially_paid' => 'Partially paid',
 ];

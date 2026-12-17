@@ -25,4 +25,4 @@ if ($summary['status'] === 'cancelled') {
 <?php if (Payment::mills($summary['simulated_amount']) > 0): ?>
     <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= displayAmount($summary['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
 <?php endif; ?>
-<div><dt><?= $lang['payment_remaining'] ?></dt><dd><bdi><?= displayAmount($summary['remaining_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+<div><dt><?= $lang['payment_balance_due'] ?></dt><dd><bdi><?= displayAmount($summary['remaining_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>

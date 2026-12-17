@@ -5,7 +5,8 @@ require_once __DIR__ . '/../includes/host-reservations.php';
 
 $listingCounts = $host->countByOwner($ownerId);
 $bookingTotals = $hostReservations->summary($ownerId, $clock);
-$reservations = $hostReservations->upcoming($ownerId, $clock);
+$upcoming = $hostReservations->upcoming($ownerId, $clock);
+$ongoing = $hostReservations->ongoing($ownerId, $clock);
 $latest = $host->getByOwner($ownerId, 3);
 $dashboardUrl = static fn (string $path, array $query = []): string => escapeHtml(
     $path . '?' . http_build_query($query + ['lang' => $locale])
@@ -38,13 +39,22 @@ require __DIR__ . '/../includes/host-sidebar.php';
             </a>
         <?php endforeach; ?>
     </div>
+    <?php if ($ongoing): ?>
+        <section class="dashboard-section">
+            <div class="section-title">
+                <h2><?= $lang['host_ongoing_bookings'] ?></h2>
+                <a href="<?= $dashboardUrl('reservations.php', ['filter' => 'ongoing']) ?>"><?= $lang['incoming_reservations'] ?></a>
+            </div>
+            <?php $reservations = $ongoing; require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
+        </section>
+    <?php endif; ?>
     <section class="dashboard-section">
         <div class="section-title">
             <h2><?= $lang['host_checkins'] ?></h2>
             <a href="<?= $dashboardUrl('reservations.php') ?>"><?= $lang['incoming_reservations'] ?></a>
         </div>
-        <?php if ($reservations): ?>
-            <?php require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
+        <?php if ($upcoming): ?>
+            <?php $reservations = $upcoming; require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
         <?php else: ?>
             <p class="host-empty muted"><?= $lang['host_no_checkins'] ?></p>
         <?php endif; ?>

@@ -105,7 +105,7 @@ class Payment
             $stmt->execute([$reservationId, $reference]);
             $payments = $stmt->fetchAll(PDO::FETCH_ASSOC);
             if (in_array('paid', array_column($payments, 'payment_status'), true)) {
-                return $reservation['status'] === 'confirmed' ? 'payment_confirmed' : 'payment_unavailable';
+                return in_array($reservation['status'], ['confirmed', 'completed'], true) ? 'payment_confirmed' : 'payment_unavailable';
             }
             foreach ($payments as $payment) {
                 if ($payment['transaction_id'] === $reference && $payment['payment_status'] === 'failed') {

@@ -26,10 +26,9 @@ class HostCalendar
             $slots = [];
             foreach ($options as $key => $option) {
                 [$from, $until] = $this->properties->bookingPeriod($day, $option);
-                $fixed = $from <= $now
-                    ? 'past' : $this->properties->periodStatus($day, $from, $until, $clock, $window, $withoutBlocks, true);
-                $slots[$key] = ['start' => $from, 'end' => $until, 'fixed' => $fixed, 'status' => $fixed === 'past'
-                    ? 'past' : $this->properties->periodStatus($day, $from, $until, $clock, $window, $conflicts, true)];
+                $fixed = $this->properties->periodStatus($day, $from, $until, $clock, $window, $withoutBlocks, true);
+                $status = $this->properties->periodStatus($day, $from, $until, $clock, $window, $conflicts, true);
+                $slots[$key] = ['start' => $from, 'end' => $until, 'fixed' => $fixed, 'status' => $status];
             }
             $days[$day->format('Y-m-d')] = $slots;
         }

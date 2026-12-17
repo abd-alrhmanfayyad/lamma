@@ -16,7 +16,11 @@ if (!$user) {
 $userId = (int) $user['id'];
 $property = new Property($pdo);
 $booking = new Reservation($pdo, $property);
-$summary = $reservationId ? $booking->findForUser($reservationId, $userId) : null;
+$clock = Property::bookingClock();
+if ($reservationId) {
+    Reservation::completeDue($pdo, $clock);
+}
+$summary = $reservationId ? $booking->findForUser($reservationId, $userId, clock: $clock) : null;
 $lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php", require __DIR__ . "/languages/booking_$locale.php", require __DIR__ . "/languages/reservations_$locale.php");
 $payment = new Payment($pdo, $_SESSION['payment_signing_key'] ??= bin2hex(random_bytes(32)));
 $pageUrl = 'payment.php?' . http_build_query(['reservation' => $reservationId, 'lang' => $locale]);

@@ -9,4 +9,5 @@ $lang = array_merge($lang, require __DIR__ . "/../languages/booking_$locale.php"
     require __DIR__ . "/../languages/reservations_$locale.php");
 $hostReservations = new HostReservation($pdo);
 $clock = Property::bookingClock();
+Reservation::completeDue($pdo, $clock);
 $ownerId = (int) $user['id'];

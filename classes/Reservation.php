@@ -5,6 +5,7 @@ require_once __DIR__ . '/PaymentLedger.php';
 class Reservation
 {
     private const HOLD_MINUTES = 15;
+    private const COMPLETION_BATCH_SIZE = 100;
 
     public function __construct(private PDO $pdo, private Property $property)
     {
@@ -88,8 +89,36 @@ class Reservation
                     WHEN r.status = 'pending' AND
                          (r.expires_at <= clock.local_now OR r.start_datetime <= clock.local_now) THEN 'expired'
                     WHEN r.status = 'confirmed' AND r.end_datetime <= clock.local_now THEN 'completed'
+                    WHEN r.status = 'confirmed' AND r.start_datetime <= clock.local_now THEN 'ongoing'
                     ELSE r.status
                 END";
+    }
+
+    public static function completeDue(PDO $pdo, DateTimeImmutable $clock): void
+    {
+        $cutoff = $clock->format('Y-m-d H:i:s');
+        $limit = self::COMPLETION_BATCH_SIZE;
+        try {
+            $due = $pdo->prepare("SELECT id FROM reservations
+                WHERE status = 'confirmed' AND end_datetime <= ? ORDER BY end_datetime, id LIMIT $limit");
+            do {
+                $due->execute([$cutoff]);
+                $ids = $due->fetchAll(PDO::FETCH_COLUMN);
+                if (!$ids) {
+                    return;
+                }
+
+                // Lock only selected reservation rows and repeat the guard in the same write as the timestamp.
+                $placeholders = implode(', ', array_fill(0, count($ids), '?'));
+                $stmt = $pdo->prepare("UPDATE reservations FORCE INDEX (PRIMARY)
+                    SET status = 'completed', completed_at = end_datetime
+                    WHERE id IN ($placeholders) AND status = 'confirmed' AND end_datetime <= ?");
+                $stmt->execute([...$ids, $cutoff]);
+            } while (count($ids) === $limit && $stmt->rowCount() > 0);
+        } catch (PDOException $error) {
+            // Readers can still derive the display status if a later request needs to retry the write.
+            error_log($error->getMessage());
+        }
     }
 
     private function userRows(): string
@@ -163,7 +192,7 @@ class Reservation
 
     public static function listFilters(): array
     {
-        return ['all', 'pending', 'confirmed', 'previous', 'cancelled'];
+        return ['all', 'pending', 'confirmed', 'ongoing', 'previous', 'cancelled'];
     }
 
     private function listCondition(string $filter): string
@@ -171,6 +200,7 @@ class Reservation
         return match ($filter) {
             'pending' => "WHERE display_status = 'pending'",
             'confirmed' => "WHERE display_status = 'confirmed'",
+            'ongoing' => "WHERE display_status = 'ongoing'",
             'previous' => "WHERE display_status = 'completed'",
             'cancelled' => "WHERE display_status IN ('cancelled', 'expired')",
             default => '',
@@ -187,10 +217,11 @@ class Reservation
     public function getByUser(int $userId, string $filter, DateTimeImmutable $clock, int $page): array
     {
         $offset = ($page - 1) * 10;
-        $order = "CASE b.display_status WHEN 'pending' THEN 0 WHEN 'confirmed' THEN 1 ELSE 2 END,
+        $order = "CASE b.display_status WHEN 'pending' THEN 0 WHEN 'ongoing' THEN 1 WHEN 'confirmed' THEN 2 ELSE 3 END,
                      CASE WHEN b.display_status = 'pending' THEN LEAST(b.start_datetime, b.expires_at) END,
+                     CASE WHEN b.display_status = 'ongoing' THEN b.end_datetime END,
                      CASE WHEN b.display_status = 'confirmed' THEN b.start_datetime END,
-                     CASE WHEN b.display_status NOT IN ('pending', 'confirmed') THEN b.start_datetime END DESC,
+                     CASE WHEN b.display_status NOT IN ('pending', 'ongoing', 'confirmed') THEN b.start_datetime END DESC,
                      b.id DESC";
         $sql = $this->withPaymentsAndPhoto("SELECT * FROM ({$this->userRows()}) b {$this->listCondition($filter)}
             ORDER BY $order LIMIT 10 OFFSET $offset");
@@ -199,10 +230,11 @@ class Reservation
         return $this->readWithPayments($stmt);
     }
 
-    public function findForUser(int $id, int $userId, ?int $propertyId = null): ?array
+    public function findForUser(int $id, int $userId, ?int $propertyId = null, ?DateTimeImmutable $clock = null): ?array
     {
         $sql = $this->userRows() . ' AND r.id = ?';
-        $parameters = [Property::bookingClock()->format('Y-m-d H:i:s'), $userId, $id];
+        $clock ??= Property::bookingClock();
+        $parameters = [$clock->format('Y-m-d H:i:s'), $userId, $id];
         if ($propertyId !== null) {
             $sql .= ' AND p.id = ?';
             $parameters[] = $propertyId;

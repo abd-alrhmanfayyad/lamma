@@ -7,6 +7,7 @@ return [
     'reservation_filter_all' => 'الكل',
     'reservation_filter_pending' => 'بانتظار الدفع',
     'reservation_filter_confirmed' => 'المؤكدة',
+    'reservation_filter_ongoing' => 'الجارية',
     'reservation_filter_previous' => 'السابقة',
     'reservation_filter_cancelled' => 'الملغاة والمنتهية',
     'reservation_empty' => 'ما في حجوزات ضمن هالقائمة.',
@@ -21,5 +22,4 @@ return [
     'reservation_created' => 'تاريخ إنشاء الحجز',
     'reservation_payment_history' => 'سجل الدفعات',
     'reservation_payment_clock' => 'بتوقيت عمّان',
-    'payment_partially_paid' => 'مدفوع جزئياً',
 ];

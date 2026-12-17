@@ -122,7 +122,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
                         <div><dt><?= $lang[$refund ? 'host_refund_amount' : 'host_correction_amount'] ?></dt>
                             <dd><bdi><?= $amount($refund ? $review['amount'] : $review['corrected']) ?></bdi> <?= $lang['jod'] ?></dd></div>
                         <div><dt><?= $lang['host_adjustment_net_after'] ?></dt><dd><bdi><?= $amount($context['real'] + $review['delta']) ?></bdi> <?= $lang['jod'] ?></dd></div>
-                        <div><dt><?= $lang['host_collection_after'] ?></dt><dd><bdi><?= $amount($context['status'] === 'cancelled' ? 0 :
+                        <div><dt><?= $lang['host_collection_after'] ?></dt><dd><bdi><?= $amount($context['cancelled'] ? 0 :
                             max(0, $context['total'] - $context['net'] - $review['delta'])) ?></bdi> <?= $lang['jod'] ?></dd></div>
                         <?php if ($refund): ?>
                             <div><dt><?= $lang['host_payment_method'] ?></dt><dd><?= $lang['host_method_' . $review['method']] ?></dd></div>

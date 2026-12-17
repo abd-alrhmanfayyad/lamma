@@ -235,35 +235,50 @@ class Property
             "SELECT start_datetime, end_datetime, 'blocked' AS status FROM blocked_dates
              WHERE property_id = ? AND start_datetime < ? AND end_datetime > ?
              UNION ALL
-             SELECT r.start_datetime, r.end_datetime, IF(r.status = 'confirmed', 'confirmed', 'held') AS status
+             SELECT r.start_datetime, r.end_datetime,
+                 CASE WHEN r.status = 'pending' THEN 'held'
+                      WHEN r.start_datetime <= clock.local_now THEN 'ongoing'
+                      ELSE 'confirmed' END AS status
              FROM reservations r JOIN booking_options o ON o.id = r.booking_option_id
+             CROSS JOIN (SELECT ? AS local_now) clock
              WHERE o.property_id = ? AND r.start_datetime < ? AND r.end_datetime > ?
-             AND (r.status = 'confirmed' OR (r.status = 'pending' AND LEAST(r.expires_at, r.start_datetime) > ?))"
+             AND r.end_datetime > clock.local_now
+             AND (r.status = 'confirmed' OR (r.status = 'pending' AND LEAST(r.expires_at, r.start_datetime) > clock.local_now))"
         );
-        $stmt->execute([$id, $end, $start, $id, $end, $start, $clock->format('Y-m-d H:i:s')]);
+        $stmt->execute([$id, $end, $start, $clock->format('Y-m-d H:i:s'), $id, $end, $start]);
         return ['closures' => $closures, 'ranges' => $stmt->fetchAll(PDO::FETCH_ASSOC)];
     }
 
     public function periodStatus(DateTimeImmutable $day, string $start, string $end, DateTimeImmutable $clock, ?int $windowDays, array $conflicts, bool $hostView = false): string
     {
-        if ($hostView && $day < $clock->setTime(0, 0)) {
+        $now = $clock->format('Y-m-d H:i:s');
+        $started = $start <= $now;
+        if ($hostView && $end <= $now) {
             return 'past';
         }
         $inWindow = $windowDays === null || $this->inBookingWindow($day, $clock, $windowDays);
         if (!$hostView && !$inWindow) {
             return 'outside';
         }
-        $closed = $start <= $clock->format('Y-m-d H:i:s') || $end <= $start
+        $closed = $started || $end <= $start
             || in_array((int) $day->format('N') - 1, $conflicts['closures'], true);
         $held = false;
+        $confirmed = false;
         foreach ($conflicts['ranges'] as $range) {
             if ($range['start_datetime'] < $end && $range['end_datetime'] > $start) {
-                if ($range['status'] === 'confirmed') {
-                    return $hostView ? 'confirmed' : 'blocked';
+                if ($range['status'] === 'ongoing') {
+                    return $hostView ? 'ongoing' : 'blocked';
                 }
+                $confirmed = $confirmed || $range['status'] === 'confirmed';
                 $closed = $closed || $range['status'] === 'blocked';
                 $held = $held || $range['status'] === 'held';
             }
+        }
+        if ($hostView && $started) {
+            return 'past';
+        }
+        if ($confirmed) {
+            return $hostView ? 'confirmed' : 'blocked';
         }
         if ($hostView && $held) {
             return 'held';

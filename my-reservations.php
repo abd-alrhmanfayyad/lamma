@@ -21,6 +21,7 @@ $lang = array_merge($lang, require __DIR__ . "/languages/booking_$locale.php",
     require __DIR__ . "/languages/reservations_$locale.php");
 $booking = new Reservation($pdo, new Property($pdo));
 $clock = Property::bookingClock();
+Reservation::completeDue($pdo, $clock);
 $userId = (int) $user['id'];
 $pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / 10));
 $page = min($page, $pageCount);
@@ -72,7 +73,7 @@ require __DIR__ . '/includes/header.php';
                         <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi></dd></div>
                         <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi></dd></div>
                         <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $row['guests_count'] ?></dd></div>
-                        <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_net_amount', 'remaining_amount' => 'payment_remaining'] as $field => $label): ?>
+                        <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_net_amount', 'remaining_amount' => 'payment_balance_due'] as $field => $label): ?>
                             <div><dt><?= $lang[$label] ?></dt><dd><bdi><?= displayAmount($row[$field]) ?></bdi> <?= $lang['jod'] ?></dd></div>
                         <?php endforeach; ?>
                         <?php if (Payment::mills($row['refunded_amount']) > 0): ?>

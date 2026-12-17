@@ -8,6 +8,7 @@ $statusLabels = [
     'upcoming' => 'host_checkins',
     'pending' => 'reservation_filter_pending',
     'confirmed' => 'reservation_filter_confirmed',
+    'ongoing' => 'reservation_filter_ongoing',
     'previous' => 'reservation_filter_previous',
     'cancelled' => 'host_cancelled',
     'expired' => 'host_expired',

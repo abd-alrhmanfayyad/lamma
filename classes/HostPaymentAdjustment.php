@@ -16,7 +16,7 @@ class HostPaymentAdjustment
 
     public static function canCorrect(array $reservation, array $payment): bool
     {
-        return in_array($reservation['status'], ['confirmed', 'completed', 'cancelled'], true)
+        return in_array($reservation['status'], ['confirmed', 'ongoing', 'completed', 'cancelled'], true)
             && $payment['entry_type'] === 'payment' && $payment['currency'] === 'JOD'
             && $payment['payment_method'] !== 'mock' && $payment['recorded_by_host_id'] !== null;
     }
@@ -48,7 +48,7 @@ class HostPaymentAdjustment
         $refunded = Payment::mills($reservation['refunded_amount']);
         $real = $net - $simulated;
         $context = [
-            'status' => $reservation['status'],
+            'cancelled' => $reservation['status'] === 'cancelled',
             'version' => (string) $reservation['adjustment_version'],
             'total' => $total,
             'net' => $net,

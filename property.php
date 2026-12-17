@@ -54,8 +54,11 @@ if ($place) {
     }
 
     $rebookId = filter_input(INPUT_GET, 'rebook', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($user && ($reservationId || $rebookId)) {
+        Reservation::completeDue($pdo, $clock);
+    }
     if ($user && $rebookId && !$reservationId && $_SERVER['REQUEST_METHOD'] === 'GET') {
-        $previous = $booking->findForUser($rebookId, (int) $user['id'], $id);
+        $previous = $booking->findForUser($rebookId, (int) $user['id'], $id, $clock);
         if ($previous && in_array($previous['status'], ['completed', 'cancelled', 'expired'], true)) {
             $choices = [
                 'type' => $previous['booking_type'],
@@ -66,7 +69,7 @@ if ($place) {
     }
     if ($user && $reservationId) {
         header('Cache-Control: no-store');
-        $summary = $booking->findForUser($reservationId, (int) $user['id'], $id);
+        $summary = $booking->findForUser($reservationId, (int) $user['id'], $id, $clock);
         if ($summary) {
             $filters['reservation'] = $reservationId;
         }

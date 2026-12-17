@@ -69,6 +69,7 @@ return [
     'host_today' => 'Today',
     'host_calendar_available' => 'Available',
     'host_calendar_confirmed' => 'Confirmed booking',
+    'host_calendar_ongoing' => 'Booking in progress',
     'host_calendar_held' => 'Temporary hold',
     'host_calendar_blocked' => 'Closed',
     'host_calendar_outside' => 'Outside booking window',

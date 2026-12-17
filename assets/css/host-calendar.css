@@ -41,12 +41,14 @@
 }
 .host-calendar [data-status="available"] { --calendar-fill: #e4f4e9; --calendar-ink: #20653d; }
 .host-calendar [data-status="confirmed"] { --calendar-fill: #fae3e4; --calendar-ink: #9d2733; }
+.host-calendar [data-status="ongoing"] { --calendar-fill: #f0e6ff; --calendar-ink: #523088; }
 .host-calendar [data-status="held"] { --calendar-fill: #fff0d8; --calendar-ink: #914704; }
 .host-calendar [data-status="blocked"] { --calendar-fill: #4d5158; --calendar-ink: #fff; }
 .host-calendar [data-status="outside"] { --calendar-fill: #e9eaed; --calendar-ink: #49515c; }
 .host-calendar [data-status="past"] { opacity: .7; }
 [data-theme="dark"] .host-calendar [data-status="available"] { --calendar-fill: #20392a; --calendar-ink: #a9e3bd; }
 [data-theme="dark"] .host-calendar [data-status="confirmed"] { --calendar-fill: #48292e; --calendar-ink: #ffbac2; }
+[data-theme="dark"] .host-calendar [data-status="ongoing"] { --calendar-fill: #3d2b57; --calendar-ink: #ead9ff; }
 [data-theme="dark"] .host-calendar [data-status="held"] { --calendar-fill: #42321e; --calendar-ink: #f4cf8d; }
 [data-theme="dark"] .host-calendar [data-status="blocked"] { --calendar-fill: #292c31; --calendar-ink: #e0e3e8; }
 [data-theme="dark"] .host-calendar [data-status="outside"] { --calendar-fill: #424750; --calendar-ink: #e8eaf0; }
@@ -213,11 +215,14 @@
 .monthly-guide { text-align: center; }
 .host-monthly [data-status="available"] { --month-signal: var(--month-good); }
 .host-monthly [data-status="confirmed"] { --month-signal: var(--month-booked); }
+.host-monthly [data-status="ongoing"] { --month-signal: #6b429e; }
+[data-theme="dark"] .host-monthly [data-status="ongoing"] { --month-signal: #d9b7ff; }
 .host-monthly [data-status="held"] { --month-signal: var(--month-held); }
 .host-monthly [data-status="blocked"] { --month-signal: var(--month-blocked); }
 .host-monthly [data-status="outside"], .host-monthly [data-status="past"] { --month-signal: var(--month-quiet); }
 .host-monthly i[data-status] { display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--month-signal); }
 .host-monthly i[data-status="confirmed"] { border-radius: 1px; }
+.host-monthly i[data-status="ongoing"] { width: 9px; height: 4px; }
 .host-monthly i[data-status="held"], .host-monthly i[data-status="outside"] { border: 1px solid var(--month-signal); background: transparent; }
 .host-monthly i[data-status="held"] { border-radius: 1px; }
 .host-monthly i[data-status="blocked"] { border-radius: 1px; transform: rotate(45deg); width: 6px; height: 6px; }

@@ -12,7 +12,7 @@ class HostPayment
 
     public static function canRecord(array $reservation): bool
     {
-        return in_array($reservation['status'], ['confirmed', 'completed'], true)
+        return in_array($reservation['status'], ['confirmed', 'ongoing', 'completed'], true)
             && Payment::mills($reservation['remaining_amount']) > 0;
     }
 

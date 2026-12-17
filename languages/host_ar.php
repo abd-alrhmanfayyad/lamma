@@ -11,6 +11,7 @@ return [
     'host_today' => 'اليوم',
     'host_calendar_available' => 'متاح',
     'host_calendar_confirmed' => 'حجز مؤكد',
+    'host_calendar_ongoing' => 'حجز جارٍ',
     'host_calendar_held' => 'حجز مؤقت',
     'host_calendar_blocked' => 'مغلق',
     'host_calendar_outside' => 'خارج نافذة الحجز',

@@ -18,8 +18,9 @@ class HostReservation
     {
         $ownerBookings = self::OWNER_BOOKINGS;
         $stmt = $this->pdo->prepare("SELECT COUNT(*) $ownerBookings
-            WHERE p.owner_id = ? AND r.status = 'confirmed' AND r.start_datetime >= ?");
-        $stmt->execute([$ownerId, $clock->format('Y-m-d H:i:s')]);
+            WHERE p.owner_id = ? AND r.status = 'confirmed' AND r.start_datetime > ? AND r.end_datetime > ?");
+        $now = $clock->format('Y-m-d H:i:s');
+        $stmt->execute([$ownerId, $now, $now]);
         $upcoming = (int) $stmt->fetchColumn();
 
         $totals = (new HostEarnings($this->pdo))->totals($ownerId);
@@ -28,11 +29,19 @@ class HostReservation
 
     public function upcoming(int $ownerId, DateTimeImmutable $clock): array
     {
-        $now = $clock->format('Y-m-d H:i:s');
-        $sql = $this->rows() . " AND r.status = 'confirmed' AND r.start_datetime >= ?
-            ORDER BY r.start_datetime, r.id LIMIT 5";
+        return $this->dashboardRows($ownerId, $clock, 'confirmed');
+    }
+
+    public function ongoing(int $ownerId, DateTimeImmutable $clock): array
+    {
+        return $this->dashboardRows($ownerId, $clock, 'ongoing');
+    }
+
+    private function dashboardRows(int $ownerId, DateTimeImmutable $clock, string $status): array
+    {
+        $sql = "SELECT * FROM ({$this->rows()}) booking WHERE status = ? ORDER BY start_datetime, id LIMIT 5";
         $stmt = $this->pdo->prepare($this->withAmounts($sql) . ' ORDER BY b.start_datetime, b.id');
-        $stmt->execute([$now, $ownerId, $now]);
+        $stmt->execute([$clock->format('Y-m-d H:i:s'), $ownerId, $status]);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -53,14 +62,14 @@ class HostReservation
             $sql .= ' AND p.id = ?';
             $parameters[] = $propertyId;
         }
-        $status = $filter === 'previous' ? 'completed' : $filter;
+        $status = match ($filter) {
+            'upcoming' => 'confirmed',
+            'previous' => 'completed',
+            default => $filter,
+        };
         $condition = '';
-        $direction = 'DESC';
-        if ($filter === 'upcoming') {
-            $sql .= " AND r.status = 'confirmed' AND r.start_datetime >= ?";
-            $parameters[] = $clock->format('Y-m-d H:i:s');
-            $direction = 'ASC';
-        } elseif (in_array($status, ['pending', 'confirmed', 'completed', 'cancelled', 'expired'], true)) {
+        $direction = $filter === 'upcoming' ? 'ASC' : 'DESC';
+        if (in_array($status, ['pending', 'confirmed', 'ongoing', 'completed', 'cancelled', 'expired'], true)) {
             $condition = ' WHERE status = ?';
             $parameters[] = $status;
         }

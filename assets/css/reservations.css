@@ -50,6 +50,8 @@
 }
 .reservation-status[data-status="pending"] { color: #6d3700; background: #ffddb2; }
 .reservation-status[data-status="confirmed"] { color: #155631; background: #c4efd3; }
+.reservation-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
+[data-theme="dark"] .reservation-status[data-status="ongoing"] { color: #ead9ff; background: #3d2b57; }
 .reservation-status[data-status="completed"] { color: #17498a; background: #d3e6ff; }
 .reservation-status[data-status="cancelled"] { color: #831e31; background: #ffd9df; }
 .reservation-status[data-status="expired"] { color: #424448; background: #e5e6e9; }

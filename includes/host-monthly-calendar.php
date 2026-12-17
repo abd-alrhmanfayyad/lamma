@@ -1,5 +1,5 @@
 <?php
-$statusKeys = ['available', 'confirmed', 'held', 'blocked', 'outside', 'past'];
+$statusKeys = ['available', 'confirmed', 'ongoing', 'held', 'blocked', 'outside', 'past'];
 $statusLabels = [];
 foreach ($statusKeys as $status) {
     $statusLabels[$status] = $lang['host_calendar_' . $status];

@@ -39,6 +39,7 @@ return [
     'host_all_properties' => 'كل الأماكن',
     'host_all_reservations' => 'كل الحجوزات',
     'host_checkins' => 'مواعيد الدخول المؤكدة القادمة',
+    'host_ongoing_bookings' => 'الحجوزات الجارية',
     'host_received' => 'صافي الدفعات المستلمة فعلياً',
     'host_awaiting' => 'بانتظار الموافقة',
     'host_approval_filter' => 'حالة الموافقة',

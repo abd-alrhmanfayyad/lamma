@@ -39,6 +39,7 @@ return [
     'host_all_properties' => 'All properties',
     'host_all_reservations' => 'All reservations',
     'host_checkins' => 'Upcoming confirmed check-ins',
+    'host_ongoing_bookings' => 'Bookings in progress',
     'host_received' => 'Net actual payments received',
     'host_awaiting' => 'Awaiting approval',
     'host_approval_filter' => 'Approval status',
