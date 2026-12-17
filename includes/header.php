@@ -54,7 +54,7 @@ function icon(string $name): void
     <link rel="icon" href="<?= $base ?>assets/images/lamma.svg">
     <script src="<?= $base ?>assets/js/theme.js"></script>
     <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
-    <link rel="stylesheet" href="<?= $base ?>assets/css/<?= $style ?>.css">
+    <link rel="stylesheet" href="<?= $style === 'home' ? $hostAsset('assets/css/home.css') : $base . 'assets/css/' . $style . '.css' ?>">
     <?php if ($hostPanel): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
     <?php endif; ?>

@@ -34,24 +34,56 @@ $properties = $property->getVisible($categoryId, $filters);
 $category = new Category($pdo);
 $categories = $category->getAll();
 
+$heroSlides = [
+    ['image' => 'assets/images/chalet.jpg', 'label' => $lang['hero_photo_chalet']],
+    ['image' => 'assets/images/farm.jpg', 'label' => $lang['hero_photo_farm']],
+    ['image' => 'assets/images/cabin.jpg', 'label' => $lang['hero_photo_cabin']],
+    ['image' => 'assets/images/villa.jpg', 'label' => $lang['hero_photo_villa']],
+];
+$slideCount = count($heroSlides);
+$rotationIcon = 'assets/images/icons.svg?v=' . filemtime(__DIR__ . '/assets/images/icons.svg');
+$photoLabel = static fn (int $index): string => sprintf(
+    $lang['hero_photo_number'], $index + 1, $slideCount, $heroSlides[$index]['label']
+);
 $pageTitle = $lang['properties'];
 $isHome = true;
 require __DIR__ . '/includes/header.php';
 ?>
 <main class="container">
-    <section class="hero">
-        <img class="slide active" src="assets/images/chalet.jpg" alt="" fetchpriority="high">
-        <img class="slide" src="assets/images/farm.jpg" alt="">
-        <img class="slide" src="assets/images/cabin.jpg" alt="">
-        <img class="slide" src="assets/images/villa.jpg" alt="">
+    <section class="hero"<?= $slideCount > 1 ? ' data-hero-carousel' : '' ?>>
+        <?php foreach ($heroSlides as $index => $slide): ?>
+            <div class="hero-slide<?= $index === 0 ? ' is-current' : '' ?>" aria-hidden="true">
+                <?php if ($index === 0): ?>
+                    <img src="<?= escapeHtml($slide['image']) ?>" alt="" fetchpriority="high">
+                <?php else: ?>
+                    <template><img src="<?= escapeHtml($slide['image']) ?>" alt=""></template>
+                <?php endif; ?>
+            </div>
+        <?php endforeach; ?>
         <div class="headline">
             <h1><?= $lang['hero'] ?></h1>
             <p><?= $lang['subtitle'] ?></p>
         </div>
-        <div class="arrows" dir="ltr">
-            <button id="previous" aria-label="<?= $lang['previous'] ?>"><?php icon('left'); ?></button>
-            <button id="next" aria-label="<?= $lang['next'] ?>"><?php icon('right'); ?></button>
-        </div>
+        <?php if ($slideCount > 1): ?>
+            <div class="hero-controls" data-hero-controls role="group" aria-label="<?= escapeHtml($lang['hero_photo_controls']) ?>" hidden>
+                <button type="button" class="hero-control" data-hero-rotation
+                    data-play-label="<?= escapeHtml($lang['hero_play']) ?>" data-pause-label="<?= escapeHtml($lang['hero_pause']) ?>"
+                    aria-label="<?= escapeHtml($lang['hero_pause']) ?>">
+                    <svg class="icon" aria-hidden="true"><use href="<?= escapeHtml($rotationIcon) ?>#pause"></use></svg>
+                </button>
+                <button type="button" class="hero-control" data-hero-step="-1" aria-label="<?= $lang['previous'] ?>"
+                    title="<?= $lang['previous'] ?>"><?php icon($dir === 'rtl' ? 'right' : 'left'); ?></button>
+                <div class="hero-indicators">
+                    <?php foreach ($heroSlides as $index => $slide): ?>
+                        <button type="button" data-hero-index="<?= $index ?>" aria-label="<?= escapeHtml($photoLabel($index)) ?>"
+                            <?= $index === 0 ? 'aria-current="true"' : '' ?>></button>
+                    <?php endforeach; ?>
+                </div>
+                <button type="button" class="hero-control" data-hero-step="1" aria-label="<?= $lang['next'] ?>"
+                    title="<?= $lang['next'] ?>"><?php icon($dir === 'rtl' ? 'left' : 'right'); ?></button>
+            </div>
+            <span class="hero-announcement" data-hero-announcement aria-live="off" aria-atomic="true"><?= escapeHtml($photoLabel(0)) ?></span>
+        <?php endif; ?>
     </section>
 
     <form class="search" method="get" action="#results">
@@ -145,6 +177,6 @@ require __DIR__ . '/includes/header.php';
         </div>
     </section>
 </main>
-<script src="assets/js/home.js"></script>
+<script src="assets/js/home.js?v=<?= filemtime(__DIR__ . '/assets/js/home.js') ?>" defer></script>
 </body>
 </html>
