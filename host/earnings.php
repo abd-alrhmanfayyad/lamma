@@ -70,6 +70,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
     <dl class="host-metrics host-earnings-metrics">
         <?php foreach (['total' => ['host_earnings_total', 'date'], 'received' => ['host_received', 'wallet'],
             'simulated' => ['host_earnings_simulated', 'check'],
+            'refunded' => ['payment_amount_returned', 'wallet'],
             'remaining' => ['host_remaining', 'overview']] as $field => [$label, $glyph]): ?>
             <div class="host-metric">
                 <dt><span class="metric-icon"><?php icon($glyph); ?></span><?= $lang[$label] ?></dt>

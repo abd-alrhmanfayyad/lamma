@@ -6,9 +6,17 @@ if (!isset($guestPayments)) {
 ?>
 <ul class="guest-payment-history">
     <?php foreach ($guestPayments as $guestPayment): ?>
+        <?php
+        $kind = $guestPayment['entry_type'];
+        $historyAmount = $kind === 'refund' ? ltrim($guestPayment['amount'], '-') : $guestPayment['amount'];
+        ?>
         <li>
-            <strong><bdi><?= displayAmount($guestPayment['amount']) ?></bdi> <?= $guestPayment['currency'] === 'JOD' ? $lang['jod'] : escapeHtml($guestPayment['currency']) ?></strong>
-            <span><?= $lang['host_method_' . $guestPayment['method']] ?? escapeHtml($guestPayment['method']) ?></span>
+            <strong><bdi><?= $kind === 'correction' && PaymentLedger::mills($historyAmount) > 0 ? '+' : '' ?><?= displayAmount($historyAmount) ?></bdi> <?= $guestPayment['currency'] === 'JOD' ? $lang['jod'] : escapeHtml($guestPayment['currency']) ?></strong>
+            <span><?= $kind === 'payment' ? ($lang['host_method_' . $guestPayment['method']] ?? escapeHtml($guestPayment['method']))
+                : $lang['payment_entry_' . $kind] ?></span>
+            <?php if ($kind === 'correction'): ?>
+                <span><?= $lang['payment_corrected_amount'] ?> <bdi><?= displayAmount($guestPayment['corrected_amount']) ?></bdi> <?= $lang['jod'] ?></span>
+            <?php endif; ?>
             <bdi><?= escapeHtml(substr($guestPayment['paid_at'] ?? '—', 0, 16)) ?></bdi>
         </li>
     <?php endforeach; ?>

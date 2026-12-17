@@ -113,7 +113,10 @@ require __DIR__ . '/../includes/host-sidebar.php';
                 <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($reservation['end_datetime'], 0, 16)) ?></bdi></dd></div>
                 <div><dt><?= $lang['booking_guests'] ?></dt><dd><bdi><?= (int) $reservation['guests_count'] ?></bdi></dd></div>
                 <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi><?= displayAmount($reservation['total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
-                <div><dt><?= $lang['host_cancel_real_received'] ?></dt><dd><bdi><?= displayAmount($received) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                <div><dt><?= $lang['host_adjustment_real_net'] ?></dt><dd><bdi><?= displayAmount($received) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                <?php if (Payment::mills($reservation['refunded_amount']) > 0): ?>
+                    <div><dt><?= $lang['payment_amount_returned'] ?></dt><dd><bdi><?= displayAmount($reservation['refunded_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                <?php endif; ?>
                 <?php if ($simulated > 0): ?>
                     <div><dt><?= $lang['host_earnings_simulated'] ?></dt><dd><bdi><?= displayAmount($reservation['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
                 <?php endif; ?>

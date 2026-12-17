@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/Payment.php';
+require_once __DIR__ . '/PaymentLedger.php';
 
 class Reservation
 {
@@ -112,11 +112,11 @@ class Reservation
         return "SELECT b.*, b.display_status AS status,
                        (SELECT image_path FROM property_images WHERE property_id = b.property_id
                         ORDER BY is_main DESC, id LIMIT 1) AS image_path,
-                       pay.amount AS payment_amount, pay.payment_method, pay.currency, pay.paid_at,
+                       pay.amount AS payment_amount, pay.payment_method, pay.currency, pay.paid_at, pay.entry_type, pay.corrected_amount,
                        CASE WHEN b.display_status = 'cancelled' THEN 0
                             ELSE b.total_price - b.deposit_amount END AS deposit_remaining
                 FROM ($sql) b
-                LEFT JOIN payments pay ON pay.reservation_id = b.id AND pay.payment_status = 'paid'";
+                LEFT JOIN payment_ledger pay ON pay.reservation_id = b.id";
     }
 
     private function readWithPayments(PDOStatement $stmt): array
@@ -126,19 +126,24 @@ class Reservation
             $id = $row['id'];
             if (!isset($bookings[$id])) {
                 $booking = $row;
-                unset($booking['payment_amount'], $booking['payment_method'], $booking['currency'], $booking['paid_at']);
-                $bookings[$id] = $booking + ['payments' => [], 'paid_mills' => 0, 'simulated_mills' => 0];
+                unset($booking['payment_amount'], $booking['payment_method'], $booking['currency'], $booking['paid_at'],
+                    $booking['entry_type'], $booking['corrected_amount']);
+                $bookings[$id] = $booking + ['payments' => [], 'paid_mills' => 0, 'simulated_mills' => 0, 'refunded_mills' => 0];
             }
             if ($row['payment_amount'] !== null) {
                 $bookings[$id]['payments'][] = [
                     'amount' => $row['payment_amount'], 'currency' => $row['currency'],
-                    'method' => $row['payment_method'], 'paid_at' => $row['paid_at'],
+                    'method' => $row['payment_method'], 'paid_at' => $row['paid_at'], 'entry_type' => $row['entry_type'],
+                    'corrected_amount' => $row['corrected_amount'],
                 ];
                 if ($row['currency'] === 'JOD') {
-                    $amount = Payment::mills($row['payment_amount']);
+                    $amount = PaymentLedger::mills($row['payment_amount']);
                     $bookings[$id]['paid_mills'] += $amount;
                     if ($row['payment_method'] === 'mock') {
                         $bookings[$id]['simulated_mills'] += $amount;
+                    }
+                    if ($row['entry_type'] === 'refund') {
+                        $bookings[$id]['refunded_mills'] -= $amount;
                     }
                 }
             }
@@ -147,9 +152,10 @@ class Reservation
             $booking['payment_status'] = $booking['payments'] ? 'paid' : null;
             $booking['paid_amount'] = Payment::money($booking['paid_mills']);
             $booking['simulated_amount'] = Payment::money($booking['simulated_mills']);
+            $booking['refunded_amount'] = Payment::money($booking['refunded_mills']);
             $remaining = $booking['status'] === 'cancelled' ? 0 : max(0, Payment::mills($booking['total_price']) - $booking['paid_mills']);
             $booking['remaining_amount'] = Payment::money($remaining);
-            unset($booking['paid_mills'], $booking['simulated_mills']);
+            unset($booking['paid_mills'], $booking['simulated_mills'], $booking['refunded_mills']);
         }
         unset($booking);
         return array_values($bookings);
@@ -188,7 +194,7 @@ class Reservation
                      b.id DESC";
         $sql = $this->withPaymentsAndPhoto("SELECT * FROM ({$this->userRows()}) b {$this->listCondition($filter)}
             ORDER BY $order LIMIT 10 OFFSET $offset");
-        $stmt = $this->pdo->prepare("$sql ORDER BY $order, pay.paid_at, pay.id");
+        $stmt = $this->pdo->prepare("$sql ORDER BY $order, pay.paid_at, pay.adjustment_id, pay.payment_id");
         $stmt->execute([$clock->format('Y-m-d H:i:s'), $userId]);
         return $this->readWithPayments($stmt);
     }
@@ -201,7 +207,7 @@ class Reservation
             $sql .= ' AND p.id = ?';
             $parameters[] = $propertyId;
         }
-        $stmt = $this->pdo->prepare($this->withPaymentsAndPhoto($sql) . ' ORDER BY pay.paid_at, pay.id');
+        $stmt = $this->pdo->prepare($this->withPaymentsAndPhoto($sql) . ' ORDER BY pay.paid_at, pay.adjustment_id, pay.payment_id');
         $stmt->execute($parameters);
         return $this->readWithPayments($stmt)[0] ?? null;
     }

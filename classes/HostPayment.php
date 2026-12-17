@@ -1,6 +1,6 @@
 <?php
 
-require_once __DIR__ . '/Payment.php';
+require_once __DIR__ . '/PaymentLedger.php';
 
 class HostPayment
 {
@@ -24,7 +24,8 @@ class HostPayment
     public function review(int $ownerId, array $reservation, array $input): array|string
     {
         $remaining = Payment::mills($reservation['remaining_amount']);
-        if ($remaining !== Payment::mills($input['expected_balance'])) {
+        if ($remaining !== Payment::mills($input['expected_balance'])
+            || (string) $reservation['adjustment_version'] !== ($input['expected_adjustment_version'] ?? '')) {
             return 'host_collection_changed';
         }
         if (!self::canRecord($reservation)) {
@@ -47,6 +48,7 @@ class HostPayment
             'reference_id' => self::REFERENCE_PREFIX . bin2hex(random_bytes(15)),
             'expires' => time() + 900,
             'balance' => $remaining,
+            'adjustment_version' => (string) $reservation['adjustment_version'],
             'amount' => $amount,
         ] + $details;
         $payload = base64_encode(json_encode($quote, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR));
@@ -87,7 +89,7 @@ class HostPayment
                 return 'host_collection_unavailable';
             }
             $stmt = $this->pdo->prepare(
-                'SELECT r.status, r.total_price FROM reservations r
+                'SELECT r.id, r.status, r.total_price FROM reservations r
                  JOIN booking_options o ON o.id = r.booking_option_id
                  WHERE r.id = ? AND o.property_id = ? FOR UPDATE'
             );
@@ -98,12 +100,15 @@ class HostPayment
             }
 
             // The first snapshot read happens after locking the booking, including on concurrent retries.
+            $paid = PaymentLedger::paidSql('r.id');
+            $version = PaymentLedger::versionSql('r.id');
             $stmt = $this->pdo->prepare(
-                "SELECT GREATEST(CAST(? AS DECIMAL(10,3)) - COALESCE(SUM(amount), 0), 0) AS remaining,
-                        MAX(transaction_id = ?) AS duplicate_attempt
-                 FROM payments WHERE reservation_id = ? AND payment_status = 'paid' AND currency = 'JOD'"
+                "SELECT GREATEST(r.total_price - $paid, 0) AS remaining, $version AS adjustment_version,
+                        EXISTS(SELECT 1 FROM payments pay WHERE pay.reservation_id = r.id AND pay.transaction_id = ?
+                            AND pay.payment_status = 'paid' AND pay.currency = 'JOD') AS duplicate_attempt
+                 FROM reservations r WHERE r.id = ?"
             );
-            $stmt->execute([$reservation['total_price'], $quote['reference_id'], $reservationId]);
+            $stmt->execute([$quote['reference_id'], $reservationId]);
             $balance = $stmt->fetch(PDO::FETCH_ASSOC);
             if ($balance['duplicate_attempt']) {
                 return 'host_collection_recorded';
@@ -112,7 +117,8 @@ class HostPayment
                 return 'host_collection_unavailable';
             }
             $remaining = Payment::mills($balance['remaining']);
-            if ($remaining !== $quote['balance']) {
+            if ($remaining !== $quote['balance']
+                || (string) $balance['adjustment_version'] !== ($quote['adjustment_version'] ?? null)) {
                 return 'host_collection_changed';
             }
             if ($quote['amount'] <= 0 || $quote['amount'] > $remaining) {

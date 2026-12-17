@@ -68,6 +68,7 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
             <input type="hidden" name="action" value="review">
             <input type="hidden" name="expected_balance" value="<?= escapeHtml($reservation['remaining_amount']) ?>">
+            <input type="hidden" name="expected_adjustment_version" value="<?= escapeHtml((string) $reservation['adjustment_version']) ?>">
             <div class="host-payment-field-pair">
                 <label><?= $lang['host_collection_payment_type'] ?>
                     <select name="mode">
@@ -101,12 +102,20 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
     <?php else: ?>
         <dl class="host-payment-summary">
             <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi><?= $total ?></bdi> <?= $lang['jod'] ?></dd></div>
-            <div><dt><?= $lang['payment_paid_amount'] ?></dt><dd><bdi><?= $paid ?></bdi> <?= $lang['jod'] ?></dd></div>
+            <div><dt><?= $lang['payment_net_amount'] ?></dt><dd><bdi><?= $paid ?></bdi> <?= $lang['jod'] ?></dd></div>
             <div><dt><?= $lang['host_remaining'] ?></dt><dd><bdi><?= $remaining ?></bdi> <?= $lang['jod'] ?></dd></div>
+            <?php if (Payment::mills($reservation['refunded_amount']) > 0): ?>
+                <div><dt><?= $lang['payment_amount_returned'] ?></dt><dd><bdi><?= displayAmount($reservation['refunded_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+            <?php endif; ?>
             <?php if ($simulated !== null): ?>
                 <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= $simulated ?></bdi> <?= $lang['jod'] ?></dd></div>
             <?php endif; ?>
         </dl>
+        <?php if (HostPaymentAdjustment::canRefund($reservation)): ?>
+            <a class="host-payment-link" href="<?= escapeHtml('payment-adjustment.php?' . http_build_query([
+                'reservation' => $id, 'type' => 'refund', 'lang' => $locale,
+            ])) ?>"><?= $lang['host_refund_title'] ?></a>
+        <?php endif; ?>
         <?php if (!$payments): ?>
             <p class="muted"><?= $lang['host_no_payments'] ?></p>
         <?php else: ?>
@@ -115,6 +124,11 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
                 <?php foreach ($payments as $payment): ?>
                     <article class="host-booking">
                         <?php require __DIR__ . '/host-payment-entry.php'; ?>
+                        <?php if (HostPaymentAdjustment::canCorrect($reservation, $payment)): ?>
+                            <a class="host-payment-link" href="<?= escapeHtml('payment-adjustment.php?' . http_build_query([
+                                'reservation' => $id, 'type' => 'correction', 'payment' => (int) $payment['payment_id'], 'lang' => $locale,
+                            ])) ?>"><?= $lang['host_correction_title'] ?></a>
+                        <?php endif; ?>
                     </article>
                 <?php endforeach; ?>
             </section>

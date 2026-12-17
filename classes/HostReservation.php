@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/Reservation.php';
 require_once __DIR__ . '/HostEarnings.php';
+require_once __DIR__ . '/PaymentLedger.php';
 
 class HostReservation
 {
@@ -93,14 +94,13 @@ class HostReservation
 
     private function withAmounts(string $sql): string
     {
+        $paid = PaymentLedger::paidSql('bookings.id');
+        $simulated = PaymentLedger::originalsSql('bookings.id', true);
+        $refunded = PaymentLedger::refundedSql('bookings.id');
+        $version = PaymentLedger::versionSql('bookings.id');
         return "SELECT b.*, CASE WHEN b.status = 'cancelled' THEN 0
                                  ELSE GREATEST(b.total_price - b.paid_amount, 0) END AS remaining_amount
-                FROM (SELECT bookings.*, COALESCE(
-                    (SELECT SUM(amount) FROM payments WHERE reservation_id = bookings.id AND payment_status = 'paid'
-                     AND currency = 'JOD'), 0
-                ) AS paid_amount, COALESCE(
-                    (SELECT SUM(amount) FROM payments WHERE reservation_id = bookings.id AND payment_status = 'paid'
-                     AND currency = 'JOD' AND payment_method = 'mock'), 0
-                ) AS simulated_amount FROM ($sql) AS bookings) b";
+                FROM (SELECT bookings.*, $paid AS paid_amount, $simulated AS simulated_amount,
+                    $refunded AS refunded_amount, $version AS adjustment_version FROM ($sql) AS bookings) b";
     }
 }

@@ -35,9 +35,12 @@
                 <?php if (!empty($showHoldExpiry) && $row['status'] === 'pending' && $row['expires_at'] !== null): ?>
                     <div><dt><?= $lang['host_hold_expiry'] ?></dt><dd><bdi><?= escapeHtml(substr(min($row['expires_at'], $row['start_datetime']), 0, 16)) ?></bdi></dd></div>
                 <?php endif; ?>
-                <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_paid_amount', 'remaining_amount' => 'host_remaining'] as $field => $label): ?>
+                <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_net_amount', 'remaining_amount' => 'host_remaining'] as $field => $label): ?>
                     <div><dt><?= $lang[$label] ?></dt><dd><bdi data-payment-total="<?= $field ?>"><?= displayAmount($row[$field]) ?></bdi> <?= $lang['jod'] ?></dd></div>
                 <?php endforeach; ?>
+                <?php if (Payment::mills($row['refunded_amount']) > 0): ?>
+                    <div><dt><?= $lang['payment_amount_returned'] ?></dt><dd><bdi><?= displayAmount($row['refunded_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                <?php endif; ?>
                 <?php if (Payment::mills($row['simulated_amount']) > 0): ?>
                     <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= displayAmount($row['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
                 <?php endif; ?>

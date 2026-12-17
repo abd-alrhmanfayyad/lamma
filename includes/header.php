@@ -58,7 +58,7 @@ function icon(string $name): void
     <?php if ($hostPanel): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
     <?php endif; ?>
-    <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'cancellation.php'], true)): ?>
+    <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'cancellation.php', 'payment-adjustment.php'], true)): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/host-payment.css') ?>">
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php'], true)): ?>

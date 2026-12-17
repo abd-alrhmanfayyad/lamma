@@ -35,7 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$historyOnly) {
             exit(escapeHtml($lang['host_collection_unavailable']));
         }
     } elseif (in_array($action, ['review', 'edit'], true)) {
-        foreach (['mode', 'expected_balance', 'amount', 'method', 'reference', 'payment_notes'] as $field) {
+        foreach (['mode', 'expected_balance', 'expected_adjustment_version', 'amount', 'method', 'reference', 'payment_notes'] as $field) {
             $input[$field] = substr(formField($field), 0, 2500);
         }
         if ($action === 'review') {
@@ -52,7 +52,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$historyOnly) {
     unset($_SESSION['host_payment_notice']);
 }
 
-$success = $notice === 'host_collection_recorded';
+if ($historyOnly && !$fragment && ($_SESSION['host_adjustment_notice']['reservation'] ?? null) === $id) {
+    $notice = $_SESSION['host_adjustment_notice']['message'];
+    unset($_SESSION['host_adjustment_notice']);
+}
+$success = in_array($notice, ['host_collection_recorded', 'host_refund_saved', 'host_correction_saved'], true);
 $canRecord = HostPayment::canRecord($reservation);
 $showHistory = $historyOnly || $success || !$canRecord;
 $payments = $showHistory ? (new HostEarnings($pdo))->forReservation($ownerId, $id) : [];

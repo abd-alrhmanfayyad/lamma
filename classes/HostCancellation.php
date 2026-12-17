@@ -109,6 +109,7 @@ class HostCancellation
             'total_price' => Payment::mills($reservation['total_price']),
             'paid_amount' => Payment::mills($reservation['paid_amount']),
             'simulated_amount' => Payment::mills($reservation['simulated_amount']),
+            'adjustment_version' => (string) $reservation['adjustment_version'],
         ];
     }
 }

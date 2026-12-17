@@ -45,7 +45,7 @@ function formField(string $key): string
 function accountAuthQuery(array $query): array
 {
     $next = $query['next'] ?? '';
-    if (!in_array($next, ['host', 'host-dashboard', 'host-properties', 'host-reservations', 'host-calendar', 'host-cancellation',
+    if (!in_array($next, ['host', 'host-dashboard', 'host-properties', 'host-reservations', 'host-calendar', 'host-cancellation', 'host-payment-adjustment',
         'host-earnings', 'booking', 'reservations', 'payment'], true)) {
         return [];
     }
@@ -56,6 +56,7 @@ function accountAuthQuery(array $query): array
         'host-reservations' => ['property', 'filter', 'page'],
         'host-calendar' => ['property', 'type', 'month', 'day', 'open'],
         'host-cancellation' => ['reservation', 'day'],
+        'host-payment-adjustment' => ['reservation', 'type', 'payment'],
         'host-earnings' => ['property', 'period', 'month', 'page'],
         default => [],
     };
@@ -79,6 +80,7 @@ function authDestination(array $query, string $locale): string
         'host-reservations' => 'host/reservations.php',
         'host-calendar' => 'host/calendar.php',
         'host-cancellation' => 'host/cancellation.php',
+        'host-payment-adjustment' => 'host/payment-adjustment.php',
         'host-earnings' => 'host/earnings.php',
         default => null,
     };

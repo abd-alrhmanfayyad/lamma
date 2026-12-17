@@ -72,9 +72,12 @@ require __DIR__ . '/includes/header.php';
                         <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi></dd></div>
                         <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi></dd></div>
                         <div><dt><?= $lang['booking_guests'] ?></dt><dd><?= (int) $row['guests_count'] ?></dd></div>
-                        <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_paid_amount', 'remaining_amount' => 'payment_remaining'] as $field => $label): ?>
+                        <?php foreach (['total_price' => 'booking_total', 'paid_amount' => 'payment_net_amount', 'remaining_amount' => 'payment_remaining'] as $field => $label): ?>
                             <div><dt><?= $lang[$label] ?></dt><dd><bdi><?= displayAmount($row[$field]) ?></bdi> <?= $lang['jod'] ?></dd></div>
                         <?php endforeach; ?>
+                        <?php if (Payment::mills($row['refunded_amount']) > 0): ?>
+                            <div><dt><?= $lang['payment_amount_returned'] ?></dt><dd><bdi><?= displayAmount($row['refunded_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                        <?php endif; ?>
                         <?php if (Payment::mills($row['simulated_amount']) > 0): ?>
                             <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= displayAmount($row['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
                         <?php endif; ?>
