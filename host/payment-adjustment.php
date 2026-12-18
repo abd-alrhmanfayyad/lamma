@@ -11,14 +11,14 @@ $refund = $type === 'refund';
 $reservation = $id ? $hostReservations->findForOwner($ownerId, $id, $clock) : null;
 if (!$reservation || !in_array($type, ['refund', 'correction'], true) || ($refund ? $paymentId !== null : !$paymentId)) {
     http_response_code(404);
-    exit(escapeHtml($lang['host_adjustment_unavailable']));
+    showPageError($lang['host_adjustment_unavailable']);
 }
 
 $adjustments = new HostPaymentAdjustment($pdo, $hostReservations);
 $source = $paymentId ? $adjustments->sourceForOwner($ownerId, $id, $paymentId) : null;
 if (!$refund && !$source) {
     http_response_code(404);
-    exit(escapeHtml($lang['host_adjustment_unavailable']));
+    showPageError($lang['host_adjustment_unavailable']);
 }
 
 $filters = ['reservation' => $id, 'type' => $type, 'payment' => $paymentId];
@@ -82,13 +82,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     unset($_SESSION['host_adjustment_error']);
 }
 
+$amountError = $context && !$review && (
+    ($notice === 'host_refund_bad_amount' && $input['mode'] === 'partial')
+    || $notice === 'host_correction_bad_amount'
+);
 $pageTitle = $lang[$refund ? ($review ? 'host_refund_review' : 'host_refund_title')
     : ($review ? 'host_correction_review' : 'host_correction_title')];
 $amount = static fn (int $mills): string => displayAmount(PaymentLedger::money($mills));
 require __DIR__ . '/../includes/header.php';
 require __DIR__ . '/../includes/host-sidebar.php';
 ?>
-<main class="host-page dashboard-page">
+<main class="host-page dashboard-page host-adjustment">
     <div class="page-title host-booking-heading">
         <h1><?= $pageTitle ?></h1>
         <a class="host-payment-link" href="<?= escapeHtml($history) ?>"><?= $lang['host_collection_history'] ?></a>
@@ -100,8 +104,8 @@ require __DIR__ . '/../includes/host-sidebar.php';
                 <span><bdi><?= escapeHtml($reservation["name_$locale"]) ?></bdi> · <bdi>#<?= $id ?></bdi>
                     · <?= $lang['booking_status_' . $reservation['status']] ?></span>
             </p>
-            <?php if ($notice || !$context): ?>
-                <p class="host-payment-message" role="alert"><?= $lang[$notice ?? 'host_adjustment_unavailable'] ?></p>
+            <?php if (!$amountError && ($notice || !$context)): ?>
+                <p role="alert" tabindex="-1" data-error-field="<?= $notice === 'host_correction_bad_reason' ? 'reason' : '' ?>"><?= $lang[$notice ?? 'host_adjustment_unavailable'] ?></p>
             <?php endif; ?>
             <?php if ($context): ?>
                 <dl class="host-payment-review">
@@ -150,8 +154,8 @@ require __DIR__ . '/../includes/host-sidebar.php';
                         </div>
                     </form>
                 <?php else: ?>
-                    <p class="host-payment-message"><?= $lang[$refund ? 'host_refund_help' : 'host_correction_help'] ?></p>
-                    <form class="host-payment-entry" method="post" action="<?= escapeHtml($url) ?>">
+                    <p class="host-payment-help"><?= $lang[$refund ? 'host_refund_help' : 'host_correction_help'] ?></p>
+                    <form class="host-payment-entry"<?= $refund ? ' data-host-payment-entry' : '' ?> method="post" action="<?= escapeHtml($url) ?>">
                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                         <input type="hidden" name="expected" value="<?= escapeHtml($context['fingerprint']) ?>">
                         <?php if ($refund): ?>
@@ -162,9 +166,16 @@ require __DIR__ . '/../includes/host-sidebar.php';
                                 </select>
                             </label>
                         <?php endif; ?>
-                        <label><?= $lang[$refund ? 'host_refund_partial_amount' : 'host_correction_amount'] ?>
+                        <label<?= $refund ? ' data-partial-payment' : '' ?>><?= $lang[$refund ? 'host_refund_partial_amount' : 'host_correction_amount'] ?>
                             <input name="amount" type="text" inputmode="decimal" maxlength="11" dir="ltr"
+                                <?php if ($amountError): ?>aria-invalid="true" aria-describedby="amount-error" autofocus<?php endif; ?>
                                 value="<?= escapeHtml($input['amount']) ?>" <?= $refund ? '' : 'required' ?>>
+                            <?php if ($amountError): ?>
+                                <span id="amount-error" role="alert">
+                                    <?= $refund ? sprintf($lang['host_refund_amount_limit'], $amount($context['real']), $lang['jod'])
+                                                : $lang['host_correction_bad_amount'] ?>
+                                </span>
+                            <?php endif; ?>
                         </label>
                         <?php if (!$refund): ?>
                             <p class="muted"><?= $lang['host_correction_allowed'] ?>
@@ -177,7 +188,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
                                     <?php endforeach; ?>
                                 </select>
                             </label>
-                            <label><?= $lang['host_collection_optional_reference'] ?>
+                            <label data-payment-reference><?= $lang['host_collection_optional_reference'] ?>
                                 <input name="reference" maxlength="120" dir="auto" value="<?= escapeHtml($input['reference']) ?>">
                             </label>
                         <?php endif; ?>

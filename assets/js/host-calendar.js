@@ -65,7 +65,7 @@ if (bookingDialog && typeof bookingDialog.showModal === 'function') {
             const focus = body.querySelector('[role="alert"], [role="status"][tabindex]') ||
                 body.querySelector('.host-manual-review-title') ||
                 body.querySelector('[name="booking_day"]') || body.querySelector('[name="property"]');
-            focus?.focus({preventScroll: true});
+            if (!showFormError(body)) focus?.focus({preventScroll: true});
         } catch {
             error.hidden = false;
             error.querySelector('button').focus();
@@ -180,7 +180,9 @@ if (monthly) {
     }
 
     function notify(key) {
-        monthly.querySelector('[data-monthly-error]').textContent = key ? data.labels[key] : '';
+        const message = monthly.querySelector('[data-monthly-error]');
+        message.textContent = key ? data.labels[key] : '';
+        if (key) message.scrollIntoView({block: 'nearest'});
     }
 
     function node(tag, text = '') {
@@ -352,7 +354,7 @@ if (monthly) {
             const newLanguageLink = page.querySelector('.header-actions .language');
             if (languageLink && newLanguageLink) languageLink.setAttribute('href', newLanguageLink.getAttribute('href'));
             history.replaceState(history.state, '', response.url);
-            (result || monthly.querySelector('[aria-current="date"]'))?.focus({preventScroll: true});
+            (result || monthly.querySelector('[aria-current="date"]'))?.focus({preventScroll: result?.dataset.monthlyResult !== 'error'});
         } catch {
             notify('failed');
         } finally {

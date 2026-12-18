@@ -70,6 +70,29 @@
     gap: 12px;
 }
 .host-payment-panel p { margin: 0; }
+
+.host-layout .host-adjustment {
+    max-inline-size: 720px;
+    margin-inline: auto;
+    container-type: inline-size;
+}
+.host-adjustment .host-payment-page {
+    max-inline-size: none;
+    padding-block: var(--payment-inset);
+}
+.host-adjustment .host-booking-heading { margin-block-end: 16px; }
+.host-layout .host-adjustment h1 { font-size: clamp(24px, 3vw, 32px); }
+.host-adjustment .host-payment-panel { gap: 16px; }
+.host-adjustment .host-payment-entry { gap: 16px; }
+.host-adjustment .host-payment-entry label { gap: 6px; }
+@container (min-width: 600px) {
+    .host-adjustment .host-payment-entry .primary {
+        justify-self: end;
+        inline-size: auto;
+        min-inline-size: 190px;
+        padding-inline: 24px;
+    }
+}
 .host-payment-context {
     display: flex;
     flex-wrap: wrap;
@@ -80,7 +103,12 @@
     overflow-wrap: anywhere;
 }
 .host-payment-guest { font-weight: 700; font-size: 1.08rem; }
-.host-payment-message {
+.host-payment-help {
+    color: var(--text);
+    font-size: 1rem;
+    line-height: 1.65;
+}
+.host-payment-help, .host-payment-message {
     padding: 8px 12px;
     border-inline-start: 3px solid var(--link);
     border-radius: 6px;
@@ -118,6 +146,22 @@
     color: var(--text);
     font: inherit;
     font-weight: 500;
+}
+@media (forced-colors: none) {
+    .host-payment-entry label:has(> select) { position: relative; }
+    .host-payment-entry label > select[name] { appearance: none; padding-inline-end: 36px; }
+    .host-payment-entry label:has(> select)::after {
+        content: "";
+        position: absolute;
+        inset-inline-end: 15px;
+        bottom: 20px;
+        width: 7px;
+        height: 7px;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        transform: rotate(45deg);
+        pointer-events: none;
+    }
 }
 .host-payment-entry textarea { min-block-size: 56px; line-height: 1.35; resize: vertical; }
 

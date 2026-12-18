@@ -55,13 +55,15 @@ function icon(string $name): void
     <script src="<?= $base ?>assets/js/theme.js"></script>
     <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
     <link rel="stylesheet" href="<?= $style === 'home' ? $hostAsset('assets/css/home.css') : $base . 'assets/css/' . $style . '.css' ?>">
+    <script src="<?= $hostAsset('assets/js/errors.js') ?>" defer
+            data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
     <?php if ($hostPanel): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'cancellation.php', 'payment-adjustment.php'], true)): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/host-payment.css') ?>">
     <?php endif; ?>
-    <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php'], true)): ?>
+    <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'payment-adjustment.php'], true)): ?>
         <script src="<?= $hostAsset('assets/js/host-payment.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php'], true)): ?>
@@ -74,6 +76,7 @@ function icon(string $name): void
     <?php if (!empty($photos)): ?>
         <link rel="stylesheet" href="<?= $base ?>assets/css/photo-viewer.css">
     <?php endif; ?>
+    <link rel="stylesheet" href="<?= $hostAsset('assets/css/errors.css') ?>">
     <script src="<?= $base ?>assets/js/header.js" defer></script>
 </head>
 <body>

@@ -12,14 +12,14 @@ if ($editing) {
     $place = $editId ? $host->findPending($editId, $user['id']) : null;
     if (!$place) {
         http_response_code(404);
-        exit(escapeHtml($lang['cannot_edit']));
+        showPageError($lang['cannot_edit']);
     }
 
     $existingPhotos = $property->getPhotos($editId);
     $filters = ['edit' => $editId];
 } elseif (!$user['can_list_properties']) {
     http_response_code(403);
-    exit(escapeHtml($lang['listing_disabled']));
+    showPageError($lang['listing_disabled']);
 }
 
 $category = new Category($pdo);

@@ -4,7 +4,7 @@ require_once __DIR__ . '/../includes/admin.php';
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if (!$id) {
     http_response_code(404);
-    exit(escapeHtml($lang['review_closed']));
+    showPageError($lang['review_closed']);
 }
 
 $error = null;
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $details = $review->getDetails($id);
 if (!$details) {
     http_response_code(404);
-    exit(escapeHtml($lang['review_closed']));
+    showPageError($lang['review_closed']);
 }
 
 $place = $details['place'];
@@ -52,7 +52,7 @@ require __DIR__ . '/../includes/header.php';
     <?php endif; ?>
 
     <?php if ($error): ?>
-        <p class="notice" role="alert"><?= $lang[$error] ?></p>
+        <p class="notice" role="alert" data-error-field="<?= $error === 'invalid_reason' ? 'reason' : '' ?>"><?= $lang[$error] ?></p>
     <?php endif; ?>
     <div class="review-layout">
         <div class="review-details">

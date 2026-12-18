@@ -10,7 +10,7 @@ $places = array_column($host->getByOwner($ownerId), null, 'id');
 $propertyId = filter_input(INPUT_GET, 'property', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($propertyId !== null && ($propertyId === false || !isset($places[$propertyId]))) {
     http_response_code(404);
-    exit(escapeHtml($lang['host_property_unavailable']));
+    showPageError($lang['host_property_unavailable']);
 }
 $openManualBooking = ($_GET['open'] ?? '') === 'manual';
 $manualFragment = ($_GET['view'] ?? '') === 'manual';

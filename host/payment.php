@@ -8,7 +8,7 @@ $id = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => 
 $reservation = $id ? $hostReservations->findForOwner($ownerId, $id, $clock) : null;
 if (!$reservation) {
     http_response_code(404);
-    exit(escapeHtml($lang['host_collection_unavailable']));
+    showPageError($lang['host_collection_unavailable']);
 }
 
 $fragment = ($_GET['view'] ?? '') === 'fragment';
@@ -32,7 +32,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$historyOnly) {
         $reservation = $hostReservations->findForOwner($ownerId, $id, $clock);
         if (!$reservation) {
             http_response_code(404);
-            exit(escapeHtml($lang['host_collection_unavailable']));
+            showPageError($lang['host_collection_unavailable']);
         }
     } elseif (in_array($action, ['review', 'edit'], true)) {
         foreach (['mode', 'expected_balance', 'expected_adjustment_version', 'amount', 'method', 'reference', 'payment_notes'] as $field) {

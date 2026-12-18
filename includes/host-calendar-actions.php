@@ -17,7 +17,12 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
 <section class="dashboard-section host-actions" id="host-calendar-actions"
     <?= $manualFragment ? 'data-manual-booking-fragment' : '' ?> <?= $manualSuccess ? 'data-manual-booking-success' : '' ?>>
     <?php if ($manualFragment && isset($flash['message'])): ?>
-        <p class="host-action-message" tabindex="-1" role="<?= $flash['success'] ? 'status' : 'alert' ?>"><?= $lang[$flash['message']] ?></p>
+        <p class="host-action-message" tabindex="-1"
+            data-error-field="<?= match ($flash['message']) {
+                'host_action_bad_amount' => 'amount',
+                'booking_bad_guests' => 'guests',
+                default => '',
+            } ?>" role="<?= $flash['success'] ? 'status' : 'alert' ?>"><?= $lang[$flash['message']] ?></p>
     <?php endif; ?>
     <?php if ($manualFragment && !$manualPlaces): ?>
         <p role="status"><?= $lang['host_no_bookable_place'] ?></p>

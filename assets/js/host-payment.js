@@ -6,8 +6,10 @@ function initializeHostPaymentEntry(root) {
     const reference = form.querySelector('[data-payment-reference]');
     function updateFields() {
         partial.hidden = form.elements.mode.value !== 'partial';
+        form.elements.amount.disabled = partial.hidden;
         form.elements.amount.required = !partial.hidden;
         reference.hidden = form.elements.method.value === 'cash';
+        form.elements.reference.disabled = reference.hidden;
     }
     form.addEventListener('change', updateFields);
     updateFields();
@@ -64,7 +66,7 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
             footer.hidden = !saved;
             body.scrollTop = 0;
             const focus = panel.querySelector('[role="status"], [role="alert"]') || heading;
-            focus.focus({preventScroll: true});
+            if (!showFormError(panel)) focus.focus({preventScroll: true});
         } catch {
             error.hidden = false;
             fallback.focus();

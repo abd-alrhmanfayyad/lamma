@@ -1,0 +1,53 @@
+:root {
+    --error-border: #c02a36;
+    --error-text: #951824;
+    --error-bg: #fff0f1;
+}
+[data-theme="dark"] {
+    --error-border: #ff7d85;
+    --error-text: #ffccd0;
+    --error-bg: #421f26;
+}
+body [role="alert"]:not([hidden]):not(:empty) {
+    display: block;
+    position: relative;
+    padding: 12px 14px;
+    padding-inline-start: 45px;
+    font-size: 1rem;
+    text-align: start;
+    overflow-wrap: anywhere;
+    border: 1px solid var(--error-border);
+    border-inline-start-width: 4px;
+    border-radius: 9px;
+    background: var(--error-bg);
+    color: var(--error-text);
+    font-weight: 700;
+    line-height: 1.55;
+    scroll-margin-block: 20vh;
+}
+body [role="alert"]:not([hidden]):not(:empty)::before {
+    content: "!";
+    position: absolute;
+    inset-inline-start: 12px;
+    inset-block-start: 13px;
+    border-radius: 50%;
+    background: var(--error-text);
+    color: var(--error-bg);
+    font: bold 16px/21px sans-serif;
+    width: 21px;
+    text-align: center;
+}
+body :is(input, select, textarea)[aria-invalid="true"]:not([type="hidden"]) {
+    border: 2px solid var(--error-border);
+    outline-color: var(--error-border);
+    scroll-margin-block: 25vh;
+}
+
+body [role="alert"]:focus { outline: 2px solid var(--error-border); outline-offset: 3px; }
+body [role="alert"] a { color: inherit; text-decoration: underline; }
+body [role="alert"][hidden], body [role="alert"]:empty { display: none; }
+body [data-payment-dialog-error] { margin: 0 var(--payment-inset) 16px; }
+body [role="alert"].field-error { margin: 6px 0; grid-column: 1 / -1; }
+.upload:has(input[aria-invalid="true"]) { outline: 2px solid var(--error-border); }
+.error-page { width: min(92%, 580px); margin: 12vh auto; }
+.error-page a { color: var(--link); text-decoration: underline; }

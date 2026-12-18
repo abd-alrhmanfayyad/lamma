@@ -20,7 +20,14 @@ foreach ($existingPhotos as $photo) {
     <p class="muted"><?= $lang[$editing ? 'edit_hint' : 'review_hint'] ?></p>
 
     <?php if ($errors): ?>
-        <div class="notice" role="alert">
+        <div class="notice" role="alert" data-error-field="<?= count($errors) === 1 ? match ($errors[0]) {
+            'bad_category' => 'category_id',
+            'bad_capacity' => 'capacity',
+            'bad_deposit' => 'deposit',
+            'bad_booking_window' => 'booking_window_days',
+            'bad_photos', 'too_many_photos' => 'photos[]',
+            default => '',
+        } : '' ?>">
             <?php foreach (array_unique($errors) as $error): ?>
                 <div><?= $lang[$error] ?></div>
             <?php endforeach; ?>

@@ -7,7 +7,16 @@ if (!isset($isRegister)) {
 <h1><?= escapeHtml($pageTitle) ?></h1>
 
 <?php if ($error !== null): ?>
-    <p role="alert"><?= escapeHtml($lang[$error]) ?></p>
+    <?php
+    $invalidField = match ($error) {
+        'bad_name' => 'name',
+        'bad_email', 'existing' => 'email',
+        'bad_password', 'password_too_long', 'invalid_password_character' => 'password',
+        'mismatch' => 'confirm',
+        default => '',
+    };
+    ?>
+    <p role="alert" data-error-field="<?= $invalidField ?>"><?= escapeHtml($lang[$error]) ?></p>
 <?php endif; ?>
 <form method="post">
     <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">

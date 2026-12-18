@@ -23,8 +23,37 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = formField('csrf');
     if (!hash_equals($_SESSION['csrf'], $token)) {
         http_response_code(403);
-        exit(escapeHtml($lang['expired']));
+        showPageError($lang['expired']);
     }
+}
+
+// Keep the original HTTP status when a request ends before the layout is available.
+function showPageError(string $message): never
+{
+    global $lang, $locale, $dir;
+    $base = in_array(basename(dirname($_SERVER['SCRIPT_NAME'])), ['host', 'admin'], true) ? '../' : '';
+    ?>
+    <!doctype html>
+    <html lang="<?= $locale ?>" dir="<?= $dir ?>">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title><?= escapeHtml($lang['site_title']) ?></title>
+        <script src="<?= $base ?>assets/js/theme.js"></script>
+        <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
+        <link rel="stylesheet" href="<?= $base ?>assets/css/errors.css">
+        <script src="<?= $base ?>assets/js/errors.js" defer
+                data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
+    </head>
+    <body>
+        <main class="error-page">
+            <p role="alert"><?= escapeHtml($message) ?></p>
+            <a href="<?= $base ?>index.php?lang=<?= $locale ?>"><?= escapeHtml($lang['home']) ?></a>
+        </main>
+    </body>
+    </html>
+    <?php
+    exit;
 }
 
 function escapeHtml(string $value): string

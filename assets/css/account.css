@@ -27,5 +27,4 @@
 }
 .account button:hover { background: #d63528; }
 .account small { display: block; margin-top: 5px; color: var(--muted); }
-.account [role=alert] { color: var(--link); background: var(--soft); padding: 10px; border-radius: 8px; }
 .account p:last-child { margin: 20px 0 0; text-align: center; }

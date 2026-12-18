@@ -56,7 +56,7 @@ require __DIR__ . '/includes/header.php';
     <a class="payment-link" href="my-reservations.php?lang=<?= $locale ?>"><?= $lang['my_reservations'] ?></a>
     <h1><?= $canPay ? $pageTitle : $lang['reservation_details'] ?></h1>
     <?php if (!$summary): ?>
-        <p><?= $lang['payment_unavailable'] ?></p>
+        <p role="alert"><?= $lang['payment_unavailable'] ?></p>
         <a class="payment-link" href="index.php"><?= $lang['home'] ?></a>
     <?php else: ?>
         <div class="payment-layout">
@@ -80,7 +80,7 @@ require __DIR__ . '/includes/header.php';
             <section class="payment-card" aria-labelledby="payment-status">
                 <h2 id="payment-status"><?= $lang['booking_status_' . ($remaining === 0 && $summary['status'] === 'pending' ? 'expired' : $summary['status'])] ?></h2>
                 <?php if ($notice && $notice !== 'payment_confirmed'): ?>
-                    <p class="payment-notice" role="status"><?= $lang[$notice] ?></p>
+                    <p class="payment-notice" role="alert"><?= $lang[$notice] ?></p>
                 <?php endif; ?>
                 <?php if ($canPay): ?>
                     <div data-hold-seconds="<?= $remaining ?>" data-hold-status="payment-status">

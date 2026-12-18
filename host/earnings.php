@@ -10,7 +10,7 @@ $propertyId = $propertyInput === '' ? null
     : filter_input(INPUT_GET, 'property', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if ($propertyInput !== '' && (!$propertyId || !isset($places[$propertyId]))) {
     http_response_code(404);
-    exit(escapeHtml($lang['host_property_unavailable']));
+    showPageError($lang['host_property_unavailable']);
 }
 $periods = ['all' => 'host_period_all', 'current' => 'host_period_current',
     'previous' => 'host_period_previous', 'custom' => 'host_period_custom'];

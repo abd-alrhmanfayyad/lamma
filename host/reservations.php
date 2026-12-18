@@ -22,7 +22,7 @@ $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min
 $places = $host->getByOwner($ownerId);
 if ($propertyId && !in_array($propertyId, array_map('intval', array_column($places, 'id')), true)) {
     http_response_code(404);
-    exit(escapeHtml($lang['host_no_reservations']));
+    showPageError($lang['host_no_reservations']);
 }
 $reservations = $hostReservations->getByOwner($ownerId, $propertyId, $filter, $clock, $page);
 $hasNext = count($reservations) > 20;

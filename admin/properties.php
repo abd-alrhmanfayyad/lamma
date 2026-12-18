@@ -10,7 +10,7 @@ require __DIR__ . '/../includes/header.php';
 <main class="host-page">
     <h1><?= $pageTitle ?></h1>
     <?php if ($notice): ?>
-        <p class="notice" role="status"><?= $lang[$notice] ?></p>
+        <p class="notice" role="<?= $notice === 'review_closed' ? 'alert' : 'status' ?>"><?= $lang[$notice] ?></p>
     <?php endif; ?>
     <?php if (!$places): ?>
         <p class="muted"><?= $lang['no_pending'] ?></p>

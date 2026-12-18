@@ -47,7 +47,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
         <?php unset($_SESSION['listing_saved']); ?>
     <?php endif; ?>
     <?php if (isset($_SESSION['booking_window_notice'])): ?>
-        <p class="notice" role="status"><?= $lang[$_SESSION['booking_window_notice']] ?></p>
+        <p class="notice" role="<?= $_SESSION['booking_window_notice'] === 'booking_window_saved' ? 'status' : 'alert' ?>"><?= $lang[$_SESSION['booking_window_notice']] ?></p>
         <?php unset($_SESSION['booking_window_notice']); ?>
     <?php endif; ?>
     <?php if (!$places): ?>

@@ -1,6 +1,16 @@
 <?php
 
 return [
+    'validation' => [
+        'required' => 'This field is required.',
+        'choice' => 'Choose an option.',
+        'confirm' => 'Check this box to continue.',
+        'email' => 'Enter a valid email address.',
+        'min' => 'Enter a value of at least %s.',
+        'max' => 'Enter a value no greater than %s.',
+        'short' => 'Enter at least %s characters.',
+        'invalid' => 'Enter a valid value for this field.',
+    ],
     'site_title' => 'Lamma',
     'hero' => 'Where to next?',
     'subtitle' => 'Book a chalet, farm, cabin or villa in Jordan',
@@ -34,7 +44,9 @@ return [
     'theme' => 'Dark mode',
     'next' => 'Next photo',
     'previous' => 'Previous photo',
-    'destination' => 'Destination',
+    'destination' => 'City or place name',
+    'destination_cities' => 'Cities',
+    'destination_empty' => 'No matching cities or stays.',
     'date' => 'Date',
     'type' => 'Stay type',
     'day_use' => 'Day use',

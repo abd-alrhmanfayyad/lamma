@@ -30,6 +30,8 @@ if (bookingForm) {
     }
 
     function say(text) {
+        const failed = text === calendar.dataset.error || text === calendar.dataset.required;
+        message.setAttribute('role', failed ? 'alert' : 'status');
         message.textContent = text;
         message.hidden = text === '';
     }

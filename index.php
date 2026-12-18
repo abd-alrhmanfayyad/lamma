@@ -90,11 +90,17 @@ require __DIR__ . '/includes/header.php';
         <?php if ($categoryId): ?>
             <input type="hidden" name="category" value="<?= $categoryId ?>">
         <?php endif; ?>
-        <label>
+        <label class="destination-field">
             <?php icon('pin'); ?>
-            <input name="city" value="<?= escapeHtml($city) ?>" maxlength="100"
+            <input name="city" value="<?= escapeHtml($city) ?>" maxlength="150" autocomplete="off"
                    aria-label="<?= $lang['destination'] ?>" placeholder="<?= $lang['destination'] ?>">
         </label>
+        <div class="destination-menu" hidden>
+            <div id="destinations" role="listbox" aria-label="<?= $lang['destination'] ?>"
+                 data-cities="<?= $lang['destination_cities'] ?>" data-stays="<?= $lang['properties'] ?>"></div>
+            <p role="status" hidden><?= $lang['destination_empty'] ?></p>
+            <template><span class="destination-icon"><?php icon('pin'); ?></span></template>
+        </div>
         <label class="date-field">
             <?php icon('date'); ?>
             <span><?= $lang['date'] ?></span>

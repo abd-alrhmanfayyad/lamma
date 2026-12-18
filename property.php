@@ -85,7 +85,7 @@ require __DIR__ . '/includes/header.php';
     </a>
 
     <?php if (!$place): ?>
-        <h1><?= $pageTitle ?></h1>
+        <h1><span role="alert"><?= $pageTitle ?></span></h1>
     <?php else: ?>
         <header class="stay-intro">
             <span class="stay-category"><?= escapeHtml($place["category_$locale"]) ?></span>

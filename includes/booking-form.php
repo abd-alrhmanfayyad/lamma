@@ -41,7 +41,7 @@ if (!isset($booking)) {
     <?php else: ?>
         <h2 id="stay-rate-heading"><?= $lang['place_rates'] ?></h2>
         <?php if ($bookingError): ?>
-            <p class="stay-booking-error" role="alert"><?= $lang[$bookingError] ?></p>
+            <p class="stay-booking-error" role="alert" data-error-field="<?= $bookingError === 'booking_bad_guests' ? 'guests' : '' ?>"><?= $lang[$bookingError] ?></p>
         <?php endif; ?>
         <?php if (!$options): ?>
             <p class="stay-muted"><?= $lang['no_rates'] ?></p>
@@ -119,7 +119,7 @@ if (!isset($booking)) {
                 </dl>
                 <button class="stay-booking-submit" type="submit"><?= $lang[$user ? 'booking_submit' : 'booking_login'] ?></button>
             </form>
-            <script src="assets/js/booking.js" defer></script>
+            <script src="<?= $hostAsset('assets/js/booking.js') ?>" defer></script>
         <?php endif; ?>
     <?php endif; ?>
 </aside>

@@ -7,7 +7,7 @@ $id = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => 
 $reservation = $id ? $hostReservations->findForOwner($ownerId, $id, $clock) : null;
 if (!$reservation) {
     http_response_code(404);
-    exit(escapeHtml($lang['host_cancel_unavailable']));
+    showPageError($lang['host_cancel_unavailable']);
 }
 
 $day = $_GET['day'] ?? '';
@@ -70,7 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $reservation = $hostReservations->findForOwner($ownerId, $id, $clock);
             if (!$reservation) {
                 http_response_code(404);
-                exit(escapeHtml($lang['host_cancel_unavailable']));
+                showPageError($lang['host_cancel_unavailable']);
             }
         }
     }
@@ -104,8 +104,13 @@ require __DIR__ . '/../includes/host-sidebar.php';
             </p>
             <?php if ($notice): ?>
                 <p class="host-payment-message" role="<?= $success ? 'status' : 'alert' ?>"><?= $lang[$notice] ?></p>
+                <?php if ($success && HostPaymentAdjustment::canRefund($reservation)): ?>
+                    <a class="host-payment-link" href="<?= escapeHtml('payment-adjustment.php?' . http_build_query([
+                        'reservation' => $id, 'type' => 'refund', 'lang' => $locale,
+                    ])) ?>"><?= $lang['host_cancel_refund'] ?></a>
+                <?php endif; ?>
             <?php elseif (!$canCancel && !$isCancelled): ?>
-                <p class="host-payment-message" role="status"><?= $lang['host_cancel_unavailable'] ?></p>
+                <p class="host-payment-message" role="alert"><?= $lang['host_cancel_unavailable'] ?></p>
             <?php endif; ?>
             <dl class="host-payment-review">
                 <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$reservation['booking_type']] ?></dd></div>

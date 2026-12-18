@@ -87,6 +87,19 @@ class Property
         return $available;
     }
 
+    public function destinations(): array
+    {
+        $stmt = $this->pdo->query(
+            "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en,
+                    (SELECT image_path FROM property_images WHERE property_id = p.id
+                     ORDER BY is_main DESC, id LIMIT 1) AS image_path
+             FROM properties p
+             WHERE p.approval_status = 'approved' AND p.is_active = 1
+             ORDER BY p.id DESC"
+        );
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function findVisible(int $id): ?array
     {
         $stmt = $this->pdo->prepare(

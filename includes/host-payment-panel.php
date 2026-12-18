@@ -20,7 +20,8 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
         </span>
     </p>
     <?php if ($notice): ?>
-        <p class="host-payment-message" role="<?= $success ? 'status' : 'alert' ?>" tabindex="-1"><?= $lang[$notice] ?></p>
+        <p class="host-payment-message" role="<?= $success ? 'status' : 'alert' ?>" tabindex="-1"
+            data-error-field="<?= $notice === 'host_collection_bad_amount' ? 'amount' : '' ?>"><?= $lang[$notice] ?></p>
     <?php endif; ?>
     <?php if ($review): ?>
         <dl class="host-payment-review">

@@ -15,7 +15,7 @@ $lang = array_merge(
 );
 if ($user['role'] !== 'admin') {
     http_response_code(403);
-    exit(escapeHtml($lang['admin_only']));
+    showPageError($lang['admin_only']);
 }
 
 $base = '../';
