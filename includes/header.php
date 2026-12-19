@@ -4,7 +4,7 @@ if (!isset($auth)) {
     exit;
 }
 
-$currentUser = $user ?? $auth->currentUser();
+$currentUser = $user ?? $accountUser;
 $lang = array_merge($lang, require __DIR__ . "/../languages/dashboard_$locale.php");
 $hostPanel = $hostPanel ?? false;
 $ownsPlace = false;

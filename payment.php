@@ -6,7 +6,7 @@ require_once __DIR__ . '/classes/Payment.php';
 
 header('Cache-Control: no-store');
 $reservationId = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-$user = $auth->currentUser();
+$user = $accountUser;
 if (!$user) {
     header('Location: login.php?' . http_build_query([
         'next' => 'payment', 'reservation' => $reservationId ?: '', 'lang' => $locale,

@@ -5,7 +5,7 @@ $authQuery = accountAuthQuery($_GET);
 $destination = authDestination($authQuery, $locale);
 $filters = $authQuery;
 
-if ($auth->currentUser() !== null) {
+if ($accountUser !== null) {
     header('Location: ' . $destination);
     exit;
 }

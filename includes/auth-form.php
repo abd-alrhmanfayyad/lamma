@@ -11,7 +11,7 @@ if (!isset($isRegister)) {
     $invalidField = match ($error) {
         'bad_name' => 'name',
         'bad_email', 'existing' => 'email',
-        'bad_password', 'password_too_long', 'invalid_password_character' => 'password',
+        'bad_password' => 'password',
         'mismatch' => 'confirm',
         default => '',
     };
@@ -34,11 +34,13 @@ if (!isset($isRegister)) {
     <label for="password"><?= escapeHtml($lang['password']) ?></label>
     <?php if ($isRegister): ?>
         <input id="password" type="password" name="password" required
-               autocomplete="new-password" minlength="8" aria-describedby="hint">
+               autocomplete="new-password" pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>"
+               title="<?= escapeHtml($lang['bad_password']) ?>" aria-describedby="hint">
         <small id="hint"><?= escapeHtml($lang['bad_password']) ?></small>
 
         <label for="confirm"><?= escapeHtml($lang['confirm']) ?></label>
-        <input id="confirm" type="password" name="confirm" autocomplete="new-password" required>
+        <input id="confirm" type="password" name="confirm" autocomplete="new-password" required
+               pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>" title="<?= escapeHtml($lang['bad_password']) ?>">
     <?php else: ?>
         <input id="password" type="password" name="password" autocomplete="current-password" required>
     <?php endif; ?>

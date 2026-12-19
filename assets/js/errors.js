@@ -4,6 +4,7 @@ let errorSequence = 0;
 function fieldErrorText(field) {
     const state = field.validity;
     if (state.customError) return field.validationMessage;
+    if (state.patternMismatch && field.title) return field.title;
     if (state.valueMissing) {
         if (field.type === 'checkbox') return validationText.confirm;
         if (field.type === 'radio' || field.tagName === 'SELECT') return validationText.choice;

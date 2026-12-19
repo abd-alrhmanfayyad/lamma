@@ -3,7 +3,7 @@ require_once __DIR__ . '/account.php';
 require_once __DIR__ . '/../classes/ListingReview.php';
 require_once __DIR__ . '/../classes/PropertyEditRequest.php';
 
-$user = $auth->currentUser();
+$user = $accountUser;
 if (!$user) {
     header('Location: ../login.php');
     exit;

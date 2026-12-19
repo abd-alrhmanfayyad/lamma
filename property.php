@@ -24,7 +24,7 @@ if ($place) {
         require __DIR__ . "/languages/booking_$locale.php");
     $filters = ['id' => $id] + $search;
     $booking = new Reservation($pdo, $property);
-    $user = $auth->currentUser();
+    $user = $accountUser;
     $quoteKey = $_SESSION['booking_quote_key'] ??= bin2hex(random_bytes(32));
     $clock = Property::bookingClock();
     $today = $clock->format('Y-m-d');

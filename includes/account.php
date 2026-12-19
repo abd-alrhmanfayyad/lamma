@@ -13,6 +13,7 @@ $db = new Database();
 $pdo = $db->connect();
 $users = new User($pdo);
 $auth = new Auth($users);
+$accountUser = $auth->currentUser();
 
 // Check the session token on every form submission.
 if (!isset($_SESSION['csrf'])) {

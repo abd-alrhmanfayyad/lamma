@@ -9,7 +9,7 @@ if (!in_array($filter, Reservation::listFilters(), true)) {
     $filter = 'all';
 }
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-$user = $auth->currentUser();
+$user = $accountUser;
 if (!$user) {
     header('Location: login.php?' . http_build_query([
         'next' => 'reservations', 'filter' => $filter, 'page' => $page, 'lang' => $locale,
