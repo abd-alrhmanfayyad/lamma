@@ -169,14 +169,32 @@ class HostCalendarActions
 
     public function manualQuote(int $ownerId, int $propertyId, array $input): array|string
     {
-        $place = $this->findPlace($ownerId, $propertyId);
-        return $place ? $this->quote($propertyId, $place, $input, Property::bookingClock()) : 'host_action_inactive';
+        // Read the rate and deposit from one snapshot, as on the guest booking page.
+        $this->pdo->beginTransaction();
+        try {
+            $place = $this->findPlace($ownerId, $propertyId);
+            if (!$place) {
+                return 'host_action_inactive';
+            }
+            $option = $this->properties->findActiveOption($propertyId, $input['type']);
+            $quote = $this->quote($propertyId, $place, $option, $input, Property::bookingClock());
+            $this->pdo->commit();
+            return $quote;
+        } finally {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+        }
     }
 
     public function book(int $ownerId, int $propertyId, array $input, array $review): string
     {
         return $this->change($ownerId, $propertyId, function (array $place, DateTimeImmutable $clock) use ($ownerId, $propertyId, $input, $review) {
-            $quote = $this->quote($propertyId, $place, $input, $clock);
+            $option = $this->properties->findActiveOption($propertyId, $input['type']);
+            if (!$option || Property::bookingTermsFingerprint($place, $option) !== ($review['terms'] ?? null)) {
+                return 'host_action_quote_changed';
+            }
+            $quote = $this->quote($propertyId, $place, $option, $input, $clock);
             if (is_string($quote)) {
                 return $quote;
             }
@@ -208,10 +226,9 @@ class HostCalendarActions
         });
     }
 
-    private function quote(int $propertyId, array $place, array $input, DateTimeImmutable $clock): array|string
+    private function quote(int $propertyId, array $place, ?array $option, array $input, DateTimeImmutable $clock): array|string
     {
         $day = Property::bookingDate($input['booking_day']);
-        $option = $this->properties->findActiveOption($propertyId, $input['type']);
         $guests = filter_var($input['guests'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => (int) $place['capacity']]]);
         $name = $this->optional($input['guest_name'], 120);
         $phone = $this->optional($input['phone'], 40);
@@ -252,13 +269,18 @@ class HostCalendarActions
         }
         return ['option_id' => (int) $option['id'], 'type' => $option['booking_type'], 'start' => $period[0], 'end' => $period[1],
             'guests' => $guests, 'name' => $name, 'phone' => $phone, 'notes' => $notes, 'total' => $total, 'deposit' => $deposit,
+            'terms' => Property::bookingTermsFingerprint($place, $option), 'capacity' => (int) $place['capacity'],
+            'place_name_ar' => $place['name_ar'], 'place_name_en' => $place['name_en'],
+            'city_ar' => $place['city_ar'], 'city_en' => $place['city_en'],
+            'deposit_percentage' => (string) $place['deposit_percentage'],
             'payment' => $payment, 'amount' => Payment::money($amount), 'remaining' => Payment::money(Payment::mills($total) - $amount)]
             + $details;
     }
 
     private function findPlace(int $ownerId, int $propertyId, bool $lock = false): ?array
     {
-        $sql = "SELECT capacity, deposit_percentage FROM properties
+        $sql = "SELECT id, category_id, name_ar, name_en, city_ar, city_en, address_ar, address_en, capacity, deposit_percentage
+                FROM properties
                 WHERE id = ? AND owner_id = ? AND approval_status = 'approved' AND is_active = 1";
         $stmt = $this->pdo->prepare($sql . ($lock ? ' FOR UPDATE' : ''));
         $stmt->execute([$propertyId, $ownerId]);

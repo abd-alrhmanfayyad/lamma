@@ -22,7 +22,7 @@ for (const rate of document.querySelectorAll('.rate')) {
 function previewField(field, id) {
     const input = form.elements[field];
     const output = document.getElementById(id);
-    const placeholder = output.textContent;
+    const placeholder = output.dataset.placeholder ?? output.textContent;
     function update() {
         output.textContent = input.value.trim() || placeholder;
     }
@@ -34,51 +34,57 @@ previewField('name_' + locale, 'preview-name');
 previewField('city_' + locale, 'preview-city');
 previewField('capacity', 'preview-capacity');
 
-const photos = document.getElementById('photos');
-const cover = document.getElementById('cover');
-const sample = document.getElementById('sample');
-const thumbnails = document.getElementById('thumbnails');
-const existingPhotos = Array.from(document.querySelectorAll('.saved-photos label'));
-
-function updatePhotos() {
-    const kept = existingPhotos.filter(photo => !photo.querySelector('input').checked);
-    const files = Array.from(photos.files);
-    const tooMany = kept.length + files.length > Math.max(6, existingPhotos.length);
-    let error = '';
-
-    if (tooMany) {
-        error = photos.dataset.limitError;
-    } else if (files.length > 6 || files.some(file => file.size > 5 * 1024 * 1024)) {
-        error = photos.dataset.error;
-    }
-
-    photos.setCustomValidity(error);
-    const firstPhoto = kept[0]?.querySelector('img') || thumbnails.firstElementChild;
-    cover.src = firstPhoto ? firstPhoto.src : cover.dataset.sample;
-    sample.hidden = Boolean(firstPhoto);
+if (document.getElementById('photos')) {
+    setupListingPhotos();
 }
 
-photos.onchange = function () {
-    for (const image of thumbnails.querySelectorAll('img')) {
-        URL.revokeObjectURL(image.src);
-    }
-    thumbnails.replaceChildren();
+function setupListingPhotos() {
+    const photos = document.getElementById('photos');
+    const cover = document.getElementById('cover');
+    const sample = document.getElementById('sample');
+    const thumbnails = document.getElementById('thumbnails');
+    const existingPhotos = Array.from(document.querySelectorAll('.saved-photos label'));
 
-    const files = Array.from(photos.files);
-    if (files.length <= 6) {
-        for (const file of files) {
-            if (file.size > 5 * 1024 * 1024) continue;
-            const image = new Image();
-            image.alt = file.name;
-            image.src = URL.createObjectURL(file);
-            thumbnails.append(image);
+    function updatePhotos() {
+        const kept = existingPhotos.filter(photo => !photo.querySelector('input').checked);
+        const files = Array.from(photos.files);
+        const tooMany = kept.length + files.length > Math.max(6, existingPhotos.length);
+        let error = '';
+
+        if (tooMany) {
+            error = photos.dataset.limitError;
+        } else if (files.length > 6 || files.some(file => file.size > 5 * 1024 * 1024)) {
+            error = photos.dataset.error;
         }
+
+        photos.setCustomValidity(error);
+        const firstPhoto = kept[0]?.querySelector('img') || thumbnails.firstElementChild;
+        cover.src = firstPhoto ? firstPhoto.src : cover.dataset.sample;
+        sample.hidden = Boolean(firstPhoto);
+    }
+
+    photos.onchange = function () {
+        for (const image of thumbnails.querySelectorAll('img')) {
+            URL.revokeObjectURL(image.src);
+        }
+        thumbnails.replaceChildren();
+
+        const files = Array.from(photos.files);
+        if (files.length <= 6) {
+            for (const file of files) {
+                if (file.size > 5 * 1024 * 1024) continue;
+                const image = new Image();
+                image.alt = file.name;
+                image.src = URL.createObjectURL(file);
+                thumbnails.append(image);
+            }
+        }
+        updatePhotos();
+        photos.reportValidity();
+    };
+
+    for (const photo of existingPhotos) {
+        photo.querySelector('input').onchange = updatePhotos;
     }
     updatePhotos();
-    photos.reportValidity();
-};
-
-for (const photo of existingPhotos) {
-    photo.querySelector('input').onchange = updatePhotos;
 }
-updatePhotos();

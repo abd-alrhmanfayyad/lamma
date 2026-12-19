@@ -62,6 +62,11 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                     <?php $quote = $review['quote']; ?>
                     <h3 class="host-manual-review-title" tabindex="-1"><?= $lang['host_action_review_title'] ?></h3>
                     <dl>
+                        <?php if (isset($quote['terms'])): ?>
+                            <div><dt><?= $lang['place_name'] ?></dt><dd><bdi><?= escapeHtml($quote["place_name_$locale"]) ?></bdi></dd></div>
+                            <div><dt><?= $lang['city'] ?></dt><dd><bdi><?= escapeHtml($quote["city_$locale"]) ?></bdi></dd></div>
+                            <div><dt><?= $lang['capacity'] ?></dt><dd><bdi><?= $quote['capacity'] ?></bdi></dd></div>
+                        <?php endif; ?>
                         <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$quote['type']] ?></dd></div>
                         <div><dt><?= $lang['host_guest'] ?></dt><dd><bdi><?= escapeHtml($quote['name']) ?></bdi></dd></div>
                         <div><dt><?= $lang['host_action_phone'] ?></dt><dd><bdi><?= escapeHtml($quote['phone']) ?></bdi></dd></div>
@@ -72,7 +77,15 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                         <?php endforeach; ?>
                         <?php foreach (['total' => 'booking_total', 'deposit' => 'stay_deposit',
                             'amount' => 'host_action_payment_amount', 'remaining' => 'host_remaining'] as $key => $label): ?>
-                            <div><dt><?= $lang[$label] ?></dt><dd><bdi><?= displayAmount($quote[$key]) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                            <div>
+                                <dt>
+                                    <?= $lang[$label] ?>
+                                    <?php if ($key === 'deposit' && isset($quote['deposit_percentage'])): ?>
+                                        <bdi>(<?= displayAmount($quote['deposit_percentage']) ?>%)</bdi>
+                                    <?php endif; ?>
+                                </dt>
+                                <dd><bdi><?= displayAmount($quote[$key]) ?></bdi> <?= $lang['jod'] ?></dd>
+                            </div>
                         <?php endforeach; ?>
                         <div><dt><?= $lang['payment_type_label'] ?></dt><dd><?= $lang['payment_type_' . $quote['payment']] ?></dd></div>
                         <?php if ($quote['method']): ?>

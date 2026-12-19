@@ -10,7 +10,8 @@ $backLink = 'index.php' . ($search ? '?' . http_build_query($search) : '') . '#r
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $property = new Property($pdo);
-$place = $id ? $property->findVisible($id) : null;
+$details = $id ? $property->bookingPage($id) : null;
+$place = $details['place'] ?? null;
 $photos = [];
 $isHome = false;
 $style = 'property';
@@ -18,38 +19,50 @@ $pageTitle = $lang['property_unavailable'];
 $filters = $search;
 
 if ($place) {
+    header('Cache-Control: no-store');
     $lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php",
         require __DIR__ . "/languages/booking_$locale.php");
-    $photos = $property->getPhotos($id);
-    $amenities = $property->getAmenities($id);
-    $options = $property->getOptions($id);
-    $pageTitle = $place["name_$locale"];
     $filters = ['id' => $id] + $search;
     $booking = new Reservation($pdo, $property);
     $user = $auth->currentUser();
+    $quoteKey = $_SESSION['booking_quote_key'] ??= bin2hex(random_bytes(32));
     $clock = Property::bookingClock();
     $today = $clock->format('Y-m-d');
-    $lastDate = Property::lastBookingDay($clock, $place['booking_window_days'])->format('Y-m-d');
     $choices = $search;
     $bookingError = null;
+    $draftQuote = null;
     $summary = null;
     $reservationId = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $choices = ['type' => formField('type'), 'date' => formField('date'), 'guests' => formField('guests')];
+        $quotes = $_POST['quote'] ?? [];
+        $submittedQuote = is_array($quotes) ? ($quotes[$choices['type']] ?? '') : '';
+        $submittedQuote = is_string($submittedQuote) && strlen($submittedQuote) === 64 ? $submittedQuote : '';
         if (!$user) {
-            $_SESSION['booking_draft'] = ['filters' => $filters, 'choices' => $choices];
-            header('Location: login.php?next=booking', true, 303);
+            $_SESSION['booking_draft'] = ['filters' => $filters, 'choices' => $choices, 'quote' => $submittedQuote];
+            header('Location: login.php?next=booking&lang=' . $locale, true, 303);
             exit;
         }
-        $result = $booking->create($id, (int) $user['id'], $choices['type'], $choices['date'], $choices['guests']);
+        $result = $booking->create($id, (int) $user['id'], $choices['type'], $choices['date'], $choices['guests'],
+            $submittedQuote, $quoteKey);
         if (is_int($result)) {
-            header('Location: property.php?' . http_build_query($filters + ['reservation' => $result]) . '#booking', true, 303);
+            header('Location: property.php?' . http_build_query($filters + ['reservation' => $result, 'lang' => $locale]) . '#booking', true, 303);
             exit;
         }
         $bookingError = $result;
+        if ($bookingError === 'booking_quote_changed') {
+            // Publication may have completed after the initial page read.
+            $details = $property->bookingPage($id);
+            $place = $details['place'] ?? null;
+            if (!$place) {
+                header('Location: property.php?' . http_build_query($filters) . '#booking', true, 303);
+                exit;
+            }
+        }
     } elseif ($user && ($_SESSION['booking_draft']['filters']['id'] ?? null) === $id) {
         $choices = $_SESSION['booking_draft']['choices'];
+        $draftQuote = $_SESSION['booking_draft']['quote'] ?? '';
         unset($_SESSION['booking_draft']);
     }
 
@@ -68,10 +81,38 @@ if ($place) {
         }
     }
     if ($user && $reservationId) {
-        header('Cache-Control: no-store');
         $summary = $booking->findForUser($reservationId, (int) $user['id'], $id, $clock);
         if ($summary) {
             $filters['reservation'] = $reservationId;
+        }
+    }
+    $pageTitle = $place["name_$locale"];
+    $photos = $details['photos'];
+    $amenities = $details['amenities'];
+    $options = $details['options'];
+    $optionsByType = array_column($options, null, 'booking_type');
+    $lastDate = Property::lastBookingDay($clock, $place['booking_window_days'])->format('Y-m-d');
+    $requestedType = $choices['type'] ?? '';
+    $requestedOption = $optionsByType[$requestedType] ?? null;
+    // A previous stay must never preselect a different booking type.
+    if (isset($filters['rebook']) && !$requestedOption) {
+        $bookingError = 'booking_quote_changed';
+    }
+    if ($draftQuote !== null && (!$requestedOption
+        || !hash_equals(Reservation::quoteToken($place, $requestedOption, $quoteKey), $draftQuote))) {
+        $bookingError = 'booking_quote_changed';
+    }
+    $quoteReview = $bookingError === 'booking_quote_changed';
+    $quoteTypeRemoved = $quoteReview && !$requestedOption && in_array($requestedType, ['day_use', 'overnight'], true);
+    if ($quoteReview) {
+        $date = $choices['date'] ?? '';
+        if (!Property::bookingDate($date) || $date < $today || $date > $lastDate) {
+            $choices['date'] = '';
+        }
+        $guests = $choices['guests'] ?? '';
+        if (!ctype_digit($guests) || filter_var($guests, FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1, 'max_range' => (int) $place['capacity']]]) === false) {
+            $choices['guests'] = '';
         }
     }
 } else {

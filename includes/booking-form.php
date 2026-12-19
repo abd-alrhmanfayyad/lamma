@@ -14,6 +14,13 @@ if (!isset($booking)) {
         <h2 id="stay-rate-heading"><?= $lang['booking_summary'] ?> <bdi>#<?= (int) $summary['id'] ?></bdi></h2>
         <p class="stay-status" id="booking-status"><?= $lang['booking_status_' . $status] ?></p>
         <dl class="stay-booking-details">
+            <?php foreach (['name' => 'place_name', 'city' => 'city'] as $field => $label): ?>
+                <?php $key = "{$field}_$locale"; ?>
+                <?php $historicValue = $summary[$key] ?? $place[$key]; ?>
+                <?php if ($historicValue !== $place[$key]): ?>
+                    <div><dt><?= $lang[$label] ?></dt><dd><bdi><?= escapeHtml($historicValue) ?></bdi></dd></div>
+                <?php endif; ?>
+            <?php endforeach; ?>
             <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$summary['booking_type']] ?></dd></div>
             <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['start_datetime'], 0, 16)) ?></bdi></dd></div>
             <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['end_datetime'], 0, 16)) ?></bdi></dd></div>
@@ -43,35 +50,50 @@ if (!isset($booking)) {
         <?php if ($bookingError): ?>
             <p class="stay-booking-error" role="alert" data-error-field="<?= $bookingError === 'booking_bad_guests' ? 'guests' : '' ?>"><?= $lang[$bookingError] ?></p>
         <?php endif; ?>
+        <?php if ($quoteReview): ?>
+            <p><strong><bdi><?= escapeHtml($place["name_$locale"]) ?></bdi></strong>
+                · <bdi><?= escapeHtml($place["city_$locale"]) ?></bdi>
+                · <?= sprintf($lang['guest_capacity'], (int) $place['capacity']) ?></p>
+        <?php endif; ?>
+        <?php if ($quoteTypeRemoved): ?>
+            <p class="stay-muted"><?= sprintf($lang['booking_quote_type_removed'], $lang[$requestedType]) ?></p>
+        <?php endif; ?>
         <?php if (!$options): ?>
             <p class="stay-muted"><?= $lang['no_rates'] ?></p>
         <?php else: ?>
             <?php
-            $optionsByType = array_column($options, null, 'booking_type');
-            $selected = $optionsByType[$choices['type'] ?? ''] ?? $options[0];
+            $selected = $requestedOption ?? ($quoteTypeRemoved ? null : $options[0]);
+            $depositPercentage = displayAmount($place['deposit_percentage']);
+            $rateTime = static fn (string $time): string => str_ends_with($time, ':00') ? substr($time, 0, 5) : $time;
             ?>
             <p class="stay-muted"><?= $lang['whole_place'] ?></p>
-            <form class="stay-booking" method="post" action="property.php?<?= escapeHtml(http_build_query(['id' => $id] + $search)) ?>#booking">
+            <form class="stay-booking" method="post" action="property.php?<?= escapeHtml(http_build_query(['id' => $id, 'lang' => $locale] + $search)) ?>#booking">
                 <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                 <fieldset>
                     <legend class="stay-field-label"><?= $lang['booking_type'] ?></legend>
                     <?php foreach ($options as $option): ?>
                         <?php $overnight = $option['booking_type'] === 'overnight'; ?>
+                        <input type="hidden" name="quote[<?= escapeHtml($option['booking_type']) ?>]"
+                               value="<?= escapeHtml(Reservation::quoteToken($place, $option, $quoteKey)) ?>">
                         <label class="stay-rate">
                             <span class="stay-rate-top">
                                 <span class="stay-rate-name">
                                     <input type="radio" name="type" value="<?= escapeHtml($option['booking_type']) ?>"
                                            data-price="<?= displayAmount($option['price']) ?>"
                                            data-deposit="<?= displayAmount($option['deposit_amount']) ?>"
-                                           <?= $selected['booking_type'] === $option['booking_type'] ? 'checked' : '' ?> required>
+                                           <?= ($selected['booking_type'] ?? null) === $option['booking_type'] ? 'checked' : '' ?> required>
                                     <?php icon($overnight ? 'moon' : 'sun'); ?> <?= $lang[$option['booking_type']] ?>
                                 </span>
                                 <strong><bdi><?= displayAmount($option['price']) ?></bdi> <?= $lang['jod'] ?></strong>
                             </span>
                             <span class="stay-rate-times">
-                                <span><?= $lang['check_in'] ?> <bdi><?= substr($option['check_in'], 0, 5) ?></bdi></span>
-                                <span><?= $lang[$overnight ? 'next_day' : 'check_out'] ?> <bdi><?= substr($option['check_out'], 0, 5) ?></bdi></span>
+                                <span><?= $lang['check_in'] ?> <bdi><?= escapeHtml($rateTime($option['check_in'])) ?></bdi></span>
+                                <span><?= $lang[$overnight ? 'next_day' : 'check_out'] ?> <bdi><?= escapeHtml($rateTime($option['check_out'])) ?></bdi></span>
                             </span>
+                            <noscript>
+                                <span class="stay-rate-times"><?= $lang['stay_deposit'] ?> <bdi>(<?= $depositPercentage ?>%)</bdi>
+                                    <bdi><?= displayAmount($option['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></span>
+                            </noscript>
                         </label>
                     <?php endforeach; ?>
                 </fieldset>
@@ -112,12 +134,12 @@ if (!isset($booking)) {
                     <input type="number" name="guests" min="1" max="<?= (int) $place['capacity'] ?>"
                            value="<?= escapeHtml($choices['guests'] ?? '1') ?>" required>
                 </label>
-                <dl class="stay-booking-details" aria-live="polite">
-                    <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi data-booking-price><?= displayAmount($selected['price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
-                    <div><dt><?= $lang['stay_deposit'] ?> <bdi>(<?= displayAmount($place['deposit_percentage']) ?>%)</bdi></dt>
-                        <dd><bdi data-booking-deposit><?= displayAmount($selected['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                <dl class="stay-booking-details" data-booking-totals aria-live="polite" hidden>
+                    <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi data-booking-price></bdi> <?= $lang['jod'] ?></dd></div>
+                    <div><dt><?= $lang['stay_deposit'] ?> <bdi>(<?= $depositPercentage ?>%)</bdi></dt>
+                        <dd><bdi data-booking-deposit></bdi> <?= $lang['jod'] ?></dd></div>
                 </dl>
-                <button class="stay-booking-submit" type="submit"><?= $lang[$user ? 'booking_submit' : 'booking_login'] ?></button>
+                <button class="stay-booking-submit" type="submit"><?= $lang[$user ? ($quoteReview ? 'booking_quote_confirm' : 'booking_submit') : 'booking_login'] ?></button>
             </form>
             <script src="<?= $hostAsset('assets/js/booking.js') ?>" defer></script>
         <?php endif; ?>

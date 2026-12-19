@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/PaymentLedger.php';
+require_once __DIR__ . '/ReservationProperty.php';
 
 class HostEarnings
 {
@@ -33,13 +34,15 @@ class HostEarnings
 
     public function payments(int $ownerId, ?int $propertyId, ?DateTimeImmutable $month, int $page): array
     {
+        [$identity, $snapshotJoin] = ReservationProperty::displaySql($this->pdo);
         [$scope, $parameters] = $this->scope($ownerId, $propertyId, $month,
-            "JOIN payment_ledger pay ON pay.reservation_id = r.id
+            "$snapshotJoin
+             JOIN payment_ledger pay ON pay.reservation_id = r.id
              LEFT JOIN users u ON u.id = r.user_id
              LEFT JOIN users recorder ON recorder.id = pay.recorded_by_host_id");
         $limit = self::PAGE_SIZE + 1;
         $offset = (min($page, intdiv(PHP_INT_MAX, self::PAGE_SIZE)) - 1) * self::PAGE_SIZE;
-        $stmt = $this->pdo->prepare("SELECT r.id, r.status, r.payment_type, r.booking_source, p.name_ar, p.name_en,
+        $stmt = $this->pdo->prepare("SELECT r.id, r.status, r.payment_type, r.booking_source, $identity,
                    COALESCE(r.manual_guest_name, u.name) AS guest_name, pay.amount, pay.currency, pay.paid_at,
                    pay.payment_method, pay.transaction_id, pay.transfer_reference, pay.host_payment_notes,
                    pay.entry_type, pay.payment_id, pay.adjustment_id, pay.corrected_amount,

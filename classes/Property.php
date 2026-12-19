@@ -103,8 +103,8 @@ class Property
     public function findVisible(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
-            "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.description_ar, p.description_en,
-                    p.capacity, p.deposit_percentage, p.booking_window_days,
+            "SELECT p.id, p.category_id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.address_ar, p.address_en,
+                    p.description_ar, p.description_en, p.capacity, p.deposit_percentage, p.booking_window_days,
                     c.name_ar AS category_ar, c.name_en AS category_en
              FROM properties p JOIN categories c ON c.id = p.category_id
              WHERE p.id = ? AND p.approval_status = 'approved' AND p.is_active = 1"
@@ -113,10 +113,31 @@ class Property
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    // Render the property, gallery and rates from one consistent version during publication.
+    public function bookingPage(int $id): ?array
+    {
+        $this->pdo->beginTransaction();
+        try {
+            $place = $this->findVisible($id);
+            $details = $place ? [
+                'place' => $place,
+                'photos' => $this->getPhotos($id),
+                'amenities' => $this->getAmenities($id),
+                'options' => $this->getOptions($id),
+            ] : null;
+            $this->pdo->commit();
+            return $details;
+        } finally {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+        }
+    }
+
     public function getOptions(int $propertyId): array
     {
         $stmt = $this->pdo->prepare(
-            'SELECT o.booking_type, o.price, o.check_in, o.check_out,
+            'SELECT o.id, o.booking_type, o.price, o.check_in, o.check_out,
                     ROUND(o.price * p.deposit_percentage * 0.01, 3) AS deposit_amount
              FROM booking_options o JOIN properties p ON p.id = o.property_id
              WHERE o.property_id = ? AND o.is_active = 1 ORDER BY o.booking_type'
@@ -153,6 +174,16 @@ class Property
         );
         $stmt->execute([$id, $type]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public static function bookingTermsFingerprint(array $place, array $option): string
+    {
+        return hash('sha256', serialize([
+            (int) $place['id'], (int) $place['category_id'],
+            $place['name_ar'], $place['name_en'], $place['city_ar'], $place['city_en'],
+            $place['address_ar'], $place['address_en'], (int) $place['capacity'], (string) $place['deposit_percentage'],
+            (int) $option['id'], $option['booking_type'], (string) $option['price'], $option['check_in'], $option['check_out'],
+        ]));
     }
 
     public static function bookingClock(): DateTimeImmutable

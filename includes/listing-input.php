@@ -18,7 +18,7 @@ function readListingIds(string $field, array $rows, string $error, array &$error
 }
 
 // Keep prices as decimal strings for the database.
-function readOptions(array &$errors): array
+function readOptions(array &$errors, bool $withSeconds = false): array
 {
     $options = [];
     foreach (['day_use', 'overnight'] as $type) {
@@ -28,14 +28,15 @@ function readOptions(array &$errors): array
         $price = trim(formField($type . '_price'));
         $in = formField($type . '_in');
         $out = formField($type . '_out');
-        $timeFormat = '/^([01][0-9]|2[0-3]):[0-5][0-9]$/D';
+        $timeFormat = '/^([01][0-9]|2[0-3]):[0-5][0-9]' . ($withSeconds ? '(:[0-5][0-9])?' : '') . '$/D';
 
         if (!preg_match('/^[0-9]{1,7}(\.[0-9]{1,3})?$/D', $price) || $price <= 0) {
             $errors[] = 'bad_price';
         }
         if (!preg_match($timeFormat, $in) || !preg_match($timeFormat, $out)) {
             $errors[] = 'bad_time';
-        } elseif ($type === 'day_use' && $out <= $in) {
+        } elseif ($type === 'day_use' && (strlen($out) === 5 ? $out . ':00' : $out)
+            <= (strlen($in) === 5 ? $in . ':00' : $in)) {
             $errors[] = 'bad_day';
         }
         $options[$type] = ['price' => $price, 'in' => $in, 'out' => $out];

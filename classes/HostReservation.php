@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Reservation.php';
+require_once __DIR__ . '/ReservationProperty.php';
 require_once __DIR__ . '/HostEarnings.php';
 require_once __DIR__ . '/PaymentLedger.php';
 
@@ -92,10 +93,12 @@ class HostReservation
     {
         $ownerBookings = self::OWNER_BOOKINGS;
         $status = Reservation::displayStatusSql();
+        [$identity, $snapshotJoin] = ReservationProperty::displaySql($this->pdo);
         return "SELECT r.id, p.id AS property_id, r.start_datetime, r.end_datetime, r.guests_count, r.total_price, r.expires_at,
-                       p.name_ar, p.name_en, COALESCE(r.manual_guest_name, u.name) AS guest_name,
+                       $identity, COALESCE(r.manual_guest_name, u.name) AS guest_name,
                        r.booking_source, r.manual_guest_phone, r.manual_notes, r.payment_type, o.booking_type, $status AS status
                 $ownerBookings
+                $snapshotJoin
                 LEFT JOIN users u ON u.id = r.user_id
                 CROSS JOIN (SELECT ? AS local_now) clock
                 WHERE p.owner_id = ?";

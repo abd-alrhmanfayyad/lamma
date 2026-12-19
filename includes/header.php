@@ -60,6 +60,13 @@ function icon(string $name): void
     <?php if ($hostPanel): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
     <?php endif; ?>
+    <?php if (!empty($adminEditsPage)): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/admin-edits.css') ?>">
+    <?php elseif (!empty($propertyEditForm)): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/property-edit.css') ?>">
+    <?php elseif (!empty($editReady)): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/property-requests.css') ?>">
+    <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'cancellation.php', 'payment-adjustment.php'], true)): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/host-payment.css') ?>">
     <?php endif; ?>

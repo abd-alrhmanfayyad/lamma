@@ -3,6 +3,7 @@ const bookingForm = document.querySelector('.stay-booking');
 if (bookingForm) {
     const price = bookingForm.querySelector('[data-booking-price]');
     const deposit = bookingForm.querySelector('[data-booking-deposit]');
+    const totals = bookingForm.querySelector('[data-booking-totals]');
     const calendar = bookingForm.querySelector('.stay-calendar');
     const nativeDate = bookingForm.querySelector('[data-native-date]');
     const dateInput = nativeDate.querySelector('input');
@@ -18,12 +19,19 @@ if (bookingForm) {
     const fullWeekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
     const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
     const dayFormat = new Intl.NumberFormat(locale);
-    let type = bookingForm.querySelector('input[name="type"]:checked').value;
+    const selectedRate = bookingForm.querySelector('input[name="type"]:checked');
+    let type = selectedRate?.value ?? '';
     let month = dateInput.min.slice(0, 7);
     let availability = {};
     let request;
     let loading = false;
     let validatedDate = '';
+
+    function showTotals(rate) {
+        price.textContent = rate.dataset.price;
+        deposit.textContent = rate.dataset.deposit;
+        totals.hidden = false;
+    }
 
     function utcDate(date) {
         return new Date(date + 'T00:00:00Z');
@@ -176,8 +184,7 @@ if (bookingForm) {
 
     bookingForm.addEventListener('change', (event) => {
         if (event.target.name === 'type') {
-            price.textContent = event.target.dataset.price;
-            deposit.textContent = event.target.dataset.deposit;
+            showTotals(event.target);
             type = event.target.value;
             validatedDate = '';
             if (typeof fetch === 'function' && typeof AbortController === 'function') {
@@ -196,10 +203,15 @@ if (bookingForm) {
         }
     });
 
+    if (selectedRate) {
+        showTotals(selectedRate);
+    }
     if (typeof fetch === 'function' && typeof AbortController === 'function') {
-        loadMonth(monthForSelection());
+        if (type) {
+            loadMonth(monthForSelection());
+        }
         document.addEventListener('visibilitychange', () => {
-            if (!document.hidden && !loading) {
+            if (type && !document.hidden && !loading) {
                 loadMonth(calendar.hidden ? monthForSelection() : month);
             }
         });

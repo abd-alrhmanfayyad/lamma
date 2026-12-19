@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/PaymentLedger.php';
+require_once __DIR__ . '/ReservationProperty.php';
 
 class Reservation
 {
@@ -11,16 +12,15 @@ class Reservation
     {
     }
 
-    public function create(int $propertyId, int $userId, string $type, string $date, string $guestInput): int|string
+    public static function quoteToken(array $place, array $option, string $key): string
     {
-        $day = Property::bookingDate($date);
-        $guests = filter_var($guestInput, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-        if (!$day) {
-            return 'booking_bad_date';
-        }
-        if ($guests === false || !ctype_digit($guestInput)) {
-            return 'booking_bad_guests';
-        }
+        $terms = Property::bookingTermsFingerprint($place, $option) . ':' . (int) $place['booking_window_days'];
+        return hash_hmac('sha256', $terms, $key);
+    }
+
+    public function create(int $propertyId, int $userId, string $type, string $date, string $guestInput,
+        string $quoteToken = '', string $quoteKey = ''): int|string
+    {
         if (!in_array($type, ['day_use', 'overnight'], true)) {
             return 'booking_bad_type';
         }
@@ -29,7 +29,8 @@ class Reservation
             $this->pdo->beginTransaction();
             // Serialize holds across all booking options for the same property.
             $stmt = $this->pdo->prepare(
-                "SELECT capacity, booking_window_days, deposit_percentage FROM properties
+                "SELECT id, category_id, name_ar, name_en, city_ar, city_en, address_ar, address_en,
+                        capacity, booking_window_days, deposit_percentage FROM properties
                  WHERE id = ? AND approval_status = 'approved' AND is_active = 1 FOR UPDATE"
             );
             $stmt->execute([$propertyId]);
@@ -37,13 +38,19 @@ class Reservation
             if (!$place) {
                 return 'booking_unavailable';
             }
-            if ($guests > $place['capacity']) {
-                return 'booking_bad_guests';
-            }
-
             $option = $this->property->findActiveOption($propertyId, $type);
-            if (!$option) {
-                return 'booking_bad_type';
+            // Compare the offer the guest saw while publication is excluded by the property lock.
+            if (!$option || $quoteKey === '' || !hash_equals(self::quoteToken($place, $option, $quoteKey), $quoteToken)) {
+                return 'booking_quote_changed';
+            }
+            $day = Property::bookingDate($date);
+            if (!$day) {
+                return 'booking_bad_date';
+            }
+            $guests = filter_var($guestInput, FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1, 'max_range' => (int) $place['capacity']]]);
+            if ($guests === false || !ctype_digit($guestInput)) {
+                return 'booking_bad_guests';
             }
             $now = Property::bookingClock();
             $period = $this->property->availablePeriod($propertyId, $day, $option, $now, $place['booking_window_days']);
@@ -124,14 +131,16 @@ class Reservation
     private function userRows(): string
     {
         $displayStatus = self::displayStatusSql();
+        [$identity, $snapshotJoin] = ReservationProperty::displaySql($this->pdo);
         return "SELECT r.id, r.start_datetime, r.end_datetime, r.guests_count, r.total_price,
                        r.deposit_amount, r.expires_at, r.payment_type, r.created_at,
-                       p.id AS property_id, p.name_en, p.name_ar, p.city_en, p.city_ar,
+                       p.id AS property_id, $identity,
                        p.approval_status = 'approved' AND p.is_active = 1 AS property_visible,
                        o.booking_type,
                        $displayStatus AS display_status
                 FROM reservations r JOIN booking_options o ON o.id = r.booking_option_id
                 JOIN properties p ON p.id = o.property_id
+                $snapshotJoin
                 CROSS JOIN (SELECT ? AS local_now) clock
                 WHERE r.user_id = ?";
     }

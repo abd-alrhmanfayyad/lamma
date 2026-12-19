@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/account.php';
 require_once __DIR__ . '/../classes/ListingReview.php';
+require_once __DIR__ . '/../classes/PropertyEditRequest.php';
 
 $user = $auth->currentUser();
 if (!$user) {
@@ -22,3 +23,4 @@ $base = '../';
 $isHome = false;
 $listingPage = true;
 $review = new ListingReview($pdo);
+$edits = new PropertyEditRequest($pdo);

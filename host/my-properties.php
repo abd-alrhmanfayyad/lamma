@@ -1,12 +1,32 @@
 <?php
-$hostDestination = 'host-properties';
-require_once __DIR__ . '/../includes/host.php';
+$allowMissingEditTables = true;
+require_once __DIR__ . '/../includes/property-edit.php';
 
-$status = ($_GET['status'] ?? '') === 'pending' ? 'pending' : null;
+$states = $editReady ? ['pending', 'edits'] : ['pending'];
+$status = in_array($_GET['status'] ?? '', $states, true) ? $_GET['status'] : null;
 $filters = ['status' => $status];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $id = filter_input(INPUT_POST, 'property_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if (formField('action') === 'withdraw') {
+        $requestId = filter_input(INPUT_POST, 'request_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $version = filter_input(INPUT_POST, 'version', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $notice = 'edit_conflict';
+        if ($editReady && $id && $requestId && $version) {
+            try {
+                if ($edits->withdraw($id, $requestId, (int) $user['id'], $version) === null) {
+                    $notice = 'edit_withdrawn_notice';
+                    cleanEditPhotos($pdo);
+                }
+            } catch (Throwable $error) {
+                error_log($error->getMessage());
+                $notice = 'edit_saved_error';
+            }
+        }
+        $_SESSION['edit_notice'] = $notice;
+        header('Location: my-properties.php?lang=' . $locale . '#property-' . (int) $id, true, 303);
+        exit;
+    }
     $days = Property::bookingWindowDays(formField('booking_window_days'));
     $notice = 'bad_booking_window';
     if ($id && $days !== null) {
@@ -22,7 +42,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     exit;
 }
 
-$places = $host->getByOwner($user['id'], status: $status);
+$places = $host->getByOwner($user['id'], status: $status === 'pending' ? 'pending' : null);
+$latest = $editReady ? $edits->latestForOwner((int) $user['id']) : [];
+if ($status === 'edits') {
+    $places = array_filter($places, fn($place) => ($latest[$place['id']]['status'] ?? '') === 'pending');
+}
+if ($editReady) {
+    cleanEditPhotos($pdo);
+}
 $pageTitle = $lang['my_properties'];
 $hostSection = 'my-properties.php';
 require __DIR__ . '/../includes/header.php';
@@ -40,8 +67,15 @@ require __DIR__ . '/../includes/host-sidebar.php';
         <select name="status" aria-label="<?= escapeHtml($lang['host_approval_filter']) ?>">
             <option value=""><?= $lang['host_all_properties'] ?></option>
             <option value="pending" <?= $status === 'pending' ? 'selected' : '' ?>><?= $lang['host_awaiting'] ?></option>
+            <?php if ($editReady): ?>
+                <option value="edits" <?= $status === 'edits' ? 'selected' : '' ?>><?= $lang['edit_filter'] ?></option>
+            <?php endif; ?>
         </select>
     </form>
+    <?php if (isset($_SESSION['edit_notice'])): ?>
+        <?php $notice = $_SESSION['edit_notice']; unset($_SESSION['edit_notice']); ?>
+        <p class="notice" role="<?= in_array($notice, ['edit_conflict', 'edit_saved_error'], true) ? 'alert' : 'status' ?>"><?= escapeHtml($lang[$notice]) ?></p>
+    <?php endif; ?>
     <?php if (isset($_SESSION['listing_saved'])): ?>
         <p class="notice" role="status"><?= $lang[$_SESSION['listing_saved'] === 'listing_updated' ? 'listing_updated' : 'submitted'] ?></p>
         <?php unset($_SESSION['listing_saved']); ?>
@@ -51,10 +85,15 @@ require __DIR__ . '/../includes/host-sidebar.php';
         <?php unset($_SESSION['booking_window_notice']); ?>
     <?php endif; ?>
     <?php if (!$places): ?>
-        <p class="muted"><?= $lang[$status === 'pending' ? 'host_no_pending_properties' : 'no_listings'] ?></p>
+        <p class="muted"><?= $lang[match ($status) { 'pending' => 'host_no_pending_properties', 'edits' => 'edit_no_pending', default => 'no_listings' }] ?></p>
     <?php endif; ?>
     <div class="places">
         <?php foreach ($places as $place): ?>
+            <?php
+            $propertyId = (int) $place['id'];
+            $canEdit = $editReady && $place['approval_status'] === 'approved';
+            $request = $canEdit ? ($latest[$propertyId] ?? null) : null;
+            ?>
             <article id="property-<?= (int) $place['id'] ?>">
                 <?php if ($place['image_path']): ?>
                     <img src="../<?= escapeHtml($place['image_path']) ?>" alt="" loading="lazy">
@@ -63,6 +102,9 @@ require __DIR__ . '/../includes/host-sidebar.php';
                 <?php endif; ?>
                 <div class="preview-text">
                     <span class="status <?= $place['approval_status'] ?>"><?= $lang[$place['approval_status']] ?></span>
+                    <?php if ($request): ?>
+                        <span class="status <?= escapeHtml($request['status']) ?>"><?= $lang['edit_' . $request['status']] ?></span>
+                    <?php endif; ?>
                     <?php if (!$place['is_active']): ?>
                         <span class="status"><?= $lang['inactive'] ?></span>
                     <?php endif; ?>
@@ -71,7 +113,9 @@ require __DIR__ . '/../includes/host-sidebar.php';
                     <?php if ($place['price'] !== null): ?>
                         <strong><?= $lang['from'] ?> <?= escapeHtml($place['price']) ?> <?= $lang['currency'] ?></strong>
                     <?php endif; ?>
-                    <?php if ($place['approval_status'] === 'approved' && $place['is_active']): ?>
+                    <?php if ($canEdit): ?>
+                        <?php require __DIR__ . '/../includes/property-request-actions.php'; ?>
+                    <?php elseif ($place['approval_status'] === 'approved' && $place['is_active']): ?>
                         <a class="edit-link" href="../property.php?id=<?= (int) $place['id'] ?>&amp;lang=<?= $locale ?>"><?= $lang['host_view_listing'] ?></a>
                     <?php endif; ?>
                     <?php if ($place['approval_status'] === 'rejected'): ?>

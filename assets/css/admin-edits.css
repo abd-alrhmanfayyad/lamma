@@ -1,0 +1,143 @@
+.admin-edit-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-block: 20px;
+}
+.admin-edit-tabs a {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 44px;
+    padding: 6px 14px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    font-weight: 700;
+}
+.admin-edit-tabs a:hover { background: var(--soft); }
+.admin-edit-tabs a[aria-current="page"] {
+    border-color: var(--link);
+    color: var(--link);
+}
+.admin-edit-tabs bdi {
+    min-width: 24px;
+    padding-inline: 5px;
+    border-radius: 14px;
+    background: var(--soft);
+    text-align: center;
+}
+.admin-edit-queue, .admin-edit-photos ul {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.admin-edit-queue li {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+}
+.admin-edit-queue h2, .admin-edit-queue p { margin-block: 0; }
+.admin-edit-queue li > div { flex: 1 1 170px; }
+.admin-edit-queue img { width: 108px; height: 82px; object-fit: cover; border-radius: 10px; }
+.admin-edit-queue .edit-link { margin-block: 0; }
+
+.admin-edit-review .review-details { min-width: 0; }
+.admin-changes-only {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    min-height: 44px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.admin-changes-only input { width: 19px; height: 19px; margin: 0; accent-color: var(--link); }
+.admin-changes-only:has(:checked) ~ .admin-edit-values tbody:not(.admin-edit-changed),
+.admin-changes-only:has(:checked) ~ .admin-edit-values:not(:has(.admin-edit-changed)),
+.admin-changes-only:has(:checked) ~ .admin-photos-unchanged { display: none; }
+.admin-edit-review .admin-edit-values td[lang="en"] { direction: ltr; }
+.admin-edit-review .admin-edit-values td[lang="ar"] { direction: rtl; }
+.admin-edit-review .review-layout:not(:has(.review-actions)) { grid-template-columns: minmax(0, 1fr); }
+[data-theme="dark"] .admin-edit-review .pending { color: #f4cf8d; background: #42321e; }
+[data-theme="dark"] .admin-edit-review .approved { color: #a9e3bd; background: #20392a; }
+[data-theme="dark"] .admin-edit-review .rejected { color: #ffc0b8; background: #542d29; }
+.admin-edit-reason bdi { white-space: pre-wrap; }
+.admin-edit-review .admin-edit-confirm {
+    display: flex;
+    align-items: start;
+    gap: 8px;
+    margin-block-end: 12px;
+    cursor: pointer;
+}
+.admin-edit-confirm input {
+    flex: none;
+    width: 19px;
+    height: 19px;
+    accent-color: var(--link);
+}
+.admin-edit-values table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+}
+.admin-edit-values thead th, .admin-edit-values tbody th, .admin-edit-values td {
+    padding: 8px 10px;
+    text-align: start;
+}
+.admin-edit-values thead th, .admin-edit-values tbody th {
+    border-top: 1px solid var(--line);
+}
+.admin-edit-values thead th, .admin-edit-values .admin-edit-changed { background: var(--soft); }
+.admin-edit-values td { vertical-align: top; }
+.admin-edit-values td + td, .admin-edit-values thead th + th { border-inline-start: 1px solid var(--line); }
+.admin-edit-values tbody th { padding-block-end: 0; }
+.admin-edit-values tbody th small {
+    margin-inline-start: 6px;
+    color: var(--link);
+}
+.admin-edit-values td bdi { white-space: pre-wrap; }
+
+.admin-edit-photo-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    align-items: start;
+}
+.admin-edit-photo-columns h3 { margin-block: 0 8px; }
+.admin-edit-photos ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }
+.admin-edit-photos li {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+}
+.admin-edit-photos .admin-edit-cover { border-color: var(--link); }
+.admin-edit-photos figure { margin: 0; }
+.admin-edit-photos img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    background: var(--soft);
+}
+.admin-edit-photos figcaption, .admin-edit-photos figure p {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+    padding: 6px 8px;
+    margin: 0;
+}
+.admin-edit-photos figcaption strong { color: var(--link); }
+
+@media (max-width: 500px) {
+    .admin-edit-values thead th, .admin-edit-values tbody th, .admin-edit-values td { padding-inline: 6px; }
+    .admin-edit-photo-columns { gap: 8px; }
+}
