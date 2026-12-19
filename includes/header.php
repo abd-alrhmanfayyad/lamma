@@ -59,6 +59,7 @@ function icon(string $name): void
             data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
     <?php if ($hostPanel): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
+        <script src="<?= $hostAsset('assets/js/number-step.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($adminEditsPage)): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/admin-edits.css') ?>">

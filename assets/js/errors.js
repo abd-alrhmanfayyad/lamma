@@ -11,7 +11,7 @@ function fieldErrorText(field) {
         return validationText.required;
     }
     if (state.typeMismatch && field.type === 'email') return validationText.email;
-    if (state.rangeUnderflow) return validationText.min.replace('%s', field.min);
+    if (state.rangeUnderflow) return validationText.min.replace('%s', field.dataset.validationMin ?? field.min);
     if (state.rangeOverflow) return validationText.max.replace('%s', field.max);
     if (state.tooShort) return validationText.short.replace('%s', field.minLength);
     return validationText.invalid;

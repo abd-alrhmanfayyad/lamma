@@ -59,6 +59,7 @@ if (bookingDialog && typeof bookingDialog.showModal === 'function') {
             currentUrl = response.url;
             booked = fragment.hasAttribute('data-manual-booking-success');
             body.replaceChildren(fragment);
+            initializeNumberSteps(body);
             footer.hidden = !booked;
             initializeCalendarForms(body);
             body.scrollTop = 0;
