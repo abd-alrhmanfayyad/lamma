@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/NotificationWriter.php';
+
 class FavoritePriceAlert
 {
     public function __construct(private PDO $pdo)
@@ -27,19 +29,20 @@ class FavoritePriceAlert
             $clear->execute([$propertyId, $type]);
             if ($price !== null && $price < $old) {
                 $notify->execute([$type, $old, $price, $propertyId]);
+                (new NotificationWriter($this->pdo))->priceDrops($propertyId, $type);
             }
         }
     }
 
-    public function forUser(int $userId, bool $preview = false): array
+    public function forUser(int $userId): array
     {
         $sql = "SELECT a.property_id, a.id, a.booking_type, a.old_price, a.new_price
              FROM favorite_price_alerts a
              JOIN properties p ON p.id = a.property_id
              JOIN booking_options o ON o.property_id = a.property_id AND o.booking_type = a.booking_type
              WHERE a.user_id = ? AND p.approval_status = 'approved' AND p.is_active = 1
-               AND o.is_active = 1 AND o.price = a.new_price
-             " . ($preview ? 'LIMIT 1' : 'ORDER BY a.id DESC');
+               AND o.is_active = 1 AND o.price = a.new_price AND a.old_price > a.new_price
+             ORDER BY a.id DESC";
         try {
             $stmt = $this->pdo->prepare($sql);
             $stmt->execute([$userId]);

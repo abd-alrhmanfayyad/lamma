@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/NotificationWriter.php';
+
 require_once __DIR__ . '/HostReservation.php';
 
 class HostCancellation
@@ -75,6 +77,7 @@ class HostCancellation
                                          cancellation_reason = ?, cancellation_note = ? WHERE id = ?"
             );
             $stmt->execute([$ownerId, $clock->format('Y-m-d H:i:s'), $review['reason'], $review['note'], $reservationId]);
+            (new NotificationWriter($this->pdo))->bookingChanged('booking_cancelled', $reservationId, $propertyId, $reservationId);
             $this->pdo->commit();
             return 'host_cancel_done';
         } catch (PDOException $error) {

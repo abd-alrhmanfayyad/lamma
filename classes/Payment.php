@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/NotificationWriter.php';
+
 require_once __DIR__ . '/Property.php';
 
 class Payment
@@ -132,6 +134,7 @@ class Payment
             if ($paid) {
                 $stmt = $this->pdo->prepare("UPDATE reservations SET payment_type = ?, status = 'confirmed' WHERE id = ?");
                 $stmt->execute([$type, $reservationId]);
+                (new NotificationWriter($this->pdo))->bookingConfirmed($reservationId, (int) $propertyId, $userId);
             }
             $this->pdo->commit();
             return $paid ? 'payment_confirmed' : 'payment_declined';

@@ -27,7 +27,7 @@
         <div data-review-list>
             <?php foreach ($propertyReviews as $item): ?>
                 <?php $published = reviewTime($item['created_at']); ?>
-                <article class="rv-item" tabindex="-1">
+                <article class="rv-item" id="review-<?= (int) $item['id'] ?>" tabindex="-1">
                     <div class="rv-heading">
                         <strong><?php icon('check'); ?> <?= $lang['rv_guest'] ?></strong>
                         <small><?= $lang['rv_months'][(int) $published->format('n')] ?> <?= $published->format('Y') ?></small>

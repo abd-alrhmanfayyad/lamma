@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Property.php';
+require_once __DIR__ . '/NotificationWriter.php';
 
 class PropertyReview
 {
@@ -93,9 +94,10 @@ class PropertyReview
             $scope = self::BOOKING_SCOPE;
             $eligible = self::ELIGIBLE;
             $clock = Property::bookingClock();
-            $stmt = $this->pdo->prepare("SELECT r.id $scope WHERE $eligible AND p.id = ? AND r.id = ? FOR UPDATE");
+            $stmt = $this->pdo->prepare("SELECT p.owner_id $scope WHERE $eligible AND p.id = ? AND r.id = ? FOR UPDATE");
             $stmt->execute([$userId, $clock->format('Y-m-d H:i:s'), $propertyId, $reservationId]);
-            if (!$stmt->fetchColumn()) {
+            $ownerId = (int) $stmt->fetchColumn();
+            if (!$ownerId) {
                 return 'review_unavailable';
             }
 
@@ -115,6 +117,8 @@ class PropertyReview
                     (reservation_id, property_id, user_id, stars, comment, created_at, updated_at)
                     VALUES (?, ?, ?, ?, ?, ?, ?)');
                 $stmt->execute([$reservationId, $propertyId, $userId, (int) $stars, $comment, $timestamp, $timestamp]);
+                $reviewId = (int) $this->pdo->lastInsertId();
+                (new NotificationWriter($this->pdo))->add('review_received', (string) $reviewId, $propertyId, $reviewId, $ownerId);
                 $result = 'review_created';
             } else {
                 if ($createdAt === false) {
@@ -168,7 +172,7 @@ class PropertyReview
         return $ratings;
     }
 
-    public function publicPage(int $propertyId, int $requestedPage): array
+    public function publicPage(int $propertyId, int $requestedPage, ?int $reviewId = null): array
     {
         $summary = ['average' => null, 'count' => 0, 'distribution' => array_fill(1, 5, 0)];
         $page = $pageCount = 1;
@@ -188,9 +192,22 @@ class PropertyReview
                 $summary['average'] = (float) ($totalStars / $summary['count']);
                 $limit = self::PAGE_SIZE;
                 $pageCount = intdiv($summary['count'] + $limit - 1, $limit);
+                if ($reviewId !== null) {
+                    // Resolve the target page under the same snapshot as the public list.
+                    $stmt = $this->pdo->prepare(
+                        'SELECT (SELECT COUNT(*) FROM property_reviews newer WHERE newer.property_id = target.property_id
+                            AND (newer.created_at, newer.id) > (target.created_at, target.id))
+                         FROM property_reviews target WHERE target.id = ? AND target.property_id = ?'
+                    );
+                    $stmt->execute([$reviewId, $propertyId]);
+                    $position = $stmt->fetchColumn();
+                    if ($position !== false) {
+                        $requestedPage = intdiv((int) $position, $limit) + 1;
+                    }
+                }
                 $page = min(max(1, $requestedPage), $pageCount);
                 $offset = ($page - 1) * $limit;
-                $stmt = $this->pdo->prepare("SELECT v.stars, v.comment, v.created_at $scope AND v.property_id = ?
+                $stmt = $this->pdo->prepare("SELECT v.id, v.stars, v.comment, v.created_at $scope AND v.property_id = ?
                     ORDER BY v.created_at DESC, v.id DESC LIMIT $limit OFFSET $offset");
                 $stmt->execute([$propertyId]);
                 $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);

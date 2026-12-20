@@ -3,6 +3,7 @@
 require_once __DIR__ . '/Property.php';
 require_once __DIR__ . '/PropertyEditSnapshot.php';
 require_once __DIR__ . '/PropertyEditPublication.php';
+require_once __DIR__ . '/NotificationWriter.php';
 
 class PropertyEditRequest
 {
@@ -116,6 +117,7 @@ class PropertyEditRequest
             $requestId = (int) $this->pdo->lastInsertId();
             $this->insertRevision($requestId, 1, $snapshot);
             $this->applyUploads($requestId, $this->uploadIds($snapshot));
+            (new NotificationWriter($this->pdo))->forAdmins('edit_submitted', (string) $requestId, $propertyId, $requestId);
             return ['request_id' => $requestId, 'version' => 1];
         });
     }
@@ -159,6 +161,7 @@ class PropertyEditRequest
                 'UPDATE property_edit_requests SET current_version = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ?',
                 [$version, $requestId]
             );
+            (new NotificationWriter($this->pdo))->forAdmins('edit_revised', "$requestId:$version", $propertyId, $requestId);
             return ['request_id' => $requestId, 'version' => $version];
         });
     }
@@ -225,7 +228,11 @@ class PropertyEditRequest
                     return $error;
                 }
             }
-            $this->closeRequest($requestId, $expectedVersion, $publication ? 'approved' : 'rejected', $adminId, $reason);
+            $decision = $publication ? 'approved' : 'rejected';
+            $this->closeRequest($requestId, $expectedVersion, $decision, $adminId, $reason);
+            (new NotificationWriter($this->pdo))->add(
+                'edit_' . $decision, (string) $requestId, $propertyId, $requestId, (int) $place['owner_id']
+            );
             return null;
         };
 

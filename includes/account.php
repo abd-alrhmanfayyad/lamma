@@ -30,7 +30,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             echo json_encode(['key' => 'expired', 'success' => false, 'message' => $lang['expired']]);
             exit;
         }
-        if (!empty($favoriteEndpoint) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+        if (!empty($notificationEndpoint)
+            || (!empty($favoriteEndpoint) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json'))) {
             header('Content-Type: application/json; charset=UTF-8');
             header('Cache-Control: no-store');
             echo json_encode(['error' => 'expired']);
@@ -88,7 +89,7 @@ function accountAuthQuery(array $query): array
 {
     $next = $query['next'] ?? '';
     if (!in_array($next, ['host', 'host-dashboard', 'host-properties', 'host-reservations', 'host-calendar', 'host-cancellation', 'host-payment-adjustment',
-        'host-earnings', 'booking', 'reservations', 'payment', 'favorite', 'favorites'], true)) {
+        'host-earnings', 'booking', 'reservations', 'payment', 'favorite', 'favorites', 'notifications'], true)) {
         return [];
     }
     $keys = match ($next) {
@@ -96,7 +97,7 @@ function accountAuthQuery(array $query): array
         'reservations' => ['filter', 'page'],
         'payment' => ['reservation'],
         'host-properties' => ['status'],
-        'host-reservations' => ['property', 'filter', 'page'],
+        'host-reservations' => ['property', 'filter', 'page', 'reservation'],
         'host-calendar' => ['property', 'type', 'month', 'day', 'open'],
         'host-cancellation' => ['reservation', 'day'],
         'host-payment-adjustment' => ['reservation', 'type', 'payment'],
@@ -125,6 +126,9 @@ function authDestination(array $query, string $locale): string
     }
     if ($next === 'favorites') {
         return 'my-favorites.php?lang=' . $locale;
+    }
+    if ($next === 'notifications') {
+        return 'notifications.php?lang=' . $locale;
     }
     if (in_array($next, ['reservations', 'payment'], true)) {
         unset($query['next']);

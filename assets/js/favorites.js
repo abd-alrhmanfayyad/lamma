@@ -148,6 +148,7 @@
 
             setSaved(form, result.saved);
             channel?.postMessage('changed');
+            window.dispatchEvent(new Event('notifications:refresh'));
             const restored = result.saved && removed === form;
             const card = form.closest('.stay-card');
             removed = result.saved ? null : form;
@@ -159,9 +160,6 @@
                 document.querySelector('[data-favorites-count]').textContent = count;
                 if (!result.saved) {
                     card.querySelectorAll('.price-alert').forEach(alert => alert.remove());
-                    if (!cards.querySelector('.price-alert')) {
-                        document.querySelectorAll('[data-price-notice]').forEach(notice => notice.remove());
-                    }
                 }
                 if (result.saved) card.parentElement.prepend(card);
                 else if (keyboard) {

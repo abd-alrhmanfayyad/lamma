@@ -2,7 +2,6 @@
 
 return [
     'my_favorites' => 'My favorites',
-    'price_drop_notice' => 'A saved property dropped in price',
     'price_drop' => 'Price drop · %s',
     'price_dismiss' => 'Dismiss',
     'back_favorites' => 'Back to my favorites',

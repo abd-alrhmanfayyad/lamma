@@ -14,21 +14,12 @@ if ($currentUser && !$hostPanel) {
 }
 $isAdmin = $currentUser && $currentUser['role'] === 'admin';
 $primaryLinks = [];
-$priceAlerts = [];
-$priceNotice = '';
 if ($hostPanel) {
     $primaryLinks['back_browsing'] = 'index.php';
 } else {
     if ($currentUser) {
         $primaryLinks['my_reservations'] = 'my-reservations.php';
         $primaryLinks['my_favorites'] = 'my-favorites.php';
-        require_once __DIR__ . '/../classes/FavoritePriceAlert.php';
-        $priceAlerts = (new FavoritePriceAlert($pdo))->forUser((int) $currentUser['id'], ($favoritePage ?? '') !== 'favorites');
-        if ($priceAlerts) {
-            $noticeLabel = escapeHtml($lang['price_drop_notice']);
-            $priceNotice = '<span class="price-notice" data-price-notice role="img" title="' . $noticeLabel
-                . '" aria-label="' . $noticeLabel . '"></span>';
-        }
     }
     if ($isAdmin) {
         $primaryLinks['admin_panel'] = 'admin/properties.php';
@@ -49,6 +40,9 @@ $languageLink = $filters ?? [];
 $languageLink['lang'] = $locale === 'ar' ? 'en' : 'ar';
 $authSuffix = !empty($authQuery) ? '?' . http_build_query($authQuery) : '';
 $hostAsset = static fn (string $path): string => $base . $path . '?v=' . filemtime(__DIR__ . '/../' . $path);
+if ($currentUser && !isset($notificationText)) {
+    $notificationText = require __DIR__ . "/../languages/notifications_$locale.php";
+}
 
 function icon(string $name): void
 {
@@ -108,6 +102,10 @@ function icon(string $name): void
     <?php endif; ?>
     <link rel="stylesheet" href="<?= $hostAsset('assets/css/errors.css') ?>">
     <script src="<?= $base ?>assets/js/header.js" defer></script>
+    <?php if ($currentUser): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/notifications.css') ?>">
+        <script src="<?= $hostAsset('assets/js/notifications.js') ?>" defer></script>
+    <?php endif; ?>
 </head>
 <body>
 <header class="navbar container <?= $hostPanel ? 'host-navbar' : '' ?>">
@@ -125,11 +123,12 @@ function icon(string $name): void
         <div class="header-tools">
             <?php if (isset($primaryLinks['my_favorites'])): ?>
                 <a class="desktop header-link favorites-link" href="<?= $base . $primaryLinks['my_favorites'] ?>?lang=<?= $locale ?>"
-                   aria-label="<?= escapeHtml($lang['my_favorites'] . ($priceNotice ? ' · ' . $lang['price_drop_notice'] : '')) ?>"
+                   aria-label="<?= escapeHtml($lang['my_favorites']) ?>"
                    title="<?= escapeHtml($lang['my_favorites']) ?>"<?= $currentLink === 'my_favorites' ? ' aria-current="page"' : '' ?>>
-                    <?php icon('heart'); ?><?= $priceNotice ?>
+                    <?php icon('heart'); ?>
                 </a>
             <?php endif; ?>
+            <?php if ($currentUser) require __DIR__ . '/notification-bell.php'; ?>
             <a class="language" href="?<?= escapeHtml(http_build_query($languageLink)) ?>" aria-label="<?= $lang['switch_language'] ?>">
                 <?php icon('globe'); ?> <?= $locale === 'ar' ? 'EN' : 'عربي' ?>
             </a>
@@ -145,7 +144,7 @@ function icon(string $name): void
         <details class="menu <?= $currentUser ? '' : 'mobile-trigger' ?>">
             <summary aria-label="<?= $lang['menu'] ?>">
                 <?php if ($currentUser): ?>
-                    <span class="avatar"><?= escapeHtml(mb_substr($currentUser['name'], 0, 1)) ?><?= $priceNotice ?></span>
+                    <span class="avatar"><?= escapeHtml(mb_substr($currentUser['name'], 0, 1)) ?></span>
                     <bdi class="desktop"><?= escapeHtml($currentUser['name']) ?></bdi>
                     <?php icon('down'); ?>
                 <?php else: ?>
@@ -157,7 +156,7 @@ function icon(string $name): void
                     <?php foreach ($primaryLinks as $label => $path): ?>
                         <a href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $label === $currentLink ? ' aria-current="page"' : '' ?>>
                             <?php if ($label === 'my_favorites') icon('heart'); ?>
-                            <?= $lang[$label] ?><?= $label === 'my_favorites' ? $priceNotice : '' ?>
+                            <?= $lang[$label] ?>
                         </a>
                     <?php endforeach; ?>
                 </div>

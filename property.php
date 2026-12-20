@@ -123,7 +123,8 @@ if ($place) {
     }
     $lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
     $requestedReviewsPage = filter_input(INPUT_GET, 'reviews_page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
-    $reviewResults = (new PropertyReview($pdo))->publicPage($id, $requestedReviewsPage);
+    $focusedReview = filter_input(INPUT_GET, 'review', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: null;
+    $reviewResults = (new PropertyReview($pdo))->publicPage($id, $requestedReviewsPage, $focusedReview);
     $reviewSummary = $reviewResults['summary'];
     $propertyReviews = $reviewResults['reviews'];
     $reviewsPage = $reviewResults['page'];

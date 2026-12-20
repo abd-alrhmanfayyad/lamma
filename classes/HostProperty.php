@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Property.php';
+require_once __DIR__ . '/ListingReview.php';
 
 class HostProperty
 {
@@ -106,7 +107,10 @@ class HostProperty
                 $data['address_en'], $data['capacity'], $data['deposit'], $data['booking_window_days']
             ];
             $firstPhotoId = null;
-            if ($propertyId === null) {
+            $newListing = $propertyId === null;
+            $previousVersion = null;
+            $listingReview = new ListingReview($this->pdo);
+            if ($newListing) {
                 $stmt = $this->pdo->prepare(
                     'INSERT INTO properties (category_id, name_ar, name_en, description_ar, description_en,
                      city_ar, city_en, address_ar, address_en, capacity, deposit_percentage, booking_window_days, owner_id)
@@ -124,6 +128,7 @@ class HostProperty
                     $this->pdo->rollBack();
                     return 'cannot_edit';
                 }
+                $previousVersion = $listingReview->getDetails($propertyId)['version'] ?? null;
 
                 $property = new Property($this->pdo);
                 $existingPhotos = $property->getPhotos($propertyId);
@@ -193,6 +198,15 @@ class HostProperty
                 $stmt->execute([$propertyId, $path, (int) ($firstPhotoId === null && $index === 0)]);
             }
 
+            $writer = new NotificationWriter($this->pdo);
+            if ($newListing) {
+                $writer->forAdmins('listing_submitted', (string) $propertyId, $propertyId);
+            } else {
+                $version = $listingReview->getDetails($propertyId)['version'] ?? null;
+                if ($version !== null && $version !== $previousVersion) {
+                    $writer->forAdmins('listing_resubmitted', "$propertyId:$version", $propertyId);
+                }
+            }
             $this->pdo->commit();
         } catch (Throwable $error) {
             // A database rollback does not remove files from disk.

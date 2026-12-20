@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/NotificationWriter.php';
+
 require_once __DIR__ . '/HostReservation.php';
 
 class HostPaymentAdjustment
@@ -145,6 +147,9 @@ class HostPaymentAdjustment
             $corrected = isset($review['corrected']) ? Payment::money($review['corrected']) : null;
             $stmt->execute([$id, $paymentId, $type, PaymentLedger::money($review['amount']), $corrected, $review['method'],
                 $review['reference'], $review['reason'], Property::bookingClock()->format('Y-m-d H:i:s'), $ownerId, $review['token']]);
+            (new NotificationWriter($this->pdo))->bookingChanged(
+                'payment_adjusted', $id, $propertyId, (int) $this->pdo->lastInsertId()
+            );
             $this->pdo->commit();
             return 'host_adjustment_saved';
         } catch (PDOException $error) {

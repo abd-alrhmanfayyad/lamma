@@ -2,7 +2,6 @@
 
 return [
     'my_favorites' => 'مفضلتي',
-    'price_drop_notice' => 'انخفض سعر عقار بمفضلتك',
     'price_drop' => 'انخفض السعر · %s',
     'price_dismiss' => 'إخفاء',
     'back_favorites' => 'العودة لمفضلتي',

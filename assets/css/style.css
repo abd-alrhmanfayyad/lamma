@@ -84,15 +84,6 @@ a { color: inherit; text-decoration: none; }
 [data-theme="light"] #theme svg:last-child, [data-theme="dark"] #theme svg:first-child { display: none; }
 .menu { position: relative; }
 .menu summary { list-style: none; }
-.price-notice {
-    display: inline-block;
-    width: 9px;
-    height: 9px;
-    margin-inline-start: 5px;
-    background: var(--link);
-    border-radius: 50%;
-}
-.menu summary .price-notice { display: none; }
 .menu summary::-webkit-details-marker { display: none; }
 .menu bdi { max-width: 145px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avatar {
@@ -139,12 +130,6 @@ a { color: inherit; text-decoration: none; }
 }
 .favorites-link[aria-current="page"] .icon,
 .mobile-menu a[aria-current="page"] .icon { fill: currentColor; }
-.favorites-link .price-notice {
-    position: absolute;
-    inset-block-start: 2px;
-    inset-inline-end: 2px;
-    box-shadow: 0 0 0 2px var(--surface);
-}
 @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .favorites-link { transition: color .18s, background-color .18s; }
     .favorites-link:hover .icon,
@@ -169,13 +154,6 @@ a { color: inherit; text-decoration: none; }
     .menu summary bdi { max-width: 80px; }
 }
 @media (max-width: 940px) {
-    .menu summary .price-notice {
-        display: block;
-        position: absolute;
-        inset-block-start: 0;
-        inset-inline-end: 0;
-        box-shadow: 0 0 0 2px var(--surface);
-    }
     .navbar { min-height: 78px; padding: 0; }
     .navbar .desktop { display: none; }
     .navbar .mobile-trigger, .mobile-menu { display: block; }

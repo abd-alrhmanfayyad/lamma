@@ -30,6 +30,7 @@ try {
     showPageError($lang['favorite_failed']);
 }
 $favoriteStates = array_fill_keys(array_column($properties, 'id'), true);
+$priceAlerts = (new FavoritePriceAlert($pdo))->forUser((int) $accountUser['id']);
 $lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
 $reviewRatings = (new PropertyReview($pdo))->ratingsForProperties(array_column($properties, 'id'));
 $favoritePage = 'favorites';

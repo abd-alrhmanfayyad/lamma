@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Property.php';
+require_once __DIR__ . '/NotificationWriter.php';
 
 class ListingReview
 {
@@ -82,6 +83,10 @@ class ListingReview
                  WHERE id = ? AND approval_status = 'pending'"
             );
             $stmt->execute([$decision, $decision === 'rejected' ? $reason : null, $id]);
+            $place = $details['place'];
+            (new NotificationWriter($this->pdo))->add(
+                'listing_' . $decision, (string) $id, $id, null, (int) $place['owner_id']
+            );
             $this->pdo->commit();
             return null;
         } catch (Throwable $error) {

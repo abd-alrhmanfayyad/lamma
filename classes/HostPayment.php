@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/NotificationWriter.php';
+
 require_once __DIR__ . '/PaymentLedger.php';
 
 class HostPayment
@@ -132,6 +134,9 @@ class HostPayment
             );
             $stmt->execute([$reservationId, Payment::money($quote['amount']), $quote['method'], $quote['reference_id'],
                 Property::bookingClock()->format('Y-m-d H:i:s'), $ownerId, $quote['reference'], $quote['payment_notes']]);
+            (new NotificationWriter($this->pdo))->bookingChanged(
+                'payment_recorded', $reservationId, (int) $propertyId, (int) $this->pdo->lastInsertId()
+            );
             $this->pdo->commit();
             return 'host_collection_recorded';
         } catch (PDOException $error) {
