@@ -1,3 +1,14 @@
+.admin-review :is(h1, h2, p, td) { overflow-wrap: anywhere; }
+.admin-review :is(.back, .edit-link) {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+}
+.admin-review :is(a, button, input, textarea):focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+
 .admin-edit-tabs {
     display: flex;
     flex-wrap: wrap;
@@ -45,7 +56,7 @@
     border-radius: 14px;
 }
 .admin-edit-queue h2, .admin-edit-queue p { margin-block: 0; }
-.admin-edit-queue li > div { flex: 1 1 170px; }
+.admin-edit-queue li > div { flex: 1 1 170px; min-inline-size: 0; }
 .admin-edit-queue img { width: 108px; height: 82px; object-fit: cover; border-radius: 10px; }
 .admin-edit-queue .edit-link { margin-block: 0; }
 
@@ -66,7 +77,7 @@
 .admin-edit-review .admin-edit-values td[lang="en"] { direction: ltr; }
 .admin-edit-review .admin-edit-values td[lang="ar"] { direction: rtl; }
 .admin-edit-review .review-layout:not(:has(.review-actions)) { grid-template-columns: minmax(0, 1fr); }
-[data-theme="dark"] .admin-edit-review .pending { color: #f4cf8d; background: #42321e; }
+[data-theme="dark"] .admin-review .pending { color: #f4cf8d; background: #42321e; }
 [data-theme="dark"] .admin-edit-review .approved { color: #a9e3bd; background: #20392a; }
 [data-theme="dark"] .admin-edit-review .rejected { color: #ffc0b8; background: #542d29; }
 .admin-edit-reason bdi { white-space: pre-wrap; }

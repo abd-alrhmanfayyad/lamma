@@ -63,5 +63,7 @@ return [
     'calendar_refresh' => 'Refresh availability',
     'calendar_loading' => 'Loading availability…',
     'calendar_required' => 'Choose an available check-in date.',
+    'calendar_lost' => 'Your selected check-in date is no longer available. Choose another date.',
+    'calendar_return' => 'Return to selected date',
     'calendar_error' => 'We couldn’t load availability. Choose a check-in date using the date field.',
 ];

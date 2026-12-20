@@ -9,17 +9,35 @@ $hostLinks = [
 if ($user['can_list_properties']) {
     $hostLinks['add-property.php'] = ['host_add_property', 'plus'];
 }
+$hostNavSection = match ($hostSection) {
+    'payment.php', 'payment-adjustment.php' => 'reservations.php',
+    'cancellation.php' => $fromCalendar ? 'calendar.php' : 'reservations.php',
+    default => $hostSection,
+};
+$hostNavAsset = '../assets/js/host-navigation.js';
 ?>
 <div class="host-layout">
     <aside class="host-sidebar">
         <details class="host-side-menu" open>
-            <summary><?php icon('menu'); ?> <?= $lang['host_navigation'] ?> <?php icon('down'); ?></summary>
+            <summary>
+                <?php icon('menu'); ?>
+                <span>
+                    <?= $lang['host_navigation'] ?>
+                    <?php if (isset($hostLinks[$hostNavSection])): ?>
+                        <small><?= $lang[$hostLinks[$hostNavSection][0]] ?></small>
+                    <?php endif; ?>
+                </span>
+                <?php icon('down'); ?>
+            </summary>
             <nav aria-label="<?= $lang['host_navigation'] ?>">
                 <?php foreach ($hostLinks as $path => [$label, $glyph]): ?>
-                    <a href="<?= $path ?>?lang=<?= $locale ?>" <?= $hostSection === $path ? 'aria-current="page"' : '' ?>>
+                    <?php $current = $hostSection === $path ? 'page' : 'location'; ?>
+                    <a href="<?= $path ?>?lang=<?= $locale ?>"
+                       <?php if ($hostNavSection === $path): ?>aria-current="<?= $current ?>"<?php endif; ?>>
                         <?php icon($glyph); ?> <?= $lang[$label] ?>
                     </a>
                 <?php endforeach; ?>
             </nav>
         </details>
     </aside>
+    <script src="<?= $hostNavAsset ?>?v=<?= filemtime(__DIR__ . '/' . $hostNavAsset) ?>" defer></script>

@@ -25,12 +25,20 @@
 .host-side-menu a, .host-side-menu summary {
     align-items: center;
     gap: 10px;
+    min-block-size: 44px;
     padding: 12px;
     border-radius: 10px;
     font-weight: 700;
 }
 .host-side-menu a { display: flex; }
 .host-side-menu a:hover { background: var(--soft); }
+.host-side-menu :is(a, summary):focus-visible,
+.host-pages a:focus-visible {
+    outline: 2px solid var(--link);
+    outline-offset: 2px;
+}
+.host-side-menu .icon { flex: none; }
+.host-side-menu summary small { display: block; color: var(--muted); }
 .host-side-menu a[aria-current] {
     background: color-mix(in srgb, var(--coral) 12%, var(--surface));
     color: var(--link);
@@ -164,8 +172,11 @@
     font-weight: 700;
 }
 .host-pages { justify-content: center; }
-@media (min-width: 941px) {
-    .host-side-menu:not([open])::details-content { content-visibility: visible; }
+.host-pages a {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 6px;
 }
 @media (max-width: 940px) {
     .host-layout { grid-template-columns: minmax(0, 1fr); }

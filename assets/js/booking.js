@@ -10,6 +10,7 @@ if (bookingForm) {
     const message = bookingForm.querySelector('[data-calendar-message]');
     const monthLabel = calendar.querySelector('[data-calendar-month]');
     const selectionLabel = calendar.querySelector('[data-calendar-selection]');
+    const returnButton = calendar.querySelector('[data-calendar-return]');
     const grid = calendar.querySelector('[data-calendar-days]');
     const previous = calendar.querySelector('[data-calendar-prev]');
     const next = calendar.querySelector('[data-calendar-next]');
@@ -38,7 +39,7 @@ if (bookingForm) {
     }
 
     function say(text) {
-        const failed = text === calendar.dataset.error || text === calendar.dataset.required;
+        const failed = [calendar.dataset.error, calendar.dataset.required, calendar.dataset.lost].includes(text);
         message.setAttribute('role', failed ? 'alert' : 'status');
         message.textContent = text;
         message.hidden = text === '';
@@ -60,6 +61,7 @@ if (bookingForm) {
 
     function updateSelection() {
         selectionLabel.textContent = validatedDate ? dateFormat.format(utcDate(validatedDate)) : '';
+        returnButton.hidden = !validatedDate || validatedDate.startsWith(month + '-');
     }
 
     function renderDays() {
@@ -95,7 +97,7 @@ if (bookingForm) {
         grid.replaceChildren(display);
     }
 
-    async function loadMonth(newMonth) {
+    async function loadMonth(newMonth, focusSelection = false) {
         request?.abort();
         const current = new AbortController();
         request = current;
@@ -122,10 +124,14 @@ if (bookingForm) {
             dateInput.max = data.lastDate;
             if (month < data.today.slice(0, 7) || month > data.lastDate.slice(0, 7)) {
                 validatedDate = '';
-                loadMonth(monthForSelection());
+                // Keep the old value until the replacement month can report a lost selection.
+                const target = dateInput.value >= dateInput.min && dateInput.value <= dateInput.max
+                    ? dateInput.value : dateInput.min;
+                loadMonth(target.slice(0, 7), focusSelection);
                 return;
             }
             availability = data.days;
+            const hadDate = Boolean(dateInput.value);
             if (dateInput.value && (dateInput.value < data.today || dateInput.value > data.lastDate)) {
                 dateInput.value = '';
                 validatedDate = '';
@@ -144,7 +150,11 @@ if (bookingForm) {
             updateHeading();
             updateSelection();
             renderDays();
-            say('');
+            say(hadDate && !dateInput.value ? calendar.dataset.lost : '');
+            if (focusSelection) {
+                (grid.querySelector('[aria-pressed="true"]') || grid.querySelector('button:enabled')
+                    || calendar.querySelector('[data-calendar-refresh]')).focus();
+            }
         } catch (error) {
             if (request !== current) {
                 return;
@@ -153,6 +163,7 @@ if (bookingForm) {
             nativeDate.hidden = false;
             dateInput.required = true;
             say(calendar.dataset.error);
+            if (focusSelection) dateInput.focus();
         } finally {
             if (request === current) {
                 loading = false;
@@ -169,6 +180,7 @@ if (bookingForm) {
 
     previous.addEventListener('click', () => moveMonth(-1));
     next.addEventListener('click', () => moveMonth(1));
+    returnButton.addEventListener('click', () => loadMonth(monthForSelection(), true));
     calendar.querySelector('[data-calendar-refresh]').addEventListener('click', () => loadMonth(month));
     grid.addEventListener('click', (event) => {
         const date = event.target.dataset.date;

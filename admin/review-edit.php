@@ -114,7 +114,7 @@ $adminEditsPage = true;
 $pageTitle = $lang['admin_open_edit'];
 require __DIR__ . '/../includes/header.php';
 ?>
-<main class="host-page admin-edit-review">
+<main class="host-page admin-review admin-edit-review">
     <a class="back" href="properties.php?tab=edits&amp;lang=<?= $locale ?>"><?= $lang['admin_review_edits'] ?></a>
     <h1><bdi><?= escapeHtml($before['place']["name_$locale"]) ?></bdi></h1>
     <p class="muted">

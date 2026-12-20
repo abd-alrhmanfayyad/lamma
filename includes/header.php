@@ -30,15 +30,20 @@ if ($hostPanel) {
         $primaryLinks['host'] = 'host/add-property.php';
     }
 }
-$currentLink = ($favoritePage ?? null) === 'favorites' ? 'my_favorites' : null;
 $base = $base ?? '';
+$path = $_SERVER['SCRIPT_NAME'] ?? '';
+$script = basename($path);
+$currentPage = $base === '../' ? basename(dirname($path)) . '/' . $script : $script;
+$brandPage = $hostPanel ? 'host/dashboard.php' : 'index.php';
+$pageState = static fn (string $target): string => $currentPage === $target ? ' aria-current="page"' : '';
 $style = $style ?? ($isHome ? 'home' : 'account');
 if (!empty($listingPage)) {
     $style = 'host';
 }
 $languageLink = $filters ?? [];
-$languageLink['lang'] = $locale === 'ar' ? 'en' : 'ar';
-$authSuffix = !empty($authQuery) ? '?' . http_build_query($authQuery) : '';
+$otherLocale = $locale === 'ar' ? 'en' : 'ar';
+$languageLink['lang'] = $otherLocale;
+$authSuffix = '?' . http_build_query(['lang' => $locale] + ($authQuery ?? []));
 $hostAsset = static fn (string $path): string => $base . $path . '?v=' . filemtime(__DIR__ . '/../' . $path);
 if ($currentUser && !isset($notificationText)) {
     $notificationText = require __DIR__ . "/../languages/notifications_$locale.php";
@@ -57,9 +62,9 @@ function icon(string $name): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= escapeHtml($pageTitle) ?> | <?= $lang['site_title'] ?></title>
     <link rel="icon" href="<?= $base ?>assets/images/lamma.svg">
-    <script src="<?= $base ?>assets/js/theme.js"></script>
+    <script src="<?= $hostAsset('assets/js/theme.js') ?>"></script>
     <link rel="stylesheet" href="<?= $hostAsset('assets/css/style.css') ?>">
-    <link rel="stylesheet" href="<?= $style === 'home' ? $hostAsset('assets/css/home.css') : $base . 'assets/css/' . $style . '.css' ?>">
+    <link rel="stylesheet" href="<?= $hostAsset("assets/css/$style.css") ?>">
     <?php if (isset($lang['rv_title'])): ?>
         <?php require_once __DIR__ . '/review-display.php'; ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/reviews.css') ?>">
@@ -101,7 +106,8 @@ function icon(string $name): void
         <link rel="stylesheet" href="<?= $base ?>assets/css/photo-viewer.css">
     <?php endif; ?>
     <link rel="stylesheet" href="<?= $hostAsset('assets/css/errors.css') ?>">
-    <script src="<?= $base ?>assets/js/header.js" defer></script>
+    <link rel="stylesheet" href="<?= $hostAsset('assets/css/header.css') ?>">
+    <script src="<?= $hostAsset('assets/js/header.js') ?>" defer></script>
     <?php if ($currentUser): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/notifications.css') ?>">
         <script src="<?= $hostAsset('assets/js/notifications.js') ?>" defer></script>
@@ -109,7 +115,7 @@ function icon(string $name): void
 </head>
 <body>
 <header class="navbar container <?= $hostPanel ? 'host-navbar' : '' ?>">
-    <a class="brand" href="<?= $base ?><?= $hostPanel ? 'host/dashboard.php' : 'index.php' ?>?lang=<?= $locale ?>" aria-label="<?= $lang[$hostPanel ? 'host_dashboard' : 'home'] ?>">
+    <a class="brand" href="<?= $base . $brandPage ?>?lang=<?= $locale ?>" aria-label="<?= $lang[$hostPanel ? 'host_dashboard' : 'home'] ?>"<?= $pageState($brandPage) ?>>
         <img src="<?= $base ?>assets/images/lamma.svg" width="52" height="46" alt="">
         <?= $lang['site_title'] ?>
     </a>
@@ -117,28 +123,28 @@ function icon(string $name): void
     <nav class="header-actions">
         <?php foreach ($primaryLinks as $label => $path): ?>
             <?php if ($label !== 'my_favorites'): ?>
-                <a class="desktop header-link" href="<?= $base . $path ?>?lang=<?= $locale ?>"><?= $lang[$label] ?></a>
+                <a class="desktop header-link" href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $pageState($path) ?>><?= $lang[$label] ?></a>
             <?php endif; ?>
         <?php endforeach; ?>
         <div class="header-tools">
             <?php if (isset($primaryLinks['my_favorites'])): ?>
                 <a class="desktop header-link favorites-link" href="<?= $base . $primaryLinks['my_favorites'] ?>?lang=<?= $locale ?>"
                    aria-label="<?= escapeHtml($lang['my_favorites']) ?>"
-                   title="<?= escapeHtml($lang['my_favorites']) ?>"<?= $currentLink === 'my_favorites' ? ' aria-current="page"' : '' ?>>
+                   title="<?= escapeHtml($lang['my_favorites']) ?>"<?= $pageState($primaryLinks['my_favorites']) ?>>
                     <?php icon('heart'); ?>
                 </a>
             <?php endif; ?>
             <?php if ($currentUser) require __DIR__ . '/notification-bell.php'; ?>
-            <a class="language" href="?<?= escapeHtml(http_build_query($languageLink)) ?>" aria-label="<?= $lang['switch_language'] ?>">
-                <?php icon('globe'); ?> <?= $locale === 'ar' ? 'EN' : 'عربي' ?>
+            <a class="language" href="?<?= escapeHtml(http_build_query($languageLink)) ?>" hreflang="<?= $otherLocale ?>" aria-label="<?= $lang['switch_language'] ?>">
+                <?php icon('globe'); ?> <bdi lang="<?= $otherLocale ?>"><?= $otherLocale === 'en' ? 'EN' : 'عربي' ?></bdi>
             </a>
-            <button id="theme" aria-label="<?= $lang['theme'] ?>">
+            <button type="button" id="theme" aria-label="<?= $lang['theme'] ?>" aria-pressed="false">
                 <?php icon('moon'); icon('sun'); ?>
             </button>
         </div>
         <?php if (!$currentUser): ?>
-            <a class="desktop" href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"><?= $lang['login'] ?></a>
-            <a class="desktop primary" href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"><?= $lang['register'] ?></a>
+            <a class="desktop header-link" href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('login.php') ?>><?= $lang['login'] ?></a>
+            <a class="desktop primary" href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('register.php') ?>><?= $lang['register'] ?></a>
         <?php endif; ?>
 
         <details class="menu <?= $currentUser ? '' : 'mobile-trigger' ?>">
@@ -152,30 +158,32 @@ function icon(string $name): void
                 <?php endif; ?>
             </summary>
             <div class="dropdown">
-                <div class="mobile-menu">
-                    <?php foreach ($primaryLinks as $label => $path): ?>
-                        <a href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $label === $currentLink ? ' aria-current="page"' : '' ?>>
-                            <?php if ($label === 'my_favorites') icon('heart'); ?>
-                            <?= $lang[$label] ?>
-                        </a>
-                    <?php endforeach; ?>
-                </div>
+                <?php if ($primaryLinks): ?>
+                    <div class="mobile-menu">
+                        <?php foreach ($primaryLinks as $label => $path): ?>
+                            <a href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $pageState($path) ?>>
+                                <?php if ($label === 'my_favorites') icon('heart'); ?>
+                                <?= $lang[$label] ?>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
                 <?php if ($currentUser): ?>
                     <div class="menu-identity">
                         <strong dir="auto"><?= escapeHtml($currentUser['name']) ?></strong>
                         <bdi><?= escapeHtml($currentUser['email']) ?></bdi>
                     </div>
-                    <a href="<?= $base ?>profile.php"><?= $lang['account'] ?></a>
+                    <a href="<?= $base ?>profile.php?lang=<?= $locale ?>"<?= $pageState('profile.php') ?>><?= $lang['account'] ?></a>
                     <?php if ($isAdmin && $ownsPlace): ?>
-                        <a href="<?= $base ?>host/dashboard.php"><?= $lang['host_dashboard'] ?></a>
+                        <a href="<?= $base ?>host/dashboard.php?lang=<?= $locale ?>"<?= $pageState('host/dashboard.php') ?>><?= $lang['host_dashboard'] ?></a>
                     <?php endif; ?>
                     <form action="<?= $base ?>logout.php" method="post">
                         <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
                         <button><?= $lang['logout'] ?></button>
                     </form>
                 <?php else: ?>
-                    <a href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"><?= $lang['login'] ?></a>
-                    <a href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"><?= $lang['register'] ?></a>
+                    <a href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('login.php') ?>><?= $lang['login'] ?></a>
+                    <a href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('register.php') ?>><?= $lang['register'] ?></a>
                 <?php endif; ?>
             </div>
         </details>

@@ -1,0 +1,42 @@
+.navbar .header-link,
+.navbar .desktop.primary,
+.navbar .dropdown :is(a, button) {
+    min-height: 44px;
+}
+
+.navbar :is(.header-link:not(.favorites-link), .desktop.primary, .dropdown a)[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: .25em;
+}
+
+.navbar .dropdown a[aria-current="page"] {
+    background: var(--soft);
+    color: var(--link);
+}
+
+.navbar .dropdown {
+    max-height: calc(100dvh - 126px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+}
+
+.navbar .dropdown :focus-visible {
+    outline-offset: -3px;
+}
+
+@media (max-width: 940px) {
+    .navbar .dropdown {
+        max-height: calc(100dvh - 88px);
+    }
+}
+
+@media (max-width: 360px) {
+    .navbar .brand {
+        gap: 4px;
+        font-size: 27px;
+    }
+
+    .navbar .brand img {
+        width: 34px;
+    }
+}

@@ -8,12 +8,12 @@ $showEdits = $editReady && ($_GET['tab'] ?? null) === 'edits';
 $noticeKey = $showEdits ? 'edit_review_notice' : 'listing_review_notice';
 $notice = $_SESSION[$noticeKey] ?? null;
 unset($_SESSION[$noticeKey]);
-$adminEditsPage = $editReady;
+$adminEditsPage = true;
 $filters = $showEdits ? ['tab' => 'edits'] : [];
 $pageTitle = $lang['review_listings'];
 require __DIR__ . '/../includes/header.php';
 ?>
-<main class="host-page">
+<main class="host-page admin-review">
     <h1><?= $pageTitle ?></h1>
     <?php if ($editReady): ?>
         <nav class="admin-edit-tabs" aria-label="<?= $lang['admin_review_queues'] ?>">
@@ -69,10 +69,10 @@ require __DIR__ . '/../includes/header.php';
                     <?php endif; ?>
                     <div class="preview-text">
                         <span class="status pending"><?= $lang['pending'] ?></span>
-                        <h2><?= escapeHtml($place["name_$locale"]) ?></h2>
+                        <h2><bdi><?= escapeHtml($place["name_$locale"]) ?></bdi></h2>
                         <p class="muted"><?= escapeHtml($place["category_$locale"]) ?> · <?= escapeHtml($place["city_$locale"]) ?></p>
                         <p><?= $lang['listing_owner'] ?> <bdi><?= escapeHtml($place['owner_name'] ?? $lang['no_owner']) ?></bdi></p>
-                        <a class="edit-link" href="review-property.php?id=<?= (int) $place['id'] ?>"
+                        <a class="edit-link" href="review-property.php?id=<?= (int) $place['id'] ?>&amp;lang=<?= $locale ?>"
                            aria-label="<?= escapeHtml($lang['open_review'] . ' ' . $place["name_$locale"]) ?>"><?= $lang['open_review'] ?></a>
                     </div>
                 </article>

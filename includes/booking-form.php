@@ -110,14 +110,16 @@ if (!isset($booking)) {
                          data-outside="<?= $lang['calendar_outside'] ?>"
                          data-loading="<?= $lang['calendar_loading'] ?>"
                          data-required="<?= $lang['calendar_required'] ?>"
+                         data-lost="<?= $lang['calendar_lost'] ?>"
                          data-error="<?= $lang['calendar_error'] ?>">
                     <div class="stay-calendar-selection">
                         <strong><?= $lang['booking_date'] ?></strong>
-                        <bdi data-calendar-selection></bdi>
+                        <bdi data-calendar-selection aria-live="polite"></bdi>
+                        <button type="button" class="stay-calendar-refresh" data-calendar-return hidden><?= $lang['calendar_return'] ?></button>
                     </div>
                     <div class="stay-calendar-heading">
                         <button type="button" data-calendar-prev aria-label="<?= $lang['calendar_prev'] ?>"><?php icon($dir === 'rtl' ? 'right' : 'left'); ?></button>
-                        <strong data-calendar-month></strong>
+                        <strong data-calendar-month aria-live="polite"></strong>
                         <button type="button" data-calendar-next aria-label="<?= $lang['calendar_next'] ?>"><?php icon($dir === 'rtl' ? 'left' : 'right'); ?></button>
                     </div>
                     <div class="stay-calendar-grid" data-calendar-days></div>

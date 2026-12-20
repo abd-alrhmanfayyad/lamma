@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $error = $review->decide($id, $decision, $reason, formField('version'));
         if ($error === null || $error === 'review_closed') {
             $_SESSION['listing_review_notice'] = $error ?? 'review_' . $decision;
-            header('Location: properties.php', true, 303);
+            header('Location: properties.php?lang=' . $locale, true, 303);
             exit;
         }
     } catch (Throwable $exception) {
@@ -36,12 +36,13 @@ $place = $details['place'];
 $photos = $details['photos'];
 $galleryClass = 'review-photos';
 $filters = ['id' => $id];
+$adminEditsPage = true;
 $pageTitle = $lang['open_review'];
 require __DIR__ . '/../includes/header.php';
 ?>
-<main class="host-page">
-    <a class="back" href="properties.php"><?= $lang['review_listings'] ?></a>
-    <h1><?= escapeHtml($place["name_$locale"]) ?></h1>
+<main class="host-page admin-review">
+    <a class="back" href="properties.php?lang=<?= $locale ?>"><?= $lang['review_listings'] ?></a>
+    <h1><bdi><?= escapeHtml($place["name_$locale"]) ?></bdi></h1>
     <p class="muted">
         <?= escapeHtml($place["category_$locale"]) ?> · <?= (int) $place['capacity'] ?> <?= $lang['guests'] ?>
         · <?= $lang['listing_owner'] ?> <bdi><?= escapeHtml($place['owner_name'] ?? $lang['no_owner']) ?></bdi>
