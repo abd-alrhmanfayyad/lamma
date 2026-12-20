@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/account.php';
+require_once __DIR__ . '/includes/favorite-intent.php';
 
 $authQuery = accountAuthQuery($_GET);
 $destination = authDestination($authQuery, $locale);
@@ -23,6 +24,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = $auth->register($name, $email, $password, $confirm);
 
     if ($error === null) {
+        finishFavoriteIntent($pdo, $authQuery, (int) $_SESSION['user_id']);
         header('Location: ' . $destination, true, 303);
         exit;
     }

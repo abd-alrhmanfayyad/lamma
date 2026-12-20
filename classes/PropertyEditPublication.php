@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/PropertyEditPhotos.php';
 require_once __DIR__ . '/ReservationProperty.php';
+require_once __DIR__ . '/FavoritePriceAlert.php';
 
 // PropertyEditRequest owns the decision, property lock and transaction.
 class PropertyEditPublication
@@ -83,9 +84,10 @@ class PropertyEditPublication
     private function saveOptions(int $propertyId, array $options): void
     {
         // Existing reservations keep the same option IDs, even if a type is discontinued.
-        $stmt = $this->pdo->prepare('SELECT id, booking_type FROM booking_options WHERE property_id = ? FOR UPDATE');
+        $stmt = $this->pdo->prepare('SELECT id, booking_type, price, is_active FROM booking_options WHERE property_id = ? FOR UPDATE');
         $stmt->execute([$propertyId]);
         $existing = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        (new FavoritePriceAlert($this->pdo))->recordChanges($propertyId, $existing, $options);
         $disable = $this->pdo->prepare('UPDATE booking_options SET is_active = 0 WHERE id = ?');
         $update = $this->pdo->prepare('UPDATE booking_options SET price = ?, check_in = ?, check_out = ?, is_active = 1 WHERE id = ?');
         foreach ($existing as $row) {

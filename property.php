@@ -1,14 +1,20 @@
 <?php
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/classes/Property.php';
+require_once __DIR__ . '/classes/Favorite.php';
 require_once __DIR__ . '/classes/Reservation.php';
 require_once __DIR__ . '/includes/property-display.php';
 
 $searchKeys = array_flip(['category', 'city', 'date', 'type', 'guests']);
 $search = array_filter(array_intersect_key($_GET, $searchKeys), 'is_string');
-$backLink = 'index.php' . ($search ? '?' . http_build_query($search) : '') . '#results';
-
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+$origin = $_GET['from'] ?? null;
+$backLink = $origin === 'favorites' ? 'my-favorites.php?lang=' . $locale
+    : 'index.php?' . http_build_query(['lang' => $locale] + $search);
+if (in_array($origin, ['favorites', 'index'], true)) {
+    $search['from'] = $origin;
+}
+$backLink .= $id && isset($search['from']) ? '#stay-' . $id : '#results';
 $property = new Property($pdo);
 $details = $id ? $property->bookingPage($id) : null;
 $place = $details['place'] ?? null;
@@ -19,7 +25,6 @@ $pageTitle = $lang['property_unavailable'];
 $filters = $search;
 
 if ($place) {
-    header('Cache-Control: no-store');
     $lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php",
         require __DIR__ . "/languages/booking_$locale.php");
     $filters = ['id' => $id] + $search;
@@ -118,19 +123,29 @@ if ($place) {
 } else {
     http_response_code(404);
 }
+$favoritePage = 'property';
+header('Cache-Control: private, no-store');
+$favoriteStates = $place && $accountUser ? (new Favorite($pdo))->stateForProperties(
+    (int) $accountUser['id'], [$id]
+) : [];
 require __DIR__ . '/includes/header.php';
 ?>
 <main class="stay-page">
     <a class="stay-back" href="<?= escapeHtml($backLink) ?>">
-        <?php icon($dir === 'rtl' ? 'right' : 'left'); ?> <?= $lang['browse_results'] ?>
+        <?php icon($dir === 'rtl' ? 'right' : 'left'); ?> <?= $lang[$origin === 'favorites' ? 'back_favorites' : 'browse_results'] ?>
     </a>
+
+    <?php require __DIR__ . '/includes/favorite-feedback.php'; ?>
 
     <?php if (!$place): ?>
         <h1><span role="alert"><?= $pageTitle ?></span></h1>
     <?php else: ?>
         <header class="stay-intro">
             <span class="stay-category"><?= escapeHtml($place["category_$locale"]) ?></span>
-            <h1><?= escapeHtml($pageTitle) ?></h1>
+            <div class="favorite-title">
+                <h1><?= escapeHtml($pageTitle) ?></h1>
+                <?php $favoriteProperty = $place; require __DIR__ . '/includes/favorite-button.php'; ?>
+            </div>
             <p class="stay-meta">
                 <span><?php icon('pin'); ?> <bdi><?= escapeHtml($place["city_$locale"]) ?></bdi></span>
                 <span><?php icon('people'); ?> <?= sprintf($lang['guest_capacity'], (int) $place['capacity']) ?></span>

@@ -29,13 +29,21 @@ class Property
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function getVisible(?int $categoryId = null, array $filters = []): array
+    public function getVisible(?int $categoryId = null, array $filters = [], ?int $favoriteUserId = null): array
     {
         $params = [];
+        $favoritesJoin = '';
+        $order = 'p.id DESC';
         $priceFilter = '';
         if (isset($filters['type'])) {
             $priceFilter = ' AND o.booking_type = ?';
             $params[] = $filters['type'];
+        }
+
+        if ($favoriteUserId !== null) {
+            $favoritesJoin = 'JOIN favorites f ON f.property_id = p.id AND f.user_id = ?';
+            $order = 'f.created_at DESC, p.id DESC';
+            $params[] = $favoriteUserId;
         }
 
         $sql = "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.capacity, p.booking_window_days,
@@ -46,6 +54,7 @@ class Property
                         WHERE o.property_id = p.id AND o.is_active = 1 $priceFilter) AS price
                 FROM properties p
                 JOIN categories c ON c.id = p.category_id
+                $favoritesJoin
                 WHERE p.approval_status = 'approved' AND p.is_active = 1";
 
         if ($categoryId !== null) {
@@ -70,7 +79,7 @@ class Property
             $params[] = $filters['type'];
         }
 
-        $stmt = $this->pdo->prepare($sql . ' ORDER BY p.id DESC');
+        $stmt = $this->pdo->prepare($sql . " ORDER BY $order");
         $stmt->execute($params);
         $places = $stmt->fetchAll(PDO::FETCH_ASSOC);
 

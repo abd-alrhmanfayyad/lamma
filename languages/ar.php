@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'my_favorites' => 'مفضلتي',
+    'price_drop_notice' => 'انخفض سعر عقار بمفضلتك',
+    'price_drop' => 'انخفض السعر · %s',
+    'price_dismiss' => 'إخفاء',
+    'back_favorites' => 'العودة لمفضلتي',
+    'favorite_login' => 'سجّل دخولك لنحفظ العقار بمفضلتك ونرجّعك لنفس المكان.',
+    'favorite_register' => 'أنشئ حسابك لنحفظ العقار بمفضلتك ونرجّعك لنفس المكان.',
+    'favorite_toggle' => 'إضافة أو إزالة %s من المفضلة',
+    'favorite_added' => 'انضاف العقار لمفضلتك.',
+    'favorite_removed' => 'انشال العقار من مفضلتك.',
+    'favorite_undo' => 'تراجع',
+    'favorites_empty' => 'لسّا ما حفظت أي عقار بمفضلتك.',
+    'favorites_explore' => 'استكشف العقارات',
+    'favorite_failed' => 'ما قدرنا نحدّث مفضلتك. جرّب مرة ثانية.',
+    'favorite_unavailable' => 'هذا العقار ما عاد متاح.',
     'validation' => [
         'required' => 'هذا الحقل مطلوب.',
         'choice' => 'اختر أحد الخيارات.',

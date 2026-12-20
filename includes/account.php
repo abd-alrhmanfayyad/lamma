@@ -24,6 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = formField('csrf');
     if (!hash_equals($_SESSION['csrf'], $token)) {
         http_response_code(403);
+        if (!empty($favoriteEndpoint) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+            echo json_encode(['error' => 'expired']);
+            exit;
+        }
         showPageError($lang['expired']);
     }
 }
@@ -76,10 +82,11 @@ function accountAuthQuery(array $query): array
 {
     $next = $query['next'] ?? '';
     if (!in_array($next, ['host', 'host-dashboard', 'host-properties', 'host-reservations', 'host-calendar', 'host-cancellation', 'host-payment-adjustment',
-        'host-earnings', 'booking', 'reservations', 'payment'], true)) {
+        'host-earnings', 'booking', 'reservations', 'payment', 'favorite', 'favorites'], true)) {
         return [];
     }
     $keys = match ($next) {
+        'favorite' => ['intent'],
         'reservations' => ['filter', 'page'],
         'payment' => ['reservation'],
         'host-properties' => ['status'],
@@ -93,9 +100,26 @@ function accountAuthQuery(array $query): array
     return ['next' => $next] + array_filter(array_intersect_key($query, array_flip($keys)), 'is_string');
 }
 
+function activeFavoriteIntent(array $query): ?array
+{
+    $intent = $_SESSION['favorite_intent'] ?? null;
+    if (($query['next'] ?? '') !== 'favorite' || $intent === null || $intent['expires_at'] < time()) {
+        return null;
+    }
+    return hash_equals($intent['token'], $query['intent'] ?? '') ? $intent : null;
+}
+
 function authDestination(array $query, string $locale): string
 {
     $next = $query['next'] ?? '';
+    if ($next === 'favorite') {
+        $intent = activeFavoriteIntent($query);
+        return $intent === null ? 'index.php?lang=' . $locale
+            : preg_replace('/([?&]lang=)(ar|en)(?=[&#]|$)/', '${1}' . $locale, $intent['return'], 1);
+    }
+    if ($next === 'favorites') {
+        return 'my-favorites.php?lang=' . $locale;
+    }
     if (in_array($next, ['reservations', 'payment'], true)) {
         unset($query['next']);
         $path = $next === 'reservations' ? 'my-reservations.php' : 'payment.php';

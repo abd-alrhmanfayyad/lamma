@@ -1,6 +1,21 @@
 <?php
 
 return [
+    'my_favorites' => 'My favorites',
+    'price_drop_notice' => 'A saved property dropped in price',
+    'price_drop' => 'Price drop · %s',
+    'price_dismiss' => 'Dismiss',
+    'back_favorites' => 'Back to my favorites',
+    'favorite_login' => 'Sign in to save this property. We’ll take you back to where you left off.',
+    'favorite_register' => 'Create an account to save this property. We’ll take you back to where you left off.',
+    'favorite_toggle' => 'Favorite %s',
+    'favorite_added' => 'Added to your favorites.',
+    'favorite_removed' => 'Removed from your favorites.',
+    'favorite_undo' => 'Undo',
+    'favorites_empty' => 'You haven’t saved any properties yet.',
+    'favorites_explore' => 'Explore properties',
+    'favorite_failed' => 'Couldn’t update your favorites. Try again.',
+    'favorite_unavailable' => 'This property is no longer available.',
     'validation' => [
         'required' => 'This field is required.',
         'choice' => 'Choose an option.',

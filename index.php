@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/classes/Property.php';
+require_once __DIR__ . '/classes/Favorite.php';
 require_once __DIR__ . '/classes/Category.php';
 require_once __DIR__ . '/includes/property-display.php';
 
@@ -46,6 +47,11 @@ $photoLabel = static fn (int $index): string => sprintf(
     $lang['hero_photo_number'], $index + 1, $slideCount, $heroSlides[$index]['label']
 );
 $pageTitle = $lang['properties'];
+$favoritePage = 'index';
+header('Cache-Control: private, no-store');
+$favoriteStates = $accountUser ? (new Favorite($pdo))->stateForProperties(
+    (int) $accountUser['id'], array_column($properties, 'id')
+) : [];
 $isHome = true;
 require __DIR__ . '/includes/header.php';
 ?>
@@ -124,6 +130,7 @@ require __DIR__ . '/includes/header.php';
     </form>
 
     <section id="results">
+        <?php require __DIR__ . '/includes/favorite-feedback.php'; ?>
         <div class="result-heading">
             <h2><?= $lang['properties'] ?></h2>
             <?php if ($filters): ?>
@@ -147,40 +154,7 @@ require __DIR__ . '/includes/header.php';
         <?php if (empty($properties)): ?>
             <p class="empty"><?= $filters ? $lang['no_match'] : $lang['no_properties'] ?></p>
         <?php endif; ?>
-        <div class="stay-cards">
-            <?php foreach ($properties as $row): ?>
-                <?php $detailsLink = http_build_query(['id' => $row['id']] + $filters); ?>
-                <article class="stay-card">
-                    <a href="property.php?<?= escapeHtml($detailsLink) ?>">
-                        <div class="stay-card-photo">
-                            <?php if ($row['image_path']): ?>
-                                <img src="<?= escapeHtml($row['image_path']) ?>" alt="" loading="lazy">
-                            <?php else: ?>
-                                <?php icon('host'); ?>
-                            <?php endif; ?>
-                            <span class="stay-card-category"><?= escapeHtml($row["category_$locale"]) ?></span>
-                        </div>
-                        <div class="stay-card-info">
-                            <h3><?= escapeHtml($row["name_$locale"]) ?></h3>
-                            <p class="stay-card-meta">
-                                <span><?php icon('pin'); ?> <bdi><?= escapeHtml($row["city_$locale"]) ?></bdi></span>
-                                <span><?php icon('people'); ?> <?= sprintf($lang['guest_capacity'], (int) $row['capacity']) ?></span>
-                            </p>
-                            <div class="stay-card-footer">
-                                <?php if ($row['price'] !== null): ?>
-                                    <span class="stay-card-price"><?= $lang['starting_at'] ?>
-                                        <strong><bdi><?= displayAmount($row['price']) ?></bdi> <?= $lang['jod'] ?></strong>
-                                    </span>
-                                <?php else: ?>
-                                    <span class="stay-card-price"><?= $lang['no_rates'] ?></span>
-                                <?php endif; ?>
-                                <span class="stay-card-link"><?= $lang['view_property'] ?> <?php icon($dir === 'rtl' ? 'left' : 'right'); ?></span>
-                            </div>
-                        </div>
-                    </a>
-                </article>
-            <?php endforeach; ?>
-        </div>
+        <?php require __DIR__ . '/includes/stay-cards.php'; ?>
     </section>
 </main>
 <script src="assets/js/home.js?v=<?= filemtime(__DIR__ . '/assets/js/home.js') ?>" defer></script>

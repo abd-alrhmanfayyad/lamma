@@ -14,11 +14,21 @@ if ($currentUser && !$hostPanel) {
 }
 $isAdmin = $currentUser && $currentUser['role'] === 'admin';
 $primaryLinks = [];
+$priceAlerts = [];
+$priceNotice = '';
 if ($hostPanel) {
     $primaryLinks['back_browsing'] = 'index.php';
 } else {
     if ($currentUser) {
         $primaryLinks['my_reservations'] = 'my-reservations.php';
+        $primaryLinks['my_favorites'] = 'my-favorites.php';
+        require_once __DIR__ . '/../classes/FavoritePriceAlert.php';
+        $priceAlerts = (new FavoritePriceAlert($pdo))->forUser((int) $currentUser['id'], ($favoritePage ?? '') !== 'favorites');
+        if ($priceAlerts) {
+            $noticeLabel = escapeHtml($lang['price_drop_notice']);
+            $priceNotice = '<span class="price-notice" data-price-notice role="img" title="' . $noticeLabel
+                . '" aria-label="' . $noticeLabel . '"></span>';
+        }
     }
     if ($isAdmin) {
         $primaryLinks['admin_panel'] = 'admin/properties.php';
@@ -29,6 +39,7 @@ if ($hostPanel) {
         $primaryLinks['host'] = 'host/add-property.php';
     }
 }
+$currentLink = ($favoritePage ?? null) === 'favorites' ? 'my_favorites' : null;
 $base = $base ?? '';
 $style = $style ?? ($isHome ? 'home' : 'account');
 if (!empty($listingPage)) {
@@ -53,10 +64,14 @@ function icon(string $name): void
     <title><?= escapeHtml($pageTitle) ?> | <?= $lang['site_title'] ?></title>
     <link rel="icon" href="<?= $base ?>assets/images/lamma.svg">
     <script src="<?= $base ?>assets/js/theme.js"></script>
-    <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
+    <link rel="stylesheet" href="<?= $hostAsset('assets/css/style.css') ?>">
     <link rel="stylesheet" href="<?= $style === 'home' ? $hostAsset('assets/css/home.css') : $base . 'assets/css/' . $style . '.css' ?>">
     <script src="<?= $hostAsset('assets/js/errors.js') ?>" defer
             data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
+    <?php if (isset($favoritePage)): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/favorites.css') ?>">
+        <script src="<?= $hostAsset('assets/js/favorites.js') ?>" defer></script>
+    <?php endif; ?>
     <?php if ($hostPanel): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
         <script src="<?= $hostAsset('assets/js/number-step.js') ?>" defer></script>
@@ -96,14 +111,25 @@ function icon(string $name): void
 
     <nav class="header-actions">
         <?php foreach ($primaryLinks as $label => $path): ?>
-            <a class="desktop header-link" href="<?= $base . $path ?>?lang=<?= $locale ?>"><?= $lang[$label] ?></a>
+            <?php if ($label !== 'my_favorites'): ?>
+                <a class="desktop header-link" href="<?= $base . $path ?>?lang=<?= $locale ?>"><?= $lang[$label] ?></a>
+            <?php endif; ?>
         <?php endforeach; ?>
-        <a class="language" href="?<?= escapeHtml(http_build_query($languageLink)) ?>" aria-label="<?= $lang['switch_language'] ?>">
-            <?php icon('globe'); ?> <?= $locale === 'ar' ? 'EN' : 'عربي' ?>
-        </a>
-        <button id="theme" aria-label="<?= $lang['theme'] ?>">
-            <?php icon('moon'); icon('sun'); ?>
-        </button>
+        <div class="header-tools">
+            <?php if (isset($primaryLinks['my_favorites'])): ?>
+                <a class="desktop header-link favorites-link" href="<?= $base . $primaryLinks['my_favorites'] ?>?lang=<?= $locale ?>"
+                   aria-label="<?= escapeHtml($lang['my_favorites'] . ($priceNotice ? ' · ' . $lang['price_drop_notice'] : '')) ?>"
+                   title="<?= escapeHtml($lang['my_favorites']) ?>"<?= $currentLink === 'my_favorites' ? ' aria-current="page"' : '' ?>>
+                    <?php icon('heart'); ?><?= $priceNotice ?>
+                </a>
+            <?php endif; ?>
+            <a class="language" href="?<?= escapeHtml(http_build_query($languageLink)) ?>" aria-label="<?= $lang['switch_language'] ?>">
+                <?php icon('globe'); ?> <?= $locale === 'ar' ? 'EN' : 'عربي' ?>
+            </a>
+            <button id="theme" aria-label="<?= $lang['theme'] ?>">
+                <?php icon('moon'); icon('sun'); ?>
+            </button>
+        </div>
         <?php if (!$currentUser): ?>
             <a class="desktop" href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"><?= $lang['login'] ?></a>
             <a class="desktop primary" href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"><?= $lang['register'] ?></a>
@@ -112,7 +138,7 @@ function icon(string $name): void
         <details class="menu <?= $currentUser ? '' : 'mobile-trigger' ?>">
             <summary aria-label="<?= $lang['menu'] ?>">
                 <?php if ($currentUser): ?>
-                    <span class="avatar"><?= escapeHtml(mb_substr($currentUser['name'], 0, 1)) ?></span>
+                    <span class="avatar"><?= escapeHtml(mb_substr($currentUser['name'], 0, 1)) ?><?= $priceNotice ?></span>
                     <bdi class="desktop"><?= escapeHtml($currentUser['name']) ?></bdi>
                     <?php icon('down'); ?>
                 <?php else: ?>
@@ -122,7 +148,10 @@ function icon(string $name): void
             <div class="dropdown">
                 <div class="mobile-menu">
                     <?php foreach ($primaryLinks as $label => $path): ?>
-                        <a href="<?= $base . $path ?>?lang=<?= $locale ?>"><?= $lang[$label] ?></a>
+                        <a href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $label === $currentLink ? ' aria-current="page"' : '' ?>>
+                            <?php if ($label === 'my_favorites') icon('heart'); ?>
+                            <?= $lang[$label] ?><?= $label === 'my_favorites' ? $priceNotice : '' ?>
+                        </a>
                     <?php endforeach; ?>
                 </div>
                 <?php if ($currentUser): ?>
