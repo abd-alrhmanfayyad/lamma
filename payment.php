@@ -2,7 +2,7 @@
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/includes/property-display.php';
 require_once __DIR__ . '/classes/Reservation.php';
-require_once __DIR__ . '/classes/Payment.php';
+require_once __DIR__ . '/classes/SandboxCheckout.php';
 
 header('Cache-Control: no-store');
 $reservationId = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -22,14 +22,24 @@ if ($reservationId) {
 }
 $summary = $reservationId ? $booking->findForUser($reservationId, $userId, clock: $clock) : null;
 $lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php", require __DIR__ . "/languages/booking_$locale.php", require __DIR__ . "/languages/reservations_$locale.php");
-$payment = new Payment($pdo, $_SESSION['payment_signing_key'] ??= bin2hex(random_bytes(32)));
+$gateway = new MyFatoorahSandbox();
+$payment = new SandboxCheckout($pdo, $gateway);
 $pageUrl = 'payment.php?' . http_build_query(['reservation' => $reservationId, 'lang' => $locale]);
 
 if (!$summary) {
     http_response_code(404);
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $type = formField('payment_type');
-    $result = $payment->simulate($reservationId, $userId, formField('attempt'), $type, formField('outcome'));
+    try {
+        $result = $payment->start($reservationId, $userId, $type, $locale);
+    } catch (Throwable $error) {
+        error_log('Sandbox checkout failed: ' . get_class($error));
+        $result = 'payment_error';
+    }
+    if (MyFatoorahSandbox::validUrl($result)) {
+        header('Location: ' . $result, true, 303);
+        exit;
+    }
     $_SESSION['payment_notice'] = [
         'reservation' => $reservationId, 'message' => $result, 'type' => $type === 'full' ? 'full' : null,
     ];
@@ -46,6 +56,8 @@ if ($summary && ($_SESSION['payment_notice']['reservation'] ?? null) === $reserv
 }
 $remaining = ($summary['status'] ?? null) === 'pending' ? Reservation::secondsRemaining($summary) : 0;
 $canPay = $summary && $summary['status'] === 'pending' && !$summary['payment_status'] && $remaining > 0;
+$checkout = $canPay && $gateway->configured() ? $payment->find($reservationId) : null;
+$lockedType = !empty($checkout['checkout_url']) ? $checkout['payment_type'] : null;
 $placePhoto = $summary['image_path'] ?? null;
 $style = 'payment';
 $pageTitle = $lang['payment_title'];
@@ -88,14 +100,13 @@ require __DIR__ . '/includes/header.php';
                         <p data-hold-expired role="status" hidden><?= $lang['booking_status_expired'] ?></p>
                         <form method="post" action="<?= escapeHtml($pageUrl) ?>" data-hold-action>
                             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
-                            <input type="hidden" name="attempt" value="<?= escapeHtml($payment->issueAttempt($reservationId, $userId)) ?>">
                             <?php
                             $hasDeposit = Payment::depositAvailable($summary);
-                            $selected = $hasDeposit && $previousType !== 'full' ? 'deposit' : 'full';
+                            $selected = $lockedType ?? ($hasDeposit && $previousType !== 'full' ? 'deposit' : 'full');
                             ?>
                             <fieldset class="payment-options">
                                 <legend><?= $lang['payment_type_label'] ?></legend>
-                                <?php foreach ($hasDeposit ? ['deposit', 'full'] : ['full'] as $type): ?>
+                                <?php foreach ($lockedType ? [$lockedType] : ($hasDeposit ? ['deposit', 'full'] : ['full']) as $type): ?>
                                     <?php $due = $summary[$type === 'deposit' ? 'deposit_amount' : 'total_price']; ?>
                                     <label class="payment-option">
                                         <input type="radio" name="payment_type" value="<?= $type ?>"
@@ -113,8 +124,11 @@ require __DIR__ . '/includes/header.php';
                             </dl>
                             <p class="payment-notice"><?= $lang['payment_simulated'] ?></p>
                             <div class="payment-actions">
-                                <button name="outcome" value="success"><?= $lang['payment_success_button'] ?></button>
-                                <button name="outcome" value="failure"><?= $lang['payment_failure_button'] ?></button>
+                                <?php if ($gateway->configured()): ?>
+                                    <button type="submit"><?= $lang[$lockedType ? 'payment_recheck' : 'payment_gateway'] ?></button>
+                                <?php else: ?>
+                                    <p role="status"><?= $lang['payment_setup'] ?></p>
+                                <?php endif; ?>
                             </div>
                         </form>
                     </div>
