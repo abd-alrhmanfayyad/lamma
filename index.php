@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/classes/Property.php';
+require_once __DIR__ . '/classes/PropertyReview.php';
 require_once __DIR__ . '/classes/Favorite.php';
 require_once __DIR__ . '/classes/Category.php';
 require_once __DIR__ . '/includes/property-display.php';
@@ -32,6 +33,8 @@ if (isset($_GET['type']) || isset($filters['date'])) {
 
 $property = new Property($pdo);
 $properties = $property->getVisible($categoryId, $filters);
+$lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
+$reviewRatings = (new PropertyReview($pdo))->ratingsForProperties(array_column($properties, 'id'));
 $category = new Category($pdo);
 $categories = $category->getAll();
 

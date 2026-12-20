@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/classes/Property.php';
+require_once __DIR__ . '/classes/PropertyReview.php';
 require_once __DIR__ . '/classes/Favorite.php';
 require_once __DIR__ . '/classes/Reservation.php';
 require_once __DIR__ . '/includes/property-display.php';
@@ -120,6 +121,20 @@ if ($place) {
             $choices['guests'] = '';
         }
     }
+    $lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
+    $requestedReviewsPage = filter_input(INPUT_GET, 'reviews_page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+    $reviewResults = (new PropertyReview($pdo))->publicPage($id, $requestedReviewsPage);
+    $reviewSummary = $reviewResults['summary'];
+    $propertyReviews = $reviewResults['reviews'];
+    $reviewsPage = $reviewResults['page'];
+    $reviewsUrl = static fn (int $page): string => 'property.php?' . http_build_query(
+        $filters + ['lang' => $locale] + ($page > 1 ? ['reviews_page' => $page] : [])
+    ) . '#reviews';
+    $previousReviewsUrl = $reviewsPage > 1 ? $reviewsUrl($reviewsPage - 1) : null;
+    $moreReviewsUrl = $reviewsPage < $reviewResults['page_count'] ? $reviewsUrl($reviewsPage + 1) : null;
+    if ($reviewsPage > 1) {
+        $filters['reviews_page'] = $reviewsPage;
+    }
 } else {
     http_response_code(404);
 }
@@ -149,6 +164,7 @@ require __DIR__ . '/includes/header.php';
             <p class="stay-meta">
                 <span><?php icon('pin'); ?> <bdi><?= escapeHtml($place["city_$locale"]) ?></bdi></span>
                 <span><?php icon('people'); ?> <?= sprintf($lang['guest_capacity'], (int) $place['capacity']) ?></span>
+                <?php require __DIR__ . '/includes/review-link.php'; ?>
             </p>
         </header>
 
@@ -183,6 +199,7 @@ require __DIR__ . '/includes/header.php';
 
             <?php require __DIR__ . '/includes/booking-form.php'; ?>
         </div>
+        <?php require __DIR__ . '/includes/property-reviews.php'; ?>
     <?php endif; ?>
 </main>
 </body>

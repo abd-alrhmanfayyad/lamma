@@ -29,7 +29,10 @@ document.querySelectorAll('[data-hold-seconds]').forEach((hold) => {
             action.hidden = true;
             if (hold.hasAttribute('data-hold-refresh') && !refreshingHoldList) {
                 refreshingHoldList = true;
-                window.location.reload();
+                // Keep an open review intact when a different booking expires.
+                const review = document.querySelector('.rv-dialog[open]');
+                if (review) review.addEventListener('close', () => window.location.reload(), { once: true });
+                else window.location.reload();
             }
         }
     };

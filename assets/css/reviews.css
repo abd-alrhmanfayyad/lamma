@@ -1,0 +1,118 @@
+:root { --rv-gold: #a66a00; }
+[data-theme="dark"] { --rv-gold: #ffc857; }
+.rv-heading, .rv-place, .rv-score, .rv-empty, .rv-stars, .rv-item strong, .rv-primary, .rv-picker, .rv-bars span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.rv-heading { justify-content: space-between; flex-wrap: wrap; gap: 4px 12px; }
+.rv-heading h3 { min-width: 0; }
+.rv-score { color: var(--text); font-weight: 700; font-size: 16px; }
+.rv-score bdi:last-child, .rv-empty, .rv-own small, .rv-item small { color: var(--muted); font-weight: 500; font-size: 15px; }
+.rv-score .icon, .rv-filled .icon, .rv-bars .icon { color: var(--rv-gold); fill: currentColor; }
+.rv-stars { gap: 3px; color: var(--muted); }
+.rv-stars .icon, .rv-empty .icon { width: 19px; height: 19px; display: block; }
+.rv-sr, .rv-picker input { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden; }
+.rv-jump { display: inline-flex; min-height: 44px; align-items: center; }
+.rv-jump:hover, .rv-link:hover, .rv-more:hover { text-decoration: underline; text-underline-offset: 4px; }
+.rv-section, .rv-own, .rv-item { border-block-start: 1px solid var(--line); scroll-margin-top: 24px; }
+.rv-section { margin-top: 32px; padding-top: 24px; }
+.rv-section h2 { margin: 0 0 20px; }
+.rv-summary {
+    display: grid;
+    grid-template-columns: minmax(140px, 1fr) 2fr;
+    align-items: center;
+    gap: 24px;
+    padding: 22px;
+    border-radius: 16px;
+    background: var(--soft);
+    margin-bottom: 22px;
+    text-align: center;
+}
+.rv-summary strong { font-size: 44px; line-height: 1.1; }
+.rv-summary .rv-stars { justify-content: center; margin: 6px 0; }
+.rv-bars > div { display: grid; grid-template-columns: 36px 1fr minmax(2em, auto); align-items: center; gap: 12px; }
+.rv-bars .icon { width: 15px; height: 15px; }
+.rv-bars progress { appearance: none; width: 100%; min-width: 0; height: 8px; border: 0; border-radius: 8px; overflow: hidden; background: var(--line); }
+.rv-bars progress::-webkit-progress-bar { background: var(--line); }
+.rv-bars progress::-webkit-progress-value { background: var(--rv-gold); border-radius: 8px; }
+.rv-bars progress::-moz-progress-bar { background: var(--rv-gold); }
+.rv-item { padding: 20px 0; }
+.rv-item strong .icon { color: var(--link); background: var(--soft); padding: 3px; border-radius: 50%; }
+.rv-item .rv-stars { margin-top: 8px; }
+.rv-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 10px 0 0; max-width: 76ch; }
+.rv-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
+.rv-link, .rv-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 700; }
+.rv-more { border: 1px solid currentColor; border-radius: 10px; padding: 8px 22px; }
+.rv-more[aria-busy], .rv-primary:disabled { cursor: wait; opacity: .7; }
+.rv-own [hidden] { display: none; }
+.rv-primary:disabled::before, .rv-more[aria-busy]::before {
+    content: "";
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-inline-end-color: transparent;
+    border-radius: 50%;
+    margin-inline-end: 6px;
+    animation: rv-spin .8s linear infinite;
+}
+@keyframes rv-spin { to { transform: rotate(360deg); } }
+.rv-own { margin: 16px 0; padding-top: 14px; overflow-wrap: anywhere; }
+.rv-own small { display: block; margin-top: 4px; }
+.rv-primary { background: #cb3428; color: white; border-radius: 11px; justify-content: center; padding: 10px 18px; min-height: 46px; margin-top: 12px; font-weight: 700; }
+.rv-primary:hover { background: #b52b20; }
+.rv-primary .icon { width: 19px; height: 19px; }
+.rv-notice { background: var(--soft); color: var(--text); padding: 10px 14px; border-inline-start: 4px solid var(--coral); border-radius: 8px; }
+body:has(.rv-dialog[open]) { overflow: hidden; }
+.rv-dialog {
+    width: min(94%, 460px);
+    max-width: 100%;
+    max-height: 92dvh;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    overscroll-behavior: contain;
+}
+.rv-dialog::backdrop { background: rgb(0 0 0 / 52%); }
+.rv-dialog form { padding: 16px 24px 10px; }
+.rv-dialog button { min-height: 44px; min-width: 44px; }
+.rv-dialog .rv-heading button { font: 26px sans-serif; }
+.rv-dialog form > button { width: 100%; }
+.rv-place { gap: 12px; padding: 12px; margin-top: 10px; background: var(--soft); border-radius: 12px; }
+.rv-place img { width: 56px; height: 56px; object-fit: cover; border-radius: 9px; }
+.rv-dialog fieldset { text-align: center; padding: 2px 0 0; margin: 16px 0; border: 0; min-inline-size: 0; }
+.rv-dialog legend { font-size: 20px; font-weight: 700; margin: auto; }
+.rv-picker { justify-content: center; gap: 8px; color: var(--muted); }
+.rv-picker label { cursor: pointer; display: grid; place-items: center; width: 44px; height: 48px; position: relative; }
+.rv-picker label:focus-within { border-radius: 8px; outline: 2px solid var(--link); }
+.rv-picker .icon { width: 34px; height: 34px; transition: transform .16s ease, color .16s ease; }
+.rv-picker .rv-filled .icon { transform: scale(1.08); }
+.rv-dialog output { display: block; color: var(--rv-gold); min-height: 1.5em; font-weight: 700; }
+.rv-dialog textarea {
+    display: block;
+    width: 100%;
+    margin-top: 5px;
+    background: var(--background);
+    border: 1px solid var(--muted);
+    border-radius: 10px;
+    padding: 10px;
+    resize: vertical;
+    font: inherit;
+    color: inherit;
+}
+.rv-counter { text-align: end; }
+.rv-error, [data-load-error] { color: var(--link); font-weight: 700; }
+.rv-error:not(:empty) { margin-top: 6px; }
+@media (max-width: 620px) {
+    .rv-dialog { width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; }
+    .rv-dialog form { padding: 10px 16px calc(8px + env(safe-area-inset-bottom)); }
+    .rv-summary { grid-template-columns: 1fr; padding: 16px; gap: 14px; }
+    .rv-own > .rv-primary { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+    .rv-picker .icon { transition: none; }
+    .rv-primary:disabled::before, .rv-more[aria-busy]::before { animation: none; }
+}

@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/classes/Property.php';
+require_once __DIR__ . '/classes/PropertyReview.php';
 require_once __DIR__ . '/classes/FavoritePriceAlert.php';
 require_once __DIR__ . '/includes/property-display.php';
 
@@ -29,6 +30,8 @@ try {
     showPageError($lang['favorite_failed']);
 }
 $favoriteStates = array_fill_keys(array_column($properties, 'id'), true);
+$lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
+$reviewRatings = (new PropertyReview($pdo))->ratingsForProperties(array_column($properties, 'id'));
 $favoritePage = 'favorites';
 $isHome = false;
 $style = 'home';

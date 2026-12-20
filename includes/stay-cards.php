@@ -18,7 +18,10 @@ if (!isset($properties)) {
                     <span class="stay-card-category"><?= escapeHtml($row["category_$locale"]) ?></span>
                 </div>
                 <div class="stay-card-info">
-                    <h3><?= escapeHtml($row["name_$locale"]) ?></h3>
+                    <div class="rv-heading">
+                        <h3><?= escapeHtml($row["name_$locale"]) ?></h3>
+                        <?php reviewScore($reviewRatings[$row['id']] ?? [], $lang, true); ?>
+                    </div>
                     <p class="stay-card-meta">
                         <span><?php icon('pin'); ?> <bdi><?= escapeHtml($row["city_$locale"]) ?></bdi></span>
                         <span><?php icon('people'); ?> <?= sprintf($lang['guest_capacity'], (int) $row['capacity']) ?></span>

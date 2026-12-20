@@ -1,9 +1,19 @@
 <?php
+$reviewJson = $_SERVER['REQUEST_METHOD'] === 'POST'
+    && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 require_once __DIR__ . '/includes/account.php';
 require_once __DIR__ . '/includes/property-display.php';
 require_once __DIR__ . '/classes/Reservation.php';
+require_once __DIR__ . '/classes/PropertyReview.php';
 
 header('Cache-Control: no-store');
+$lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
+$respondToReview = static function (string $key, int $status, bool $success = false) use ($lang): never {
+    http_response_code($status);
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode(['key' => $key, 'success' => $success, 'message' => $lang[$key]]);
+    exit;
+};
 $filter = $_GET['filter'] ?? 'all';
 if (!in_array($filter, Reservation::listFilters(), true)) {
     $filter = 'all';
@@ -11,6 +21,9 @@ if (!in_array($filter, Reservation::listFilters(), true)) {
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
 $user = $accountUser;
 if (!$user) {
+    if ($reviewJson) {
+        $respondToReview('review_sign_in', 401);
+    }
     header('Location: login.php?' . http_build_query([
         'next' => 'reservations', 'filter' => $filter, 'page' => $page, 'lang' => $locale,
     ]), true, 303);
@@ -20,25 +33,65 @@ if (!$user) {
 $lang = array_merge($lang, require __DIR__ . "/languages/booking_$locale.php",
     require __DIR__ . "/languages/reservations_$locale.php");
 $booking = new Reservation($pdo, new Property($pdo));
+$reviews = new PropertyReview($pdo);
 $clock = Property::bookingClock();
 Reservation::completeDue($pdo, $clock);
 $userId = (int) $user['id'];
+$listUrl = static fn (string $filter, int $page = 1): string => 'my-reservations.php?' .
+    http_build_query(['filter' => $filter, 'page' => $page, 'lang' => $locale]);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $reservationId = filter_input(INPUT_POST, 'reservation_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $stars = formField('stars');
+    $comment = $_POST['comment'] ?? '';
+    $key = $reservationId ? $reviews->save($userId, $reservationId, formField('review_action'), $stars, $comment)
+        : 'review_unavailable';
+    $success = in_array($key, ['review_created', 'review_updated'], true);
+    $needsReload = $success || in_array($key, ['review_exists', 'review_edit_closed'], true);
+    if (!$reviewJson || $needsReload) {
+        $_SESSION['review_notice'] = ['key' => $key, 'reservation_id' => $reservationId ?: 0];
+        unset($_SESSION['review_draft']);
+        if (!$reviewJson && in_array($key, ['review_invalid_stars', 'review_invalid_comment', 'review_failed'], true)) {
+            $_SESSION['review_draft'] = [
+                'stars' => strlen($stars) === 1 ? $stars : '',
+                'comment' => is_string($comment) && strlen($comment) <= PropertyReview::MAX_COMMENT_LENGTH * 4
+                    && mb_check_encoding($comment, 'UTF-8') ? $comment : '',
+            ];
+        }
+    }
+    if ($reviewJson) {
+        $status = match ($key) {
+            'review_created', 'review_updated' => 200,
+            'review_invalid_stars', 'review_invalid_comment' => 422,
+            'review_exists', 'review_edit_closed' => 409,
+            'review_unavailable' => 404,
+            default => 500,
+        };
+        $respondToReview($key, $status, $success);
+    }
+    $location = $listUrl($filter, $page) . ($reservationId ? '#review-' . $reservationId : '');
+    header('Location: ' . $location, true, 303);
+    exit;
+}
+
+$reviewNotice = $_SESSION['review_notice'] ?? null;
+$reviewDraft = $_SESSION['review_draft'] ?? null;
+unset($_SESSION['review_notice'], $_SESSION['review_draft']);
 $pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / 10));
 $page = min($page, $pageCount);
 $reservations = $booking->getByUser($userId, $filter, $clock, $page);
+$reviewEntries = $reviews->forReservations($userId, array_column($reservations, 'id'), $clock);
 $filters = ['filter' => $filter, 'page' => $page];
-$listUrl = static fn (string $filter, int $page = 1): string => 'my-reservations.php?' . escapeHtml(
-    http_build_query(['filter' => $filter, 'page' => $page, 'lang' => $locale])
-);
 $style = 'reservations';
 $pageTitle = $lang['my_reservations'];
 require __DIR__ . '/includes/header.php';
 ?>
 <main class="reservations-page container">
     <h1><?= $pageTitle ?></h1>
+    <?php require __DIR__ . '/includes/review-feedback.php'; ?>
     <nav class="reservation-filters" aria-label="<?= $lang['reservation_filters'] ?>">
         <?php foreach (Reservation::listFilters() as $tab): ?>
-            <a href="<?= $listUrl($tab) ?>" <?= $filter === $tab ? 'aria-current="page"' : '' ?>><?= $lang['reservation_filter_' . $tab] ?></a>
+            <a href="<?= escapeHtml($listUrl($tab)) ?>" <?= $filter === $tab ? 'aria-current="page"' : '' ?>><?= $lang['reservation_filter_' . $tab] ?></a>
         <?php endforeach; ?>
     </nav>
     <?php if (!$reservations): ?>
@@ -94,6 +147,7 @@ require __DIR__ . '/includes/header.php';
                         <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></bdi></p>
                         <span hidden data-hold-expired><?= $lang['booking_status_expired'] ?></span>
                     <?php endif; ?>
+                    <?php $reviewEntry = $reviewEntries[$id] ?? null; require __DIR__ . '/includes/reservation-review.php'; ?>
                     <div class="reservation-actions">
                         <?php if ($pending): ?>
                             <a class="reservation-primary" data-hold-action href="<?= $details ?>"><?= $lang['payment_continue'] ?></a>
@@ -114,9 +168,9 @@ require __DIR__ . '/includes/header.php';
     </div>
     <?php if ($pageCount > 1): ?>
         <nav class="reservation-pages" aria-label="<?= $lang['reservation_pages'] ?>">
-            <?php if ($page > 1): ?><a href="<?= $listUrl($filter, $page - 1) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
+            <?php if ($page > 1): ?><a href="<?= escapeHtml($listUrl($filter, $page - 1)) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
             <bdi><?= $page ?> / <?= $pageCount ?></bdi>
-            <?php if ($page < $pageCount): ?><a href="<?= $listUrl($filter, $page + 1) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
+            <?php if ($page < $pageCount): ?><a href="<?= escapeHtml($listUrl($filter, $page + 1)) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
         </nav>
     <?php endif; ?>
 </main>

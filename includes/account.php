@@ -24,6 +24,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = formField('csrf');
     if (!hash_equals($_SESSION['csrf'], $token)) {
         http_response_code(403);
+        if (!empty($reviewJson)) {
+            header('Content-Type: application/json; charset=UTF-8');
+            header('Cache-Control: no-store');
+            echo json_encode(['key' => 'expired', 'success' => false, 'message' => $lang['expired']]);
+            exit;
+        }
         if (!empty($favoriteEndpoint) && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
             header('Content-Type: application/json; charset=UTF-8');
             header('Cache-Control: no-store');

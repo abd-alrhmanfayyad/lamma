@@ -66,6 +66,13 @@ function icon(string $name): void
     <script src="<?= $base ?>assets/js/theme.js"></script>
     <link rel="stylesheet" href="<?= $hostAsset('assets/css/style.css') ?>">
     <link rel="stylesheet" href="<?= $style === 'home' ? $hostAsset('assets/css/home.css') : $base . 'assets/css/' . $style . '.css' ?>">
+    <?php if (isset($lang['rv_title'])): ?>
+        <?php require_once __DIR__ . '/review-display.php'; ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/reviews.css') ?>">
+        <?php if ($style !== 'home'): ?>
+            <script src="<?= $hostAsset('assets/js/reviews.js') ?>" defer></script>
+        <?php endif; ?>
+    <?php endif; ?>
     <script src="<?= $hostAsset('assets/js/errors.js') ?>" defer
             data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
     <?php if (isset($favoritePage)): ?>
