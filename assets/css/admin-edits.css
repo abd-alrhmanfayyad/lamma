@@ -10,8 +10,6 @@
 }
 
 .admin-edit-tabs {
-    display: flex;
-    flex-wrap: wrap;
     gap: 10px;
     margin-block: 20px;
 }
@@ -62,9 +60,6 @@
 
 .admin-edit-review .review-details { min-width: 0; }
 .admin-changes-only {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     width: fit-content;
     min-height: 44px;
     font-weight: 700;
@@ -95,12 +90,11 @@
     accent-color: var(--link);
 }
 .admin-edit-values table {
-    width: 100%;
+    margin-bottom: 0;
     table-layout: fixed;
     border-collapse: collapse;
 }
 .admin-edit-values thead th, .admin-edit-values tbody th, .admin-edit-values td {
-    padding: 8px 10px;
     text-align: start;
 }
 .admin-edit-values thead th, .admin-edit-values tbody th {
@@ -117,10 +111,8 @@
 .admin-edit-values td bdi { white-space: pre-wrap; }
 
 .admin-edit-photo-columns {
-    display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
-    align-items: start;
 }
 .admin-edit-photo-columns h3 { margin-block: 0 8px; }
 .admin-edit-photos ul { grid-template-columns: repeat(auto-fit, minmax(min(100%, 130px), 1fr)); }

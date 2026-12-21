@@ -7,7 +7,7 @@ if (!isset($ownerId)) {
 }
 ?>
 <dialog class="host-payment-dialog" data-host-payment-dialog aria-labelledby="host-payment-dialog-title">
-    <header class="host-payment-dialog-header">
+    <header class="host-payment-dialog-header d-flex align-items-center justify-content-between">
         <h2 id="host-payment-dialog-title" tabindex="-1" data-payment-entry-title="<?= escapeHtml($lang['host_collection_entry_step']) ?>">
             <?= $lang['host_collection_entry_step'] ?>
         </h2>
@@ -22,6 +22,6 @@ if (!isset($ownerId)) {
         <a class="host-payment-link" data-payment-dialog-fallback><?= $lang['host_collection_open_page'] ?></a>
     </p>
     <footer class="host-payment-dialog-footer" data-payment-dialog-footer hidden>
-        <form method="dialog"><button class="primary"><?= $lang['host_booking_done'] ?></button></form>
+        <form method="dialog"><button class="btn btn-primary"><?= $lang['host_booking_done'] ?></button></form>
     </footer>
 </dialog>

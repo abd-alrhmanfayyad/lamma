@@ -164,7 +164,7 @@ require __DIR__ . '/includes/layout/header.php';
     <?php else: ?>
         <header class="stay-intro">
             <span class="stay-category"><?= escapeHtml($place["category_$locale"]) ?></span>
-            <div class="favorite-title">
+            <div class="favorite-title d-flex align-items-center">
                 <h1><?= escapeHtml($pageTitle) ?></h1>
                 <?php $favoriteProperty = $place; require __DIR__ . '/includes/favorites/favorite-button.php'; ?>
             </div>
@@ -186,7 +186,7 @@ require __DIR__ . '/includes/layout/header.php';
             </section>
         <?php endif; ?>
 
-        <div class="stay-layout">
+        <div class="stay-layout d-grid align-items-start">
             <div class="stay-copy">
                 <section>
                     <h2><?= $lang['place_about'] ?></h2>
@@ -195,7 +195,7 @@ require __DIR__ . '/includes/layout/header.php';
                 <?php if ($amenities): ?>
                     <section>
                         <h2><?= $lang['place_amenities'] ?></h2>
-                        <ul class="stay-amenities">
+                        <ul class="stay-amenities d-grid">
                             <?php foreach ($amenities as $item): ?>
                                 <li><?php icon('check'); ?> <?= escapeHtml($item["name_$locale"]) ?></li>
                             <?php endforeach; ?>

@@ -8,7 +8,7 @@
  * @var DateTimeImmutable $clock
  */
 ?>
-<div class="host-bookings">
+<div class="host-bookings d-grid">
     <?php foreach ($reservations as $row): ?>
         <?php
         $reservationId = (int) $row['id'];
@@ -18,17 +18,17 @@
             'day' => $hostSection === 'calendar.php' ? $day : null,
         ]);
         ?>
-        <article class="host-booking" data-host-payment-card="<?= $reservationId ?>">
+        <article class="host-booking card" data-host-payment-card="<?= $reservationId ?>">
             <header>
                 <div>
                     <h3 dir="auto"><?= escapeHtml($row["name_$locale"]) ?></h3>
                     <p class="muted"><bdi>#<?= $reservationId ?></bdi> · <?= $lang['host_guest'] ?> <bdi><?= escapeHtml($row['guest_name'] ?? '—') ?></bdi></p>
                 </div>
-                <div class="host-booking-badges">
+                <div class="host-booking-badges d-flex flex-wrap">
                     <?php if ($row['booking_source'] === 'manual'): ?>
-                        <span class="host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
+                        <span class="badge host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
                     <?php endif; ?>
-                    <span class="host-booking-status" data-status="<?= escapeHtml($row['status']) ?>"><?= $lang['booking_status_' . $row['status']] ?></span>
+                    <span class="badge host-booking-status" data-status="<?= escapeHtml($row['status']) ?>"><?= $lang['booking_status_' . $row['status']] ?></span>
                 </div>
             </header>
             <dl>
@@ -55,9 +55,9 @@
                     <div><dt><?= $lang['payment_includes_simulated'] ?></dt><dd><bdi><?= displayAmount($row['simulated_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
                 <?php endif; ?>
             </dl>
-            <div class="host-payment-actions">
+            <div class="host-payment-actions d-flex flex-wrap">
                 <?php if (HostPayment::canRecord($row)): ?>
-                    <a class="primary" data-host-payment-open="record" aria-haspopup="dialog"
+                    <a class="btn btn-primary" data-host-payment-open="record" aria-haspopup="dialog"
                         href="<?= escapeHtml($paymentLink) ?>"><?= $lang['host_collection_title'] ?></a>
                 <?php endif; ?>
                 <a class="host-payment-link" data-host-payment-open="history" aria-haspopup="dialog"

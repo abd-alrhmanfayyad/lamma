@@ -80,7 +80,7 @@ require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
-    <div class="page-title host-booking-heading">
+    <div class="page-title host-booking-heading d-flex align-items-center flex-wrap justify-content-between">
         <h1><?= $pageTitle ?></h1>
         <a class="host-payment-link" href="reservations.php?lang=<?= $locale ?>"><?= $lang['incoming_reservations'] ?></a>
     </div>

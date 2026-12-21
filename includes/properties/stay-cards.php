@@ -11,12 +11,12 @@ if (!isset($properties)) {
     exit;
 }
 ?>
-<div class="stay-cards">
+<div class="stay-cards d-grid">
     <?php foreach ($properties as $row): ?>
         <?php $detailsLink = http_build_query(['id' => $row['id'], 'from' => $favoritePage, 'lang' => $locale] + $filters); ?>
         <article class="stay-card" id="stay-<?= (int) $row['id'] ?>">
-            <a href="property.php?<?= escapeHtml($detailsLink) ?>">
-                <div class="stay-card-photo">
+            <a class="card" href="property.php?<?= escapeHtml($detailsLink) ?>">
+                <div class="stay-card-photo d-grid">
                     <?php if ($row['image_path']): ?>
                         <img src="<?= escapeHtml($row['image_path']) ?>" alt="" loading="lazy">
                     <?php else: ?>
@@ -47,7 +47,7 @@ if (!isset($properties)) {
             </a>
             <?php if ($favoritePage === 'favorites'): ?>
                 <?php foreach ($priceAlerts[$row['id']] ?? [] as $alert): ?>
-                    <form class="price-alert" method="post" action="my-favorites.php?lang=<?= $locale ?>#stay-<?= (int) $row['id'] ?>">
+                    <form class="price-alert d-flex flex-wrap align-items-center justify-content-between" method="post" action="my-favorites.php?lang=<?= $locale ?>#stay-<?= (int) $row['id'] ?>">
                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                         <div>
                             <strong><?= sprintf($lang['price_drop'], $lang[$alert['booking_type']]) ?></strong>

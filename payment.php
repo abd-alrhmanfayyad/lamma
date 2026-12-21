@@ -72,8 +72,8 @@ require __DIR__ . '/includes/layout/header.php';
         <p role="alert"><?= $lang['payment_unavailable'] ?></p>
         <a class="payment-link" href="index.php"><?= $lang['home'] ?></a>
     <?php else: ?>
-        <div class="payment-layout">
-            <section class="payment-card" aria-labelledby="payment-property">
+        <div class="payment-layout grid align-items-start">
+            <section class="payment-card g-col-4 g-col-lg-2 card" aria-labelledby="payment-property">
                 <img class="payment-photo<?= $placePhoto ? '' : ' payment-photo-fallback' ?>" src="<?= escapeHtml($placePhoto ?: 'assets/images/lamma.svg') ?>" alt="">
                 <h2 id="payment-property"><?= escapeHtml($summary["name_$locale"]) ?></h2>
                 <p><?= escapeHtml($summary["city_$locale"]) ?></p>
@@ -90,10 +90,10 @@ require __DIR__ . '/includes/layout/header.php';
                     <div><dt><?= $lang['reservation_created'] ?></dt><dd><bdi><?= escapeHtml(substr($summary['created_at'] ?? '—', 0, 16)) ?></bdi></dd></div>
                 </dl>
             </section>
-            <section class="payment-card" aria-labelledby="payment-status">
+            <section class="payment-card g-col-4 g-col-lg-2 card" aria-labelledby="payment-status">
                 <h2 id="payment-status"><?= $lang['booking_status_' . $summary['status']] ?></h2>
                 <?php if ($notice && $notice !== 'payment_confirmed'): ?>
-                    <p class="payment-notice" role="alert"><?= $lang[$notice] ?></p>
+                    <p class="alert payment-notice" role="alert"><?= $lang[$notice] ?></p>
                 <?php endif; ?>
                 <?php if ($canPay): ?>
                     <div data-hold-seconds="<?= $remaining ?>" data-hold-status="payment-status">
@@ -109,7 +109,7 @@ require __DIR__ . '/includes/layout/header.php';
                                 <legend><?= $lang['payment_type_label'] ?></legend>
                                 <?php foreach ($lockedType ? [$lockedType] : ($hasDeposit ? ['deposit', 'full'] : ['full']) as $type): ?>
                                     <?php $due = $summary[$type === 'deposit' ? 'deposit_amount' : 'total_price']; ?>
-                                    <label class="payment-option">
+                                    <label class="payment-option d-flex align-items-center gap-2">
                                         <input type="radio" name="payment_type" value="<?= $type ?>"
                                             data-due="<?= displayAmount($due) ?>"
                                             data-balance="<?= $type === 'deposit' ? displayAmount($summary['deposit_remaining']) : '0' ?>"
@@ -123,10 +123,10 @@ require __DIR__ . '/includes/layout/header.php';
                                 <div><dt><?= $lang['payment_due'] ?></dt><dd><bdi data-payment-due><?= displayAmount($summary[$selected === 'deposit' ? 'deposit_amount' : 'total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
                                 <div><dt><?= $lang['payment_remaining'] ?></dt><dd><bdi data-payment-balance><?= $selected === 'deposit' ? displayAmount($summary['deposit_remaining']) : '0' ?></bdi> <?= $lang['jod'] ?></dd></div>
                             </dl>
-                            <p class="payment-notice"><?= $lang['payment_simulated'] ?></p>
-                            <div class="payment-actions">
+                            <p class="alert payment-notice"><?= $lang['payment_simulated'] ?></p>
+                            <div class="payment-actions d-grid gap-2">
                                 <?php if ($gateway->configured()): ?>
-                                    <button type="submit"><?= $lang[$lockedType ? 'payment_recheck' : 'payment_gateway'] ?></button>
+                                    <button class="btn btn-booking" type="submit"><?= $lang[$lockedType ? 'payment_recheck' : 'payment_gateway'] ?></button>
                                 <?php else: ?>
                                     <p role="status"><?= $lang['payment_setup'] ?></p>
                                 <?php endif; ?>

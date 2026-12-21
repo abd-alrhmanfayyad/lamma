@@ -33,27 +33,27 @@ require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page request-history">
-    <a class="back" href="my-properties.php?lang=<?= $locale ?>#property-<?= $propertyId ?>"><?= $lang['my_properties'] ?></a>
+    <a class="back d-inline-flex align-items-center" href="my-properties.php?lang=<?= $locale ?>#property-<?= $propertyId ?>"><?= $lang['my_properties'] ?></a>
     <h1><?= $pageTitle ?></h1>
     <p class="muted"><bdi><?= escapeHtml($published['place']['name_' . $locale]) ?></bdi></p>
     <?php if (!$history): ?>
         <p><?= $lang['edit_empty'] ?></p>
         <a class="edit-link" href="edit-property.php?<?= escapeHtml($query) ?>"><?= $lang['edit_start'] ?></a>
     <?php else: ?>
-        <div class="request-grid">
+        <div class="request-grid d-grid align-items-start">
             <nav aria-label="<?= $pageTitle ?>">
                 <?php foreach ($history as $row): ?>
                     <a href="?<?= escapeHtml($query . '&request=' . $row['id']) ?>#changes"
                        <?= (int) $row['id'] === (int) $selected ? 'aria-current="page"' : '' ?>>
                         <strong><?= sprintf($lang['edit_number'], $row['id']) ?></strong>
-                        <span class="status <?= escapeHtml($row['status']) ?>"><?= $lang['edit_' . $row['status']] ?></span>
+                        <span class="badge status <?= escapeHtml($row['status']) ?>"><?= $lang['edit_' . $row['status']] ?></span>
                         <small><bdi><?= escapeHtml($row['created_at']) ?></bdi></small>
                     </a>
                 <?php endforeach; ?>
             </nav>
             <section id="changes">
                 <h2><?= sprintf($lang['edit_number'], $detail['id']) ?></h2>
-                <span class="status <?= escapeHtml($detail['status']) ?>"><?= $lang['edit_' . $detail['status']] ?></span>
+                <span class="badge status <?= escapeHtml($detail['status']) ?>"><?= $lang['edit_' . $detail['status']] ?></span>
                 <p class="muted"><?= $lang['edit_sent_at'] ?> <bdi><?= escapeHtml($detail['created_at']) ?></bdi></p>
                 <?php if ($detail['decision']): ?>
                     <p><?= $lang['edit_closed_at'] ?> <bdi><?= escapeHtml($detail['decided_at']) ?></bdi>
@@ -67,7 +67,7 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                 <?php elseif ($detail['status'] === 'rejected' && (int) $selected === (int) $history[0]['id']): ?>
                     <a class="edit-link" href="edit-property.php?<?= escapeHtml($query . '&retry=' . $selected) ?>"><?= $lang['edit_retry'] ?></a>
                 <?php endif; ?>
-                <div class="request-versions">
+                <div class="request-versions d-flex flex-wrap align-items-center">
                     <?php for ($v = (int) $detail['current_version']; $v >= 1; $v--): ?>
                         <a href="?<?= escapeHtml($query . '&request=' . $selected . '&version=' . $v) ?>#changes"
                            <?= $v === (int) $detail['version'] ? 'aria-current="page"' : '' ?>>

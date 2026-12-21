@@ -96,13 +96,13 @@ require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
-    <div class="page-title host-booking-heading">
+    <div class="page-title host-booking-heading d-flex align-items-center flex-wrap justify-content-between">
         <h1><?= $pageTitle ?></h1>
         <a class="host-payment-link" href="<?= escapeHtml($backUrl) ?>"><?= $lang[$fromCalendar ? 'host_calendar' : 'incoming_reservations'] ?></a>
     </div>
     <div class="host-payment-page">
-        <section class="host-payment-panel">
-            <p class="host-payment-context">
+        <section class="host-payment-panel d-grid">
+            <p class="host-payment-context d-flex flex-wrap">
                 <bdi class="host-payment-guest"><?= escapeHtml($reservation['guest_name'] ?? '—') ?></bdi>
                 <span><bdi><?= escapeHtml($reservation["name_$locale"]) ?></bdi> · <bdi>#<?= $id ?></bdi>
                     · <?= $lang['booking_status_' . $reservation['status']] ?></span>
@@ -149,23 +149,23 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
 
             <?php if ($canCancel && $review): ?>
                 <p class="host-payment-message"><?= $lang['host_cancel_effect'] ?></p>
-                <form class="host-payment-review-form" method="post" action="<?= escapeHtml($pageUrl) ?>">
+                <form class="host-payment-review-form d-grid" method="post" action="<?= escapeHtml($pageUrl) ?>">
                     <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                     <input type="hidden" name="review_token" value="<?= escapeHtml($review['token']) ?>">
-                    <label class="host-payment-confirmation">
+                    <label class="host-payment-confirmation d-flex align-items-start gap-2">
                         <input type="checkbox" name="confirm" value="1" required>
                         <?= $lang['host_cancel_confirm_check'] ?>
                     </label>
-                    <div class="host-payment-buttons">
-                        <button class="primary" type="submit" name="action" value="cancel"><?= $lang['host_cancel_confirm'] ?></button>
+                    <div class="host-payment-buttons d-grid">
+                        <button class="btn btn-primary" type="submit" name="action" value="cancel"><?= $lang['host_cancel_confirm'] ?></button>
                         <button class="host-payment-secondary" type="submit" name="action" value="edit" formnovalidate><?= $lang['host_collection_edit'] ?></button>
                     </div>
                 </form>
             <?php elseif ($canCancel): ?>
-                <form class="host-payment-entry" method="post" action="<?= escapeHtml($pageUrl) ?>">
+                <form class="host-payment-entry d-grid" method="post" action="<?= escapeHtml($pageUrl) ?>">
                     <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                     <label><?= $lang['host_cancel_reason'] ?>
-                        <select name="reason" required>
+                        <select class="form-select" name="reason" required>
                             <option value=""><?= $lang['host_cancel_select_reason'] ?></option>
                             <?php foreach (HostCancellation::REASONS as $option): ?>
                                 <option value="<?= $option ?>" <?= $reason === $option ? 'selected' : '' ?>><?= $lang['host_cancel_reason_' . $option] ?></option>
@@ -173,10 +173,10 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                         </select>
                     </label>
                     <label><?= $lang['host_cancel_optional_note'] ?>
-                        <textarea name="note" maxlength="500" rows="2" dir="auto">
+                        <textarea class="form-control" name="note" maxlength="500" rows="2" dir="auto">
 <?= escapeHtml($note) ?></textarea>
                     </label>
-                    <button class="primary" type="submit" name="action" value="review"><?= $lang['host_cancel_review'] ?></button>
+                    <button class="btn btn-primary" type="submit" name="action" value="review"><?= $lang['host_cancel_review'] ?></button>
                 </form>
             <?php elseif ($isCancelled): ?>
                 <a class="host-payment-link" href="<?= escapeHtml('payment.php?' . http_build_query([

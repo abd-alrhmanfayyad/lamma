@@ -33,7 +33,7 @@ foreach ($options as $key => $option) {
 $firstFutureDay = max($today, $day);
 $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
 ?>
-<section class="dashboard-section host-actions" id="host-calendar-actions"
+<section class="dashboard-section host-actions d-grid" id="host-calendar-actions"
     <?= $manualFragment ? 'data-manual-booking-fragment' : '' ?> <?= $manualSuccess ? 'data-manual-booking-success' : '' ?>>
     <?php if ($manualFragment && isset($flash['message'])): ?>
         <p class="host-action-message" tabindex="-1"
@@ -48,7 +48,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
     <?php endif; ?>
     <?php if ($manualFragment && $manualPlaces && !$manualSuccess): ?>
             <?php $canEnterManual = !$manualNeedsPlace && isset($manualPlaces[$propertyId]); ?>
-            <div class="host-booking" id="host-manual-booking">
+            <div class="host-booking card" id="host-manual-booking">
                 <?php if (count($manualPlaces) > 1 || !$canEnterManual): ?>
                     <form action="calendar.php#host-manual-booking" method="get" class="host-action-form" data-manual-place-form>
                         <input type="hidden" name="lang" value="<?= $locale ?>">
@@ -70,7 +70,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                                 <?php endforeach; ?>
                             </select>
                         </label>
-                        <button class="primary" type="submit"><?= $lang['host_booking_use_place'] ?></button>
+                        <button class="btn btn-primary" type="submit"><?= $lang['host_booking_use_place'] ?></button>
                     </form>
                 <?php else: ?>
                     <p class="muted"><?= $lang['place_name'] ?> <bdi><?= escapeHtml($manualPlaces[$propertyId]["name_$locale"]) ?></bdi></p>
@@ -118,7 +118,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                         <?php if ($quote['method']): ?>
                             <label class="host-action-checkbox"><input type="checkbox" name="payment_received" value="1" required> <?= $lang['host_action_payment_confirm'] ?></label>
                         <?php endif; ?>
-                        <button class="primary" type="submit"><?= $lang['host_action_book_save'] ?></button>
+                        <button class="btn btn-primary" type="submit"><?= $lang['host_action_book_save'] ?></button>
                         <?php if ($manualFragment): ?>
                             <button type="button" class="host-manual-edit" data-manual-edit><?= $lang['host_booking_edit'] ?></button>
                         <?php endif; ?>
@@ -174,7 +174,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                     <label class="host-action-wide"><?= $lang['host_action_private_notes'] ?>
                         <textarea name="notes" maxlength="500" rows="2" dir="auto"><?= $formValue($manualInput, 'notes') ?></textarea>
                     </label>
-                    <button class="primary" type="submit"><?= $lang[$review ? 'host_action_review_again' : 'host_action_review_button'] ?></button>
+                    <button class="btn btn-primary" type="submit"><?= $lang[$review ? 'host_action_review_again' : 'host_action_review_button'] ?></button>
                 </form>
                 <?php endif; ?>
             </div>

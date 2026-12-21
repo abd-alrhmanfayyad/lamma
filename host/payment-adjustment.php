@@ -98,13 +98,13 @@ require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page host-adjustment">
-    <div class="page-title host-booking-heading">
+    <div class="page-title host-booking-heading d-flex align-items-center flex-wrap justify-content-between">
         <h1><?= $pageTitle ?></h1>
         <a class="host-payment-link" href="<?= escapeHtml($history) ?>"><?= $lang['host_collection_history'] ?></a>
     </div>
     <div class="host-payment-page">
-        <section class="host-payment-panel">
-            <p class="host-payment-context">
+        <section class="host-payment-panel d-grid">
+            <p class="host-payment-context d-flex flex-wrap">
                 <bdi class="host-payment-guest"><?= escapeHtml($reservation['guest_name'] ?? '—') ?></bdi>
                 <span><bdi><?= escapeHtml($reservation["name_$locale"]) ?></bdi> · <bdi>#<?= $id ?></bdi>
                     · <?= $lang['booking_status_' . $reservation['status']] ?></span>
@@ -146,33 +146,33 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                     <?php endif; ?>
                 </dl>
                 <?php if ($review): ?>
-                    <form class="host-payment-review-form" method="post" action="<?= escapeHtml($url) ?>">
+                    <form class="host-payment-review-form d-grid" method="post" action="<?= escapeHtml($url) ?>">
                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                         <input type="hidden" name="review_token" value="<?= escapeHtml($review['token']) ?>">
-                        <label class="host-payment-confirmation">
+                        <label class="host-payment-confirmation d-flex align-items-start gap-2">
                             <input type="checkbox" name="confirm" value="1" required>
                             <?= $lang[$refund ? 'host_refund_confirm_check' : 'host_correction_confirm_check'] ?>
                         </label>
-                        <div class="host-payment-buttons">
-                            <button class="primary" type="submit" name="action" value="record"><?= $lang['host_adjustment_confirm'] ?></button>
+                        <div class="host-payment-buttons d-grid">
+                            <button class="btn btn-primary" type="submit" name="action" value="record"><?= $lang['host_adjustment_confirm'] ?></button>
                             <button class="host-payment-secondary" type="submit" name="action" value="edit" formnovalidate><?= $lang['host_collection_edit'] ?></button>
                         </div>
                     </form>
                 <?php else: ?>
                     <p class="host-payment-help"><?= $lang[$refund ? 'host_refund_help' : 'host_correction_help'] ?></p>
-                    <form class="host-payment-entry"<?= $refund ? ' data-host-payment-entry' : '' ?> method="post" action="<?= escapeHtml($url) ?>">
+                    <form class="host-payment-entry d-grid"<?= $refund ? ' data-host-payment-entry' : '' ?> method="post" action="<?= escapeHtml($url) ?>">
                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                         <input type="hidden" name="expected" value="<?= escapeHtml($context['fingerprint']) ?>">
                         <?php if ($refund): ?>
                             <label><?= $lang['host_refund_scope'] ?>
-                                <select name="mode">
+                                <select class="form-select" name="mode">
                                     <option value="full"><?= $lang['host_refund_full'] ?></option>
                                     <option value="partial" <?= $input['mode'] === 'partial' ? 'selected' : '' ?>><?= $lang['host_refund_partial'] ?></option>
                                 </select>
                             </label>
                         <?php endif; ?>
                         <label<?= $refund ? ' data-partial-payment' : '' ?>><?= $lang[$refund ? 'host_refund_partial_amount' : 'host_correction_amount'] ?>
-                            <input name="amount" type="text" inputmode="decimal" maxlength="11" dir="ltr"
+                            <input class="form-control" name="amount" type="text" inputmode="decimal" maxlength="11" dir="ltr"
                                 <?php if ($amountError): ?>aria-invalid="true" aria-describedby="amount-error" autofocus<?php endif; ?>
                                 value="<?= escapeHtml($input['amount']) ?>" <?= $refund ? '' : 'required' ?>>
                             <?php if ($amountError): ?>
@@ -187,21 +187,21 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                                 <bdi><?= $amount($context['minimum']) ?>–<?= $amount($context['maximum']) ?></bdi> <?= $lang['jod'] ?></p>
                         <?php else: ?>
                             <label><?= $lang['host_payment_method'] ?>
-                                <select name="method">
+                                <select class="form-select" name="method">
                                     <?php foreach (Payment::HOST_METHODS as $method): ?>
                                         <option value="<?= $method ?>" <?= $input['method'] === $method ? 'selected' : '' ?>><?= $lang['host_method_' . $method] ?></option>
                                     <?php endforeach; ?>
                                 </select>
                             </label>
                             <label data-payment-reference><?= $lang['host_collection_optional_reference'] ?>
-                                <input name="reference" maxlength="120" dir="auto" value="<?= escapeHtml($input['reference']) ?>">
+                                <input class="form-control" name="reference" maxlength="120" dir="auto" value="<?= escapeHtml($input['reference']) ?>">
                             </label>
                         <?php endif; ?>
                         <label><?= $lang[$refund ? 'host_cancel_optional_note' : 'host_correction_reason'] ?>
-                            <textarea name="reason" maxlength="500" rows="2" dir="auto" <?= $refund ? '' : 'required' ?>>
+                            <textarea class="form-control" name="reason" maxlength="500" rows="2" dir="auto" <?= $refund ? '' : 'required' ?>>
 <?= escapeHtml($input['reason']) ?></textarea>
                         </label>
-                        <button class="primary" type="submit" name="action" value="review"><?= $lang[$refund ? 'host_refund_review' : 'host_correction_review'] ?></button>
+                        <button class="btn btn-primary" type="submit" name="action" value="review"><?= $lang[$refund ? 'host_refund_review' : 'host_correction_review'] ?></button>
                     </form>
                 <?php endif; ?>
             <?php endif; ?>

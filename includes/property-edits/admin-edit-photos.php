@@ -26,7 +26,7 @@ $photoUrl = static function (array $photo) use ($publishedImages, $status): ?str
 ?>
 <section class="admin-edit-photos<?= $before['photos'] === $after['photos'] && $before['cover'] === $after['cover'] ? ' admin-photos-unchanged' : '' ?>">
     <h2><?= $lang['photos'] ?></h2>
-    <div class="admin-edit-photo-columns">
+    <div class="admin-edit-photo-columns d-grid align-items-start">
         <?php foreach ([[$before, $after, $beforeLabel, false], [$after, $before, $afterLabel, true]] as [$side, $other, $title, $proposal]): ?>
             <div>
                 <h3><?= $title ?></h3>

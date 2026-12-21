@@ -134,15 +134,15 @@ require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
-    <div class="page-title host-booking-heading">
+    <div class="page-title host-booking-heading d-flex align-items-center flex-wrap justify-content-between">
         <h1><?= $pageTitle ?></h1>
         <?php require __DIR__ . '/../includes/reservations/host-add-booking.php'; ?>
     </div>
     <?php if (!$places): ?>
-        <p class="host-empty muted"><?= $lang['no_listings'] ?></p>
+        <p class="host-empty muted card"><?= $lang['no_listings'] ?></p>
     <?php else: ?>
         <?php if (count($places) > 1): ?>
-        <form class="host-filters" method="get" data-calendar-property-filter
+        <form class="host-filters d-flex flex-wrap align-items-end" method="get" data-calendar-property-filter
             data-discard-message="<?= escapeHtml($lang['host_monthly_discard_on_switch']) ?>">
             <input type="hidden" name="lang" value="<?= $locale ?>">
             <input type="hidden" name="month" value="<?= $monthValue ?>">

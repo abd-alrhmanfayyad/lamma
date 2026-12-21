@@ -55,16 +55,14 @@
 }
 .see-photos:hover { background: var(--soft); }
 .stay-layout {
-    display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(310px, 34%);
-    align-items: start;
     gap: clamp(24px, 5vw, 68px);
     margin-top: 30px;
 }
 .stay-copy section { padding: 0 0 23px; margin-bottom: 23px; border-bottom: 1px solid var(--line); }
 .stay-copy h2, .stay-rates h2 { margin: 0 0 10px; font-size: 24px; }
 .stay-description { margin: 0; color: var(--text); line-height: 1.8; white-space: pre-wrap; }
-.stay-amenities { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
+.stay-amenities { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .stay-amenities li {
     padding: 10px 12px;
     background: var(--soft);
@@ -72,16 +70,14 @@
 }
 .stay-amenities .icon { width: 18px; height: 18px; color: var(--link); }
 .stay-rates {
+    --bs-card-border-radius: 18px;
     position: sticky;
     top: 22px;
     padding: 20px;
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
     box-shadow: var(--shadow);
 }
 .stay-muted { margin: 0 0 13px; color: var(--muted); }
-.stay-booking { display: grid; gap: 14px; }
+.stay-booking { gap: 14px; }
 .stay-booking fieldset { min-inline-size: 0; padding: 0; margin: 0; border: 0; }
 .stay-field-label, .stay-field { font-weight: 700; }
 .stay-rate {
@@ -97,7 +93,7 @@
 .stay-rate-top { justify-content: space-between; flex-wrap: wrap; }
 .stay-rate-name { font-weight: 700; }
 .stay-rate-name .icon { width: 18px; height: 18px; color: var(--link); }
-.stay-rate-times { display: flex; flex-wrap: wrap; gap: 4px 12px; margin-block-start: 5px; color: var(--muted); font-size: 14px; }
+.stay-rate-times { gap: 4px 12px; margin-block-start: 5px; color: var(--muted); font-size: 14px; }
 .stay-rate-times bdi { color: var(--text); }
 .stay-field { display: grid; gap: 4px; }
 .stay-field input {
@@ -119,15 +115,9 @@
 .stay-payment-link[hidden] { display: none; }
 #booking .payment-reference { overflow-wrap: anywhere; }
 .stay-booking-submit {
-    min-height: 44px;
-    padding: 8px 12px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--link);
-    color: var(--background);
-    font: inherit;
-    font-weight: 800;
-    cursor: pointer;
+    --bs-btn-padding-x: 12px;
+    --bs-btn-padding-y: 8px;
+    --bs-btn-font-weight: 800;
 }
 .stay-booking [hidden] { display: none; }
 .stay-calendar {
@@ -158,9 +148,7 @@
     font-size: 14px;
 }
 .stay-calendar-heading {
-    display: grid;
     grid-template-columns: 44px minmax(0, 1fr) 44px;
-    align-items: center;
     gap: 6px;
     margin-block-end: 5px;
     text-align: center;
@@ -177,7 +165,7 @@
 .stay-calendar-heading .icon { width: 17px; height: 17px; }
 .stay-calendar-heading button:disabled { opacity: .45; }
 .stay-calendar button:disabled { cursor: default; }
-.stay-calendar-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.stay-calendar-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
 .stay-calendar-weekday { padding-block: 3px; font-size: 12px; text-align: center; color: var(--muted); }
 .stay-calendar-grid button { min-height: 36px; padding: 0; border-radius: 6px; }
 .stay-calendar-available { background: var(--calendar-available-bg); color: var(--calendar-available-text); }
@@ -191,9 +179,6 @@
     font-weight: 800;
 }
 .stay-calendar-legend {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
     padding: 0;
     margin: 8px 0 0;
     list-style: none;

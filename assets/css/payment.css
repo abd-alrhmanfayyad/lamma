@@ -4,17 +4,10 @@
     overflow-wrap: anywhere;
 }
 .payment-page h1 { margin-block: 0 20px; }
-.payment-layout {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px;
-    align-items: start;
-}
+.payment-layout { --bs-gap: 20px; }
 .payment-card {
+    --bs-card-border-radius: 18px;
     padding: clamp(16px, 3vw, 28px);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 18px;
     box-shadow: var(--shadow);
 }
 .payment-card h2 { margin-block-start: 0; }
@@ -39,9 +32,6 @@
 .payment-options { border: 0; margin: 0; min-width: 0; padding: 0; }
 .payment-options legend { font-weight: 700; margin-block-end: 8px; }
 .payment-option {
-    display: flex;
-    align-items: center;
-    gap: 8px;
     padding: 12px;
     margin-block-end: 8px;
     border: 1px solid var(--line);
@@ -51,23 +41,16 @@
 .payment-option:has(:checked) { background: var(--soft); border-color: var(--link); }
 .payment-option input { margin: 0; accent-color: var(--link); }
 .payment-option strong { margin-inline-start: auto; }
-.payment-notice { padding: 10px 12px; background: var(--soft); border-radius: 8px; }
+.payment-notice { --bs-alert-padding-y: 10px; --bs-alert-padding-x: 12px; --bs-alert-border-radius: 8px; margin-bottom: 1em; }
 [data-countdown] { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--link); }
-.payment-actions { display: grid; gap: 8px; }
 .payment-actions button {
-    min-height: 44px;
-    padding: 10px;
-    color: var(--background);
-    background: var(--link);
-    border: 1px solid var(--link);
-    border-radius: 10px;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
+    --bs-btn-padding-x: 10px;
+    --bs-btn-padding-y: 10px;
+    --bs-btn-border-width: 1px;
+    --bs-btn-border-color: var(--link);
+    --bs-btn-hover-border-color: var(--link);
+    --bs-btn-active-border-color: var(--link);
 }
 .payment-link { display: inline-block; padding-block: 12px; color: var(--link); font-weight: 700; }
-@media (max-width: 700px) {
-    .payment-layout { grid-template-columns: minmax(0, 1fr); }
-}
 
 .payment-photo-fallback { object-fit: contain; padding: 24px; background: var(--soft); }

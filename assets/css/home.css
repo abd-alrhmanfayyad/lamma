@@ -1,8 +1,6 @@
 .hero {
     position: relative;
     isolation: isolate;
-    display: flex;
-    align-items: center;
     height: clamp(420px, 38vw, 600px);
     border-radius: 30px;
     overflow: hidden;
@@ -65,7 +63,7 @@
 .hero-control .icon { inline-size: 20px; block-size: 20px; }
 .hero-control:hover { background: #191412; }
 .hero-controls :focus-visible { outline-color: white; outline-offset: 2px; }
-.hero-indicators { display: flex; align-items: center; padding-inline: 2px; }
+.hero-indicators { padding-inline: 2px; }
 .hero-indicators button {
     inline-size: 26px;
     block-size: 42px;
@@ -94,9 +92,7 @@
     position: relative;
     margin: -44px auto 0;
     width: 94%;
-    display: grid;
     grid-template-columns: 1.55fr 1.1fr 1fr 1fr auto;
-    align-items: center;
     padding: 14px;
     border-radius: 50px;
     background: var(--surface);
@@ -202,8 +198,8 @@
 
 /* Search results */
 #results { padding: 56px 1% 80px; }
-.result-heading, .categories { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.result-heading { justify-content: space-between; margin-bottom: 20px; }
+.result-heading, .categories { gap: 12px; }
+.result-heading { margin-bottom: 20px; }
 .result-heading h2 { font-size: 30px; margin: 0; }
 .result-heading a { color: var(--link); text-decoration: underline; }
 .categories button {
@@ -217,23 +213,15 @@
 .categories button[aria-pressed="true"] { background: var(--text); color: var(--background); }
 .empty { padding: 32px 0; color: var(--muted); text-align: center; }
 .stay-cards {
-    display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));
     gap: 20px;
     margin-top: 26px;
 }
 .stay-card { min-width: 0; }
-.stay-card a {
-    display: block;
-    overflow: hidden;
-    border: 1px solid var(--line);
-    border-radius: 20px;
-    background: var(--surface);
-}
+.stay-card a { overflow: hidden; --bs-card-border-radius: 20px; }
 .stay-card a:hover { box-shadow: var(--shadow); }
 .stay-card-photo {
     position: relative;
-    display: grid;
     place-items: center;
     overflow: hidden;
     aspect-ratio: 4 / 3;

@@ -7,5 +7,5 @@ if (!isset($pageTitle)) {
 $isHome = false;
 require __DIR__ . '/header.php';
 ?>
-<main class="account">
+<main class="account card">
     <a href="index.php"><?= $lang['back'] ?></a>

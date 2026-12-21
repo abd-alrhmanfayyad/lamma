@@ -18,7 +18,7 @@ $query = 'id=' . $propertyId . '&lang=' . $locale;
 <?php if ($rejected): ?>
     <p class="edit-reason"><strong><?= $lang['edit_reason'] ?></strong> <bdi><?= escapeHtml($request['reason']) ?></bdi></p>
 <?php endif; ?>
-<div class="request-actions">
+<div class="request-actions d-flex flex-wrap align-items-center">
     <a class="edit-main" href="edit-property.php?<?= escapeHtml($query . ($pending ? '&request=' . $request['id'] : '')) ?>">
         <?= $lang[$pending ? 'edit_request' : 'edit_start'] ?>
     </a>
@@ -40,7 +40,7 @@ $query = 'id=' . $propertyId . '&lang=' . $locale;
             <input type="hidden" name="request_id" value="<?= (int) $request['id'] ?>">
             <input type="hidden" name="version" value="<?= (int) $request['current_version'] ?>">
             <p><?= $lang['edit_confirm'] ?></p>
-            <button class="primary" type="submit"><?= $lang['edit_confirm_button'] ?></button>
+            <button class="btn btn-primary" type="submit"><?= $lang['edit_confirm_button'] ?></button>
         </form>
     </details>
 <?php endif; ?>

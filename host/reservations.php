@@ -53,14 +53,14 @@ require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
-    <div class="page-title host-booking-heading">
+    <div class="page-title host-booking-heading d-flex align-items-center flex-wrap justify-content-between">
         <h1><?= $pageTitle ?></h1>
         <?php if (!$selected) require __DIR__ . '/../includes/reservations/host-add-booking.php'; ?>
     </div>
     <?php if ($selected): ?>
-        <a class="back" href="reservations.php?lang=<?= $locale ?>"><?= $lang['host_all_reservations'] ?></a>
+        <a class="back d-inline-flex align-items-center" href="reservations.php?lang=<?= $locale ?>"><?= $lang['host_all_reservations'] ?></a>
     <?php else: ?>
-    <form class="host-filters" method="get" data-host-filters>
+    <form class="host-filters d-flex flex-wrap align-items-end" method="get" data-host-filters>
         <input type="hidden" name="lang" value="<?= $locale ?>">
         <select name="property" aria-label="<?= escapeHtml($lang['place_name']) ?>">
             <option value=""><?= $lang['host_all_properties'] ?></option>
@@ -78,10 +78,10 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
     <?php if ($reservations): ?>
         <?php require __DIR__ . '/../includes/reservations/host-reservation-cards.php'; ?>
     <?php else: ?>
-        <p class="host-empty muted"><?= $lang['host_no_reservations'] ?></p>
+        <p class="host-empty muted card"><?= $lang['host_no_reservations'] ?></p>
     <?php endif; ?>
     <?php if (!$selected && ($page > 1 || $hasNext)): ?>
-        <nav class="host-pages" aria-label="<?= $lang['reservation_pages'] ?>">
+        <nav class="host-pages justify-content-center d-flex flex-wrap align-items-end" aria-label="<?= $lang['reservation_pages'] ?>">
             <?php if ($page > 1): ?><a href="<?= $pageUrl($page - 1) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
             <bdi><?= $page ?></bdi>
             <?php if ($hasNext): ?><a href="<?= $pageUrl($page + 1) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>

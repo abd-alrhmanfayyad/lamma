@@ -16,13 +16,13 @@ if (empty($photos)) { return; } ?>
     <?php endforeach; ?>
 </div>
 <dialog class="photo-viewer" id="photo-viewer" aria-label="<?= escapeHtml($lang['photos']) ?>">
-    <div class="photo-toolbar">
+    <div class="photo-toolbar d-flex align-items-center justify-content-between">
         <bdi class="photo-count" dir="ltr" aria-live="polite"></bdi>
         <form method="dialog">
             <button autofocus aria-label="<?= escapeHtml($lang['close_photos']) ?>">×</button>
         </form>
     </div>
-    <div class="photo-stage">
+    <div class="photo-stage d-grid align-items-center gap-2">
         <button class="photo-previous" type="button" aria-label="<?= escapeHtml($lang['previous']) ?>"
                 <?= count($photos) === 1 ? 'hidden' : '' ?>>
             <?php icon($dir === 'rtl' ? 'right' : 'left'); ?>

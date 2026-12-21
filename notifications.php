@@ -15,13 +15,13 @@ $isHome = false;
 require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="container notifications-page" data-notification-view="page">
-    <div class="notification-heading">
+    <div class="notification-heading d-flex align-items-center justify-content-between">
         <h1><?= escapeHtml($pageTitle) ?></h1>
         <button type="button" class="notification-action" data-mark-all disabled
                 aria-label="<?= escapeHtml($notificationText['markAll']) ?>"><?php icon('check-double'); ?></button>
     </div>
-    <div class="notification-toolbar">
-        <div class="notification-states" role="group" aria-label="<?= $notificationText['filters'] ?>">
+    <div class="notification-toolbar d-flex align-items-center justify-content-between">
+        <div class="notification-states d-flex flex-wrap gap-1" role="group" aria-label="<?= $notificationText['filters'] ?>">
             <button type="button" data-state="all" aria-pressed="true"><?= $notificationText['all'] ?></button>
             <button type="button" data-state="unread" aria-pressed="false"><?= $notificationText['unread'] ?></button>
         </div>

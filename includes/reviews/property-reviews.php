@@ -11,7 +11,7 @@ if (!isset($reviewSummary)) return; ?>
     <?php if (!$reviewSummary['count']): ?>
         <?php reviewScore([], $lang); ?>
     <?php else: ?>
-        <div class="rv-summary">
+        <div class="rv-summary d-grid align-items-center">
             <div>
                 <strong><?= number_format($reviewSummary['average'], 1) ?></strong>
                 <?php reviewStars((int) round($reviewSummary['average']), $lang); ?>

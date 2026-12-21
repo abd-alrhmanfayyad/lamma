@@ -22,7 +22,7 @@ if (!isset($booking)) {
     exit;
 }
 ?>
-<aside id="booking" class="stay-rates" aria-labelledby="stay-rate-heading">
+<aside id="booking" class="stay-rates card" aria-labelledby="stay-rate-heading">
     <?php if ($summary): ?>
         <?php
         $remaining = $summary['status'] === 'pending' ? Reservation::secondsRemaining($summary) : 0;
@@ -54,7 +54,7 @@ if (!isset($booking)) {
             <div data-hold-seconds="<?= $remaining ?>" data-hold-status="booking-status">
                 <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($remaining, 60), $remaining % 60) ?></bdi></p>
                 <p data-hold-expired class="stay-status" role="status" hidden><?= $lang['booking_status_expired'] ?></p>
-                <a class="stay-booking-submit stay-payment-link" data-hold-action href="payment.php?reservation=<?= (int) $summary['id'] ?>"><?= $lang['payment_continue'] ?></a>
+                <a class="btn btn-booking stay-booking-submit stay-payment-link" data-hold-action href="payment.php?reservation=<?= (int) $summary['id'] ?>"><?= $lang['payment_continue'] ?></a>
             </div>
             <script src="assets/js/payment.js" defer></script>
         <?php endif; ?>
@@ -85,7 +85,7 @@ if (!isset($booking)) {
             $rateTime = static fn (string $time): string => str_ends_with($time, ':00') ? substr($time, 0, 5) : $time;
             ?>
             <p class="stay-muted"><?= $lang['whole_place'] ?></p>
-            <form class="stay-booking" method="post" action="property.php?<?= escapeHtml(http_build_query(['id' => $id, 'lang' => $locale] + $search)) ?>#booking">
+            <form class="stay-booking d-grid" method="post" action="property.php?<?= escapeHtml(http_build_query(['id' => $id, 'lang' => $locale] + $search)) ?>#booking">
                 <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                 <fieldset>
                     <legend class="stay-field-label"><?= $lang['booking_type'] ?></legend>
@@ -104,12 +104,12 @@ if (!isset($booking)) {
                                 </span>
                                 <strong><bdi><?= displayAmount($option['price']) ?></bdi> <?= $lang['jod'] ?></strong>
                             </span>
-                            <span class="stay-rate-times">
+                            <span class="stay-rate-times d-flex flex-wrap">
                                 <span><?= $lang['check_in'] ?> <bdi><?= escapeHtml($rateTime($option['check_in'])) ?></bdi></span>
                                 <span><?= $lang[$overnight ? 'next_day' : 'check_out'] ?> <bdi><?= escapeHtml($rateTime($option['check_out'])) ?></bdi></span>
                             </span>
                             <noscript>
-                                <span class="stay-rate-times"><?= $lang['stay_deposit'] ?> <bdi>(<?= $depositPercentage ?>%)</bdi>
+                                <span class="stay-rate-times d-flex flex-wrap"><?= $lang['stay_deposit'] ?> <bdi>(<?= $depositPercentage ?>%)</bdi>
                                     <bdi><?= displayAmount($option['deposit_amount']) ?></bdi> <?= $lang['jod'] ?></span>
                             </noscript>
                         </label>
@@ -135,13 +135,13 @@ if (!isset($booking)) {
                         <bdi data-calendar-selection aria-live="polite"></bdi>
                         <button type="button" class="stay-calendar-refresh" data-calendar-return hidden><?= $lang['calendar_return'] ?></button>
                     </div>
-                    <div class="stay-calendar-heading">
+                    <div class="stay-calendar-heading d-grid align-items-center">
                         <button type="button" data-calendar-prev aria-label="<?= $lang['calendar_prev'] ?>"><?php icon($dir === 'rtl' ? 'right' : 'left'); ?></button>
                         <strong data-calendar-month aria-live="polite"></strong>
                         <button type="button" data-calendar-next aria-label="<?= $lang['calendar_next'] ?>"><?php icon($dir === 'rtl' ? 'left' : 'right'); ?></button>
                     </div>
-                    <div class="stay-calendar-grid" data-calendar-days></div>
-                    <ul class="stay-calendar-legend">
+                    <div class="stay-calendar-grid d-grid" data-calendar-days></div>
+                    <ul class="stay-calendar-legend d-flex flex-wrap gap-1">
                         <?php foreach (['available', 'blocked', 'held', 'outside'] as $status): ?>
                             <li class="stay-calendar-<?= $status ?>"><?= $lang['calendar_' . $status] ?></li>
                         <?php endforeach; ?>
@@ -159,7 +159,7 @@ if (!isset($booking)) {
                     <div><dt><?= $lang['stay_deposit'] ?> <bdi>(<?= $depositPercentage ?>%)</bdi></dt>
                         <dd><bdi data-booking-deposit></bdi> <?= $lang['jod'] ?></dd></div>
                 </dl>
-                <button class="stay-booking-submit" type="submit"><?= $lang[$user ? ($quoteReview ? 'booking_quote_confirm' : 'booking_submit') : 'booking_login'] ?></button>
+                <button class="btn btn-booking stay-booking-submit" type="submit"><?= $lang[$user ? ($quoteReview ? 'booking_quote_confirm' : 'booking_submit') : 'booking_login'] ?></button>
             </form>
             <script src="<?= $hostAsset('assets/js/booking.js') ?>" defer></script>
         <?php endif; ?>

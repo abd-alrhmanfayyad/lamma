@@ -19,14 +19,14 @@ $notificationUrl = $base . 'notifications.php?lang=' . $locale;
         <span class="notification-badge" data-unread-count aria-hidden="true" hidden></span>
     </button>
     <dialog class="notification-preview" id="notification-preview" aria-labelledby="notification-preview-title" data-notification-view="preview">
-        <div class="notification-heading">
+        <div class="notification-heading d-flex align-items-center justify-content-between">
             <h2 id="notification-preview-title"><?= $notificationText['title'] ?></h2>
             <button type="button" class="notification-close" data-bell-close aria-label="<?= $notificationText['close'] ?>" autofocus>
                 <?php icon('close'); ?>
             </button>
         </div>
-        <div class="notification-toolbar">
-            <div class="notification-states" role="group" aria-label="<?= $notificationText['filters'] ?>">
+        <div class="notification-toolbar d-flex align-items-center justify-content-between">
+            <div class="notification-states d-flex flex-wrap gap-1" role="group" aria-label="<?= $notificationText['filters'] ?>">
                 <button type="button" data-state="all" aria-pressed="true"><?= $notificationText['all'] ?></button>
                 <button type="button" data-state="unread" aria-pressed="false"><?= $notificationText['unread'] ?></button>
             </div>

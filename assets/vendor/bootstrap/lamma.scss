@@ -1,0 +1,97 @@
+/*! Bootstrap 5.3.8 | Copyright 2011-2025 The Bootstrap Authors | MIT (see LICENSE) */
+@import "bootstrap/scss/functions";
+
+// Match the original form, dashboard, payment and navigation breakpoints.
+$grid-breakpoints: (xs: 0, sm: 561px, md: 641px, lg: 701px, xl: 1201px);
+$grid-columns: 4;
+$enable-grid-classes: false;
+$enable-cssgrid: true;
+$enable-transitions: false;
+
+// Match the existing controls without applying Reboot to unrelated elements.
+$btn-padding-x: 24px;
+$btn-padding-y: 11px;
+$btn-font-size: 1em;
+$btn-font-weight: 700;
+$btn-border-radius: 50px;
+$btn-border-width: 0;
+$btn-disabled-opacity: 1;
+
+$card-bg: var(--surface);
+$card-border-width: 1px;
+$card-border-color: var(--line);
+$card-border-radius: 16px;
+
+$badge-font-size: 1em;
+$badge-padding-x: 10px;
+$badge-padding-y: 4px;
+$badge-color: inherit;
+$badge-border-radius: 999px;
+
+$alert-padding-y: 15px;
+$alert-padding-x: 20px;
+$alert-border-radius: 10px;
+$alert-border-width: 0;
+
+$input-font-size: 1em;
+$input-font-weight: 500;
+$input-padding-y: 10px;
+$input-padding-x: 12px;
+$input-color: var(--text);
+$input-bg: var(--background);
+$input-border-width: 1px;
+$input-border-color: var(--line);
+$input-border-radius: 10px;
+$input-focus-border-color: $input-border-color;
+$input-focus-box-shadow: none;
+$input-placeholder-color: revert;
+$form-select-indicator: none;
+$form-select-focus-box-shadow: none;
+$table-cell-padding-x: 10px;
+$table-cell-padding-y: 8px;
+$table-border-width: 0;
+$table-bg: transparent;
+$table-color: var(--text);
+
+@import "bootstrap/scss/variables";
+@import "bootstrap/scss/variables-dark";
+@import "bootstrap/scss/maps";
+@import "bootstrap/scss/mixins";
+@import "bootstrap/scss/grid";
+@import "bootstrap/scss/utilities";
+
+// Only the primary button needs a color variant. Status colors come from Lamma.
+$theme-colors: ();
+@import "bootstrap/scss/buttons";
+@import "bootstrap/scss/card";
+@import "bootstrap/scss/badge";
+@import "bootstrap/scss/alert";
+@import "bootstrap/scss/tables";
+@import "bootstrap/scss/forms/form-control";
+@import "bootstrap/scss/forms/form-select";
+
+.btn-primary {
+  @include button-variant(#ec4233, #ec4233, white,
+    $hover-background: #d63528, $hover-color: white,
+    $active-background: #d63528, $active-color: white, $disabled-color: white);
+  --bs-btn-focus-box-shadow: none;
+}
+
+// Keep the site width and remove the default container gutters.
+.container {
+  @include make-container(0);
+  width: min(94%, 1500px);
+}
+
+// Use the Bootstrap utilities API for layout and spacing.
+$utilities: (
+  "display": map-merge(map-get($utilities, "display"), (values: block grid flex inline-flex none, print: false)),
+  "width": map-get($utilities, "width"),
+  "font-weight": map-merge(map-get($utilities, "font-weight"), (values: (bold: 700))),
+  "gap": map-merge(map-get($utilities, "gap"), (responsive: false)),
+  "flex-direction": map-merge(map-get($utilities, "flex-direction"), (values: column, responsive: false)),
+  "flex-wrap": map-merge(map-get($utilities, "flex-wrap"), (values: wrap, responsive: false)),
+  "align-items": map-merge(map-get($utilities, "align-items"), (responsive: false)),
+  "justify-content": map-merge(map-get($utilities, "justify-content"), (responsive: false))
+);
+@import "bootstrap/scss/utilities/api";

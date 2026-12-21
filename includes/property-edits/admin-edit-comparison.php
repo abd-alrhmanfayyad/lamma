@@ -77,7 +77,7 @@ $groups[$lang['review_amenities']] = [[
 <?php foreach ($groups as $heading => $rows): ?>
     <section class="admin-edit-values">
         <h2><?= escapeHtml($heading) ?></h2>
-        <table>
+        <table class="table">
             <thead>
                 <tr>
                     <th scope="col"><?= $beforeLabel ?></th>

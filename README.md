@@ -23,6 +23,41 @@ These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
 5. Open [Lamma locally](http://localhost/reservation-system/) and register an account. A fresh installation includes four categories and eight amenities. It starts with no users or listings.
 6. To test the admin pages, register a separate local account. In phpMyAdmin, set the `role` field to `admin` for that account only. New listings appear in search after approval.
 
+## Bootstrap layout
+
+The shared header loads a local Bootstrap 5.3.8 CSS build before the site styles. The compiled file is included, so the site runs without Node.js or a CDN. Bootstrap provides the page container, responsive CSS Grid, navigation visibility, layout utilities and UI components. Lamma keeps its own typography, colors and JavaScript.
+
+- The host dashboard uses four grid tracks. Each metric spans two tracks on narrow screens and one from 641px (`md`).
+- Listing forms and the admin comparison of Arabic and English details use two tracks. Each field spans both tracks until 561px (`sm`).
+- Payment cards use all four tracks on narrow screens and two each from 701px (`lg`).
+- Navigation switches from the compact menu to desktop links at 1201px (`xl`) using responsive display utilities.
+- Sign-in, registration and profile forms use sizing, font weight and layout utilities.
+- Search, favorites, property details, reservations, notifications, calendars and admin reviews use flex, grid, alignment and spacing utilities. Page styles define specialized layouts such as calendar days and photo galleries.
+
+### Components
+
+| Bootstrap class | Examples in Lamma |
+| --- | --- |
+| `btn`, `btn-primary` | Search, sign-in, host actions and admin decisions |
+| `card` | Property cards, account panels, dashboard metrics, reservations and payment summaries |
+| `form-control`, `form-select` | Account fields, property forms, payments and cancellation forms |
+| `alert`, `badge` | Listing notices, review feedback and reservation statuses |
+| `table` | Side-by-side comparison of a published property and a proposed edit |
+
+The Sass entry point sets shared component defaults. Site styles use Bootstrap CSS variables for variations such as the `btn-booking` button and the status badges. Native date and time pickers, dialogs and existing event handlers retain their original behavior. Bootstrap JavaScript and Reboot are excluded.
+
+### Rebuilding Bootstrap
+
+The custom breakpoints match the existing layouts. To rebuild after changing [lamma.scss](assets/vendor/bootstrap/lamma.scss), run these optional commands from the project root in PowerShell with Node.js installed.
+
+```powershell
+$tools = Join-Path $env:TEMP 'lamma-bootstrap'
+npm.cmd install --prefix $tools --ignore-scripts --no-save bootstrap@5.3.8 sass@1.89.2
+node "$tools/node_modules/sass/sass.js" --quiet --no-source-map --style=compressed --load-path="$tools/node_modules" assets/vendor/bootstrap/lamma.scss assets/vendor/bootstrap/bootstrap.min.css
+```
+
+See the [Bootstrap MIT license](assets/vendor/bootstrap/LICENSE).
+
 ## Project structure
 
 Guest pages are in the project root. Host pages are in `host/`, and admin pages are in `admin/`.

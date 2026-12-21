@@ -91,18 +91,18 @@ require __DIR__ . '/includes/layout/header.php';
 <main class="reservations-page container">
     <h1><?= $pageTitle ?></h1>
     <?php require __DIR__ . '/includes/reviews/review-feedback.php'; ?>
-    <nav class="reservation-filters" aria-label="<?= $lang['reservation_filters'] ?>">
+    <nav class="reservation-filters d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_filters'] ?>">
         <?php foreach (GuestReservation::listFilters() as $tab): ?>
             <a href="<?= escapeHtml($listUrl($tab)) ?>" <?= $filter === $tab ? 'aria-current="page"' : '' ?>><?= $lang['reservation_filter_' . $tab] ?></a>
         <?php endforeach; ?>
     </nav>
     <?php if (!$reservations): ?>
-        <section class="reservation-card reservation-empty">
+        <section class="reservation-card reservation-empty card">
             <p><?= $lang['reservation_empty'] ?></p>
             <a href="index.php?lang=<?= $locale ?>#results"><?= $lang['reservation_browse'] ?></a>
         </section>
     <?php endif; ?>
-    <div class="reservation-list">
+    <div class="reservation-list d-grid gap-3">
         <?php foreach ($reservations as $row): ?>
             <?php
             $id = (int) $row['id'];
@@ -112,7 +112,7 @@ require __DIR__ . '/includes/layout/header.php';
             $details = 'payment.php?' . escapeHtml(http_build_query(['reservation' => $id, 'lang' => $locale]));
             $place = 'property.php?' . escapeHtml(http_build_query(['id' => $row['property_id'], 'lang' => $locale]));
             ?>
-            <article class="reservation-card" <?php if ($pending): ?>data-hold-seconds="<?= $seconds ?>"
+            <article class="reservation-card card" <?php if ($pending): ?>data-hold-seconds="<?= $seconds ?>"
                 data-hold-status="reservation-status-<?= $id ?>" data-hold-refresh<?php endif; ?>>
                 <img class="reservation-photo" src="<?= escapeHtml($row['image_path'] ?: 'assets/images/lamma.svg') ?>" alt="" loading="lazy">
                 <div class="reservation-body">
@@ -121,9 +121,9 @@ require __DIR__ . '/includes/layout/header.php';
                             <h2><?= escapeHtml($row["name_$locale"]) ?></h2>
                             <p><?= escapeHtml($row["city_$locale"]) ?> · <bdi>#<?= $id ?></bdi></p>
                         </div>
-                        <span id="reservation-status-<?= $id ?>" class="reservation-status" data-status="<?= $status ?>"><?= $lang['booking_status_' . $status] ?></span>
+                        <span id="reservation-status-<?= $id ?>" class="badge reservation-status" data-status="<?= $status ?>"><?= $lang['booking_status_' . $status] ?></span>
                     </header>
-                    <dl class="reservation-data">
+                    <dl class="reservation-data d-grid">
                         <div><dt><?= $lang['booking_type'] ?></dt><dd><?= $lang[$row['booking_type']] ?></dd></div>
                         <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi></dd></div>
                         <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi></dd></div>
@@ -150,7 +150,7 @@ require __DIR__ . '/includes/layout/header.php';
                         <span hidden data-hold-expired><?= $lang['booking_status_expired'] ?></span>
                     <?php endif; ?>
                     <?php $reviewEntry = $reviewEntries[$id] ?? null; require __DIR__ . '/includes/reviews/reservation-review.php'; ?>
-                    <div class="reservation-actions">
+                    <div class="reservation-actions d-flex flex-wrap align-items-center gap-2">
                         <?php if ($pending): ?>
                             <a class="reservation-primary" data-hold-action href="<?= $details ?>"><?= $lang['payment_continue'] ?></a>
                         <?php endif; ?>
@@ -169,7 +169,7 @@ require __DIR__ . '/includes/layout/header.php';
         <?php endforeach; ?>
     </div>
     <?php if ($pageCount > 1): ?>
-        <nav class="reservation-pages" aria-label="<?= $lang['reservation_pages'] ?>">
+        <nav class="reservation-pages justify-content-center d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_pages'] ?>">
             <?php if ($page > 1): ?><a href="<?= escapeHtml($listUrl($filter, $page - 1)) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
             <bdi><?= $page ?> / <?= $pageCount ?></bdi>
             <?php if ($page < $pageCount): ?><a href="<?= escapeHtml($listUrl($filter, $page + 1)) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>

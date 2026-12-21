@@ -123,7 +123,7 @@ $pageTitle = $lang['admin_open_edit'];
 require __DIR__ . '/../includes/layout/header.php';
 ?>
 <main class="host-page admin-review admin-edit-review">
-    <a class="back" href="properties.php?tab=edits&amp;lang=<?= $locale ?>"><?= $lang['admin_review_edits'] ?></a>
+    <a class="back d-inline-flex align-items-center" href="properties.php?tab=edits&amp;lang=<?= $locale ?>"><?= $lang['admin_review_edits'] ?></a>
     <h1><bdi><?= escapeHtml($before['place']["name_$locale"]) ?></bdi></h1>
     <p class="muted">
         <?= $lang['listing_owner'] ?> <bdi><?= escapeHtml($detail['owner_name']) ?></bdi>
@@ -131,7 +131,7 @@ require __DIR__ . '/../includes/layout/header.php';
         · <?= sprintf($lang['admin_edit_version'], $version) ?>
         · <bdi><?= escapeHtml($detail['revised_at']) ?></bdi>
     </p>
-    <span class="status <?= escapeHtml($status) ?>"><?= $lang['admin_edit_status_' . $status] ?></span>
+    <span class="badge status <?= escapeHtml($status) ?>"><?= $lang['admin_edit_status_' . $status] ?></span>
     <?php if ($detail['decided_at'] !== null): ?>
         <small><?= $lang['admin_edit_closed_at'] ?> <bdi><?= escapeHtml($detail['decided_at']) ?></bdi></small>
     <?php endif; ?>
@@ -142,12 +142,12 @@ require __DIR__ . '/../includes/layout/header.php';
         </p>
     <?php endif; ?>
     <?php if ($errorKey !== null): ?>
-        <p class="notice" role="alert" data-error-code="<?= escapeHtml($error) ?>"
+        <p class="alert notice" role="alert" data-error-code="<?= escapeHtml($error) ?>"
            data-error-field="<?= $errorField ?>"><?= $lang[$errorKey] ?></p>
     <?php endif; ?>
-    <div class="<?= $allowDecision ? 'review-layout' : 'admin-edit-comparison' ?>">
+    <div class="<?= $allowDecision ? 'review-layout d-grid align-items-start' : 'admin-edit-comparison' ?>">
         <div class="review-details">
-            <label class="admin-changes-only">
+            <label class="admin-changes-only d-flex align-items-center gap-2">
                 <input type="checkbox" checked>
                 <?= $lang['admin_changes_only'] ?>
             </label>
@@ -155,7 +155,7 @@ require __DIR__ . '/../includes/layout/header.php';
             <?php require __DIR__ . '/../includes/property-edits/admin-edit-photos.php'; ?>
         </div>
         <?php if ($allowDecision): ?>
-            <aside class="review-actions" aria-labelledby="review-action-title">
+            <aside class="review-actions card" aria-labelledby="review-action-title">
                 <h2 id="review-action-title"><?= $lang['review_decision'] ?></h2>
                 <form method="post">
                     <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
@@ -164,13 +164,13 @@ require __DIR__ . '/../includes/layout/header.php';
                         <input type="checkbox" name="confirm_publish" value="1" required>
                         <span><?= $lang['admin_edit_confirm_publish'] ?></span>
                     </label>
-                    <button class="primary" name="decision" value="approved" type="submit"><?= $lang['admin_edit_approve'] ?></button>
+                    <button class="btn btn-primary" name="decision" value="approved" type="submit"><?= $lang['admin_edit_approve'] ?></button>
                 </form>
                 <form method="post">
                     <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                     <input type="hidden" name="version" value="<?= $version ?>">
                     <label for="reason"><?= $lang['rejection_reason'] ?></label>
-                    <textarea id="reason" name="reason" rows="4" maxlength="500" dir="auto" required><?= escapeHtml($reason) ?></textarea>
+                    <textarea class="form-control" id="reason" name="reason" rows="4" maxlength="500" dir="auto" required><?= escapeHtml($reason) ?></textarea>
                     <button class="review-reject" name="decision" value="rejected" type="submit"><?= $lang['admin_edit_reject'] ?></button>
                 </form>
             </aside>

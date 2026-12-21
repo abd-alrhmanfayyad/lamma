@@ -53,7 +53,7 @@
 [data-theme="dark"] .host-calendar [data-status="blocked"] { --calendar-fill: #292c31; --calendar-ink: #e0e3e8; }
 [data-theme="dark"] .host-calendar [data-status="outside"] { --calendar-fill: #424750; --calendar-ink: #e8eaf0; }
 
-.host-actions { display: grid; gap: 12px; }
+.host-actions { gap: 12px; }
 .host-actions > h2, .host-actions > p { margin: 0; }
 .host-actions .host-booking { min-width: 0; }
 .host-actions summary { cursor: pointer; font-weight: 700; }
@@ -110,9 +110,6 @@
 .host-booking-dialog [hidden] { display: none; }
 .host-booking-dialog-header, .host-booking-dialog-footer { padding: 12px 20px; }
 .host-booking-dialog-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
     gap: 12px;
     border-block-end: 1px solid var(--line);
 }
@@ -143,10 +140,10 @@
 .host-booking-dialog-body .host-manual-review .host-action-form { margin-block-start: 14px; }
 .host-booking-dialog-body .host-action-form button,
 .host-booking-dialog-footer button { min-height: 44px; }
-.host-booking-dialog-body .host-action-form .primary,
-.host-booking-dialog-footer .primary { background: #c23428; border-radius: 10px; }
-.host-booking-dialog-body .host-action-form .primary:hover,
-.host-booking-dialog-footer .primary:hover { background: #a72c22; }
+.host-booking-dialog-body .host-action-form .btn-primary,
+.host-booking-dialog-footer .btn-primary { background: #c23428; border-radius: 10px; }
+.host-booking-dialog-body .host-action-form .btn-primary:hover,
+.host-booking-dialog-footer .btn-primary:hover { background: #a72c22; }
 .host-manual-edit { color: var(--link); font-weight: 700; text-decoration: underline; }
 .host-booking-dialog-loading, .host-booking-dialog-error { margin: 12px 20px; }
 .host-booking-dialog-footer { border-block-start: 1px solid var(--line); }
@@ -185,7 +182,7 @@
 .monthly-top { flex-wrap: wrap; border-block-end: 1px solid var(--line); padding-block-end: 14px; margin-block-end: 16px; }
 .monthly-top p, .monthly-slot p, .monthly-guide { color: var(--muted); font-size: 14px; }
 .host-monthly .icon { width: 17px; height: 17px; }
-.monthly-layout { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(285px,1fr); align-items: start; gap: 20px; }
+.monthly-layout { grid-template-columns: minmax(0,1.65fr) minmax(285px,1fr); gap: 20px; }
 .monthly-nav { flex-wrap: wrap; margin-block-end: 12px; }
 .monthly-nav a, .host-monthly button, .monthly-choices summary {
     display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line);
@@ -196,10 +193,11 @@
 }
 .host-monthly button:disabled { opacity: .64; cursor: default; }
 .monthly-nav a { min-width: 44px; }
-.monthly-days { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; text-align: center; }
+.monthly-days { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; text-align: center; }
 .monthly-weekday { min-width: 0; font-size: 13px; color: var(--muted); }
 .monthly-date {
-    display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative; gap: 8px;
+    position: relative;
+    gap: 8px;
     min-height: clamp(46px,6cqw,60px); border: 1px solid var(--line); border-radius: 10px;
     font: 600 16px/1.2 Arial,sans-serif;
 }
@@ -232,7 +230,7 @@
 .monthly-panel-title .icon { color: var(--link); }
 .monthly-slot { padding-block: 11px; border-block-start: 1px solid var(--line); }
 .monthly-slot .monthly-state { color: var(--month-signal); }
-.monthly-choices { display: grid; gap: 7px; border-block-start: 1px solid var(--line); padding-block-start: 10px; }
+.monthly-choices { gap: 7px; border-block-start: 1px solid var(--line); padding-block-start: 10px; }
 .monthly-choices summary { width: 100%; justify-content: flex-start; cursor: pointer; }
 .monthly-panel form {
     display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; padding: 10px;

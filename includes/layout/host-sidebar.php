@@ -24,7 +24,7 @@ $hostNavSection = match ($hostSection) {
     default => $hostSection,
 };
 ?>
-<div class="host-layout">
+<div class="host-layout d-grid align-items-start">
     <aside class="host-sidebar">
         <details class="host-side-menu" open>
             <summary>

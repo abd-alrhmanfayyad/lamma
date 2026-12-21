@@ -1,6 +1,5 @@
 .favorite-form { margin: 0; }
 .favorite-button {
-    display: grid;
     place-items: center;
     inline-size: 44px;
     block-size: 44px;
@@ -41,7 +40,7 @@
 @keyframes favorite-spin { to { transform: rotate(1turn); } }
 .stay-card { position: relative; }
 .stay-card > .favorite-form { position: absolute; inset-block-start: 10px; inset-inline-end: 10px; }
-.favorite-title { display: flex; align-items: center; gap: 14px; }
+.favorite-title { gap: 14px; }
 .favorites-page { padding-block: 28px 76px; }
 .favorites-count {
     display: inline-block;
@@ -57,10 +56,6 @@
 .stay-card:has(.price-alert) > a { border-end-start-radius: 0; border-end-end-radius: 0; }
 .price-alert:has(+ .favorite-form) { border-radius: 0 0 20px 20px; }
 .price-alert {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: 6px;
     padding: 10px 15px;
     font-size: 15px;

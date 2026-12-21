@@ -64,7 +64,7 @@ $isHome = true;
 require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="container">
-    <section class="hero"<?= $slideCount > 1 ? ' data-hero-carousel' : '' ?>>
+    <section class="hero d-flex align-items-center"<?= $slideCount > 1 ? ' data-hero-carousel' : '' ?>>
         <?php foreach ($heroSlides as $index => $slide): ?>
             <div class="hero-slide<?= $index === 0 ? ' is-current' : '' ?>" aria-hidden="true">
                 <?php if ($index === 0): ?>
@@ -87,7 +87,7 @@ require __DIR__ . '/includes/layout/header.php';
                 </button>
                 <button type="button" class="hero-control" data-hero-step="-1" aria-label="<?= $lang['previous'] ?>"
                     title="<?= $lang['previous'] ?>"><?php icon($dir === 'rtl' ? 'right' : 'left'); ?></button>
-                <div class="hero-indicators">
+                <div class="hero-indicators d-flex align-items-center">
                     <?php foreach ($heroSlides as $index => $slide): ?>
                         <button type="button" data-hero-index="<?= $index ?>" aria-label="<?= escapeHtml($photoLabel($index)) ?>"
                             <?= $index === 0 ? 'aria-current="true"' : '' ?>></button>
@@ -100,7 +100,7 @@ require __DIR__ . '/includes/layout/header.php';
         <?php endif; ?>
     </section>
 
-    <form class="search" method="get" action="#results">
+    <form class="search d-grid align-items-center" method="get" action="#results">
         <?php if ($categoryId): ?>
             <input type="hidden" name="category" value="<?= $categoryId ?>">
         <?php endif; ?>
@@ -134,18 +134,18 @@ require __DIR__ . '/includes/layout/header.php';
             <input type="number" name="guests" min="1" value="<?= $filters['guests'] ?? '' ?>"
                    aria-label="<?= $lang['guests'] ?>" placeholder="<?= $lang['guests'] ?>">
         </label>
-        <button class="primary"><?php icon('search'); ?> <?= $lang['search'] ?></button>
+        <button class="btn btn-primary"><?php icon('search'); ?> <?= $lang['search'] ?></button>
     </form>
 
     <section id="results">
         <?php require __DIR__ . '/includes/favorites/favorite-feedback.php'; ?>
-        <div class="result-heading">
+        <div class="result-heading d-flex flex-wrap align-items-center justify-content-between">
             <h2><?= $lang['properties'] ?></h2>
             <?php if ($filters): ?>
                 <a href="index.php#results"><?= $lang['clear'] ?></a>
             <?php endif; ?>
         </div>
-        <form class="categories" method="get" action="#results">
+        <form class="categories d-flex flex-wrap align-items-center" method="get" action="#results">
             <?php foreach ($filters as $key => $value): ?>
                 <?php if ($key !== 'category'): ?>
                     <input type="hidden" name="<?= $key ?>" value="<?= escapeHtml($value) ?>">

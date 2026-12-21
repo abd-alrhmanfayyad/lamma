@@ -45,7 +45,7 @@ $after = $describe($detail['snapshot']);
 <h3><?= $lang['edit_changes'] ?></h3>
 <?php foreach ($after as $label => $value): ?>
     <?php if ($value === $before[$label]) { continue; } ?>
-    <div class="request-change">
+    <div class="request-change d-grid">
         <strong><?= escapeHtml($label) ?></strong>
         <div><small><?= $lang['edit_base'] ?></small><bdi><?= escapeHtml($before[$label]) ?></bdi></div>
         <div><small><?= $lang['edit_proposed'] ?></small><bdi><?= escapeHtml($value) ?></bdi></div>
@@ -53,7 +53,7 @@ $after = $describe($detail['snapshot']);
 <?php endforeach; ?>
 <?php if ($detail['base_snapshot']['photos'] !== $detail['snapshot']['photos']
     || $detail['base_snapshot']['cover'] !== $detail['snapshot']['cover']): ?>
-    <div class="request-gallery">
+    <div class="request-gallery d-grid">
         <?php $missing = false; ?>
         <?php foreach ($detail['snapshot']['photos'] as $ref): ?>
             <?php

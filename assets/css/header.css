@@ -1,10 +1,10 @@
 .navbar .header-link,
-.navbar .desktop.primary,
+.navbar .desktop.btn-primary,
 .navbar .dropdown :is(a, button) {
     min-height: 44px;
 }
 
-.navbar :is(.header-link:not(.favorites-link), .desktop.primary, .dropdown a)[aria-current="page"] {
+.navbar :is(.header-link:not(.favorites-link), .desktop.btn-primary, .dropdown a)[aria-current="page"] {
     text-decoration: underline;
     text-underline-offset: .25em;
 }

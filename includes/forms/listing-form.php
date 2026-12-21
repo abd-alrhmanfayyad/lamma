@@ -40,24 +40,24 @@ if ($propertyEditForm) {
 }
 ?>
 <main class="host-page">
-    <a class="back" href="<?= escapeHtml($editBackUrl ?? 'my-properties.php') ?>"><?= $lang['my_properties'] ?></a>
+    <a class="back d-inline-flex align-items-center" href="<?= escapeHtml($editBackUrl ?? 'my-properties.php') ?>"><?= $lang['my_properties'] ?></a>
     <h1><?= $pageTitle ?></h1>
     <p class="muted"><?= $lang[$propertyEditForm ? 'edit_request_hint' : ($editing ? 'edit_hint' : 'review_hint')] ?></p>
     <?php if ($propertyEditForm): ?>
-        <a class="back" href="<?= escapeHtml($editHistoryUrl) ?>"><?= $lang['edit_request_history'] ?></a>
+        <a class="back d-inline-flex align-items-center" href="<?= escapeHtml($editHistoryUrl) ?>"><?= $lang['edit_request_history'] ?></a>
         <?php if ($retryId && !empty($details['reason'])): ?>
-            <p class="notice"><strong><?= $lang['edit_reason'] ?></strong> <bdi><?= escapeHtml($details['reason']) ?></bdi></p>
+            <p class="alert notice"><strong><?= $lang['edit_reason'] ?></strong> <bdi><?= escapeHtml($details['reason']) ?></bdi></p>
         <?php endif; ?>
         <?php if ($editRetryPhotos): ?>
-            <p class="notice" role="status"><?= $lang['edit_retry_photos'] ?></p>
+            <p class="alert notice" role="status"><?= $lang['edit_retry_photos'] ?></p>
         <?php endif; ?>
         <?php if ($editStagedNotice && !$editLocked): ?>
-            <p class="notice" role="status"><?= $lang['edit_photos_staged'] ?></p>
+            <p class="alert notice" role="status"><?= $lang['edit_photos_staged'] ?></p>
         <?php endif; ?>
     <?php endif; ?>
 
     <?php if ($errors): ?>
-        <div class="notice" role="alert" data-error-field="<?= count($errors) === 1 ? match ($errors[0]) {
+        <div class="alert notice" role="alert" data-error-field="<?= count($errors) === 1 ? match ($errors[0]) {
             'bad_category' => 'category_id',
             'bad_capacity' => 'capacity',
             'bad_deposit' => 'deposit',
@@ -72,7 +72,7 @@ if ($propertyEditForm) {
                 <div><?= $lang['reselect'] ?></div>
             <?php endif; ?>
             <?php if (!empty($editLocked)): ?>
-                <a class="back" href="<?= escapeHtml($editReloadUrl) ?>"><?= $lang['edit_reload'] ?></a>
+                <a class="back d-inline-flex align-items-center" href="<?= escapeHtml($editReloadUrl) ?>"><?= $lang['edit_reload'] ?></a>
             <?php endif; ?>
         </div>
     <?php endif; ?>
@@ -89,9 +89,9 @@ if ($propertyEditForm) {
         <div class="fields">
             <section>
                 <h2><?= $lang['basics'] ?></h2>
-                <div class="pair">
-                    <label><?= $lang['category'] ?>
-                        <select name="category_id" required>
+                <div class="pair grid">
+                    <label class="g-col-2 g-col-sm-1"><?= $lang['category'] ?>
+                        <select class="form-select" name="category_id" required>
                             <option value=""><?= $lang['choose'] ?></option>
                             <?php foreach ($categories as $item): ?>
                                 <option value="<?= (int) $item['id'] ?>" <?= ($form['category_id'] ?? null) == $item['id'] ? 'selected' : '' ?>>
@@ -100,27 +100,27 @@ if ($propertyEditForm) {
                             <?php endforeach; ?>
                         </select>
                     </label>
-                    <label><?= $lang['capacity'] ?>
-                        <input name="capacity" type="number" required min="1" placeholder="8"
+                    <label class="g-col-2 g-col-sm-1"><?= $lang['capacity'] ?>
+                        <input class="form-control" name="capacity" type="number" required min="1" placeholder="8"
                                value="<?= escapeHtml($form['capacity'] ?? '') ?>">
                     </label>
                     <?php if (!$propertyEditForm): ?>
-                        <label><?= $lang['booking_window_days'] ?>
-                            <input name="booking_window_days" type="number" required min="1"
+                        <label class="g-col-2 g-col-sm-1"><?= $lang['booking_window_days'] ?>
+                            <input class="form-control" name="booking_window_days" type="number" required min="1"
                                    max="<?= Property::MAX_BOOKING_WINDOW ?>"
                                    value="<?= escapeHtml($form['booking_window_days'] ?? '') ?>">
                         </label>
                     <?php endif; ?>
                 </div>
                 <?php foreach (LISTING_FIELDS as $field => $limit): ?>
-                    <div class="pair">
+                    <div class="pair grid">
                         <?php foreach ([$locale, $locale === 'ar' ? 'en' : 'ar'] as $language): ?>
                             <?php $key = $field . '_' . $language; ?>
-                            <label><?= $lang[$field] ?> <small><?= $lang[$language] ?></small>
+                            <label class="g-col-2 g-col-sm-1"><?= $lang[$field] ?> <small><?= $lang[$language] ?></small>
                                 <?php if ($field === 'description'): ?>
-                                    <textarea name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" rows="4" required><?= escapeHtml($form[$key] ?? '') ?></textarea>
+                                    <textarea class="form-control" name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" rows="4" required><?= escapeHtml($form[$key] ?? '') ?></textarea>
                                 <?php else: ?>
-                                    <input name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" required
+                                    <input class="form-control" name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" required
                                            value="<?= escapeHtml($form[$key] ?? '') ?>">
                                 <?php endif; ?>
                             </label>
@@ -152,7 +152,7 @@ if ($propertyEditForm) {
                         </label>
                         <div class="rate-inputs">
                             <label><?= $lang['price'] ?>
-                                <input type="number" name="<?= $type ?>_price" min="0.001" max="9999999.999" step="0.001"
+                                <input class="form-control" type="number" name="<?= $type ?>_price" min="0.001" max="9999999.999" step="0.001"
                                        value="<?= escapeHtml($form[$type . '_price'] ?? '') ?>">
                             </label>
                             <label><?= $lang['check_in'] ?>
@@ -167,7 +167,7 @@ if ($propertyEditForm) {
                     </div>
                 <?php endforeach; ?>
                 <label class="deposit"><?= $lang['deposit'] ?>
-                    <input type="number" name="deposit" min="0.01" max="100" step="0.01" required
+                    <input class="form-control" type="number" name="deposit" min="0.01" max="100" step="0.01" required
                            value="<?= escapeHtml($form['deposit'] ?? '') ?>">
                 </label>
             </section>
@@ -177,7 +177,7 @@ if ($propertyEditForm) {
                     <?php require __DIR__ . '/../property-edits/property-edit-form-photos.php'; ?>
                 <?php else: ?>
                 <?php if ($existingPhotos): ?>
-                    <div class="saved-photos">
+                    <div class="saved-photos d-grid">
                         <?php foreach ($existingPhotos as $photo): ?>
                             <label>
                                 <img src="../<?= escapeHtml($photo['image_path']) ?>" alt="">
@@ -200,10 +200,10 @@ if ($propertyEditForm) {
                 <div id="thumbnails"></div>
                 <?php endif; ?>
             </section>
-            <button class="primary" type="submit"><?= $lang[($propertyEditForm ? $requestId : $editing) ? 'save_changes' : 'submit'] ?></button>
+            <button class="btn btn-primary" type="submit"><?= $lang[($propertyEditForm ? $requestId : $editing) ? 'save_changes' : 'submit'] ?></button>
         </div>
 
-        <aside class="preview">
+        <aside class="preview card">
             <h2><?= $lang['preview'] ?></h2>
             <div class="preview-photo">
                 <img src="<?= escapeHtml($coverPath) ?>" data-sample="../assets/images/chalet.jpg" alt="" id="cover">

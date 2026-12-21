@@ -6,7 +6,7 @@ if (!isset($guestPayments)) {
     exit;
 }
 ?>
-<ul class="guest-payment-history">
+<ul class="guest-payment-history d-grid">
     <?php foreach ($guestPayments as $guestPayment): ?>
         <?php
         $kind = $guestPayment['entry_type'];

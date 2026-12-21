@@ -44,10 +44,10 @@ require __DIR__ . '/includes/layout/header.php';
     <a class="profile-back" href="index.php"><?= escapeHtml($lang['back']) ?></a>
     <h1><?= escapeHtml($pageTitle) ?></h1>
 
-    <div class="profile-layout">
-        <section class="profile-card" aria-labelledby="profile-identity">
-            <div class="profile-identity">
-                <span class="avatar" aria-hidden="true"><?= escapeHtml(mb_substr($user['name'], 0, 1)) ?></span>
+    <div class="profile-layout d-grid align-items-start">
+        <section class="profile-card card" aria-labelledby="profile-identity">
+            <div class="profile-identity d-flex align-items-center">
+                <span class="avatar d-grid" aria-hidden="true"><?= escapeHtml(mb_substr($user['name'], 0, 1)) ?></span>
                 <h2 id="profile-identity"><?= escapeHtml($lang['welcome']) ?> <bdi><?= escapeHtml($user['name']) ?></bdi></h2>
             </div>
             <dl class="profile-details">
@@ -60,11 +60,11 @@ require __DIR__ . '/includes/layout/header.php';
             </form>
         </section>
 
-        <section class="profile-card" aria-labelledby="password-change">
+        <section class="profile-card card" aria-labelledby="password-change">
             <h2 id="password-change"><?= escapeHtml($lang['change_password']) ?></h2>
             <p class="profile-note"><?= escapeHtml($lang['password_session_note']) ?></p>
             <?php if ($passwordChanged): ?>
-                <p class="profile-success" id="password-change-status" role="status" tabindex="-1">
+                <p class="profile-success d-flex align-items-center gap-2" id="password-change-status" role="status" tabindex="-1">
                     <?php icon('check'); ?> <?= escapeHtml($lang['password_changed']) ?>
                 </p>
             <?php endif; ?>
@@ -77,8 +77,8 @@ require __DIR__ . '/includes/layout/header.php';
                 <?php foreach ($passwordFields as $field => [$label, $autocomplete]): ?>
                     <div class="profile-password">
                         <label id="<?= $field ?>_label" for="<?= $field ?>"><?= escapeHtml($lang[$label]) ?></label>
-                        <div class="profile-password-control">
-                            <input type="password" id="<?= $field ?>" name="<?= $field ?>" required dir="auto"
+                        <div class="profile-password-control d-grid">
+                            <input class="form-control" type="password" id="<?= $field ?>" name="<?= $field ?>" required dir="auto"
                                    autocomplete="<?= $autocomplete ?>"
                                    <?php if ($autocomplete === 'new-password'): ?>
                                        pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>" title="<?= escapeHtml($lang['bad_password']) ?>"

@@ -58,7 +58,7 @@ $temporaryLabels = [
         <p class="host-action-message" data-monthly-result="<?= $flash['success'] ? 'saved' : 'error' ?>"
             tabindex="-1" role="<?= $flash['success'] ? 'status' : 'alert' ?>"><?= $lang[$flash['message']] ?></p>
     <?php endif; ?>
-    <div class="monthly-layout">
+    <div class="monthly-layout d-grid align-items-start">
         <div class="monthly-main">
             <div class="monthly-nav">
                 <h3><?= $months[(int) $month->format('n') - 1] ?> <bdi><?= $month->format('Y') ?></bdi></h3>
@@ -74,7 +74,7 @@ $temporaryLabels = [
                     <?php endif; ?>
                 </nav>
             </div>
-            <div class="monthly-days">
+            <div class="monthly-days d-grid">
                 <?php foreach ($weekdays as $weekday): ?><span class="monthly-weekday"><?= $weekday ?></span><?php endforeach; ?>
                 <?php for ($gap = 1; $gap < (int) $month->format('N'); $gap++): ?><span aria-hidden="true"></span><?php endfor; ?>
                 <?php foreach ($calendar['days'] as $date => $slots): ?>
@@ -84,7 +84,7 @@ $temporaryLabels = [
                         $description .= ' · ' . $lang[$key] . ' ' . $statusLabels[$slot['status']];
                     }
                     ?>
-                    <a data-calendar-link data-monthly-day="<?= $date ?>" class="monthly-date"
+                    <a data-calendar-link data-monthly-day="<?= $date ?>" class="monthly-date d-flex flex-column align-items-center justify-content-center"
                         href="<?= $calendarUrl(['day' => $date]) ?>" <?= $date === $day ? 'aria-current="date"' : '' ?>
                         <?= $date === $today ? 'data-today' : '' ?> <?= $date < $today ? 'data-past' : '' ?>
                         aria-label="<?= escapeHtml($description) ?>">
@@ -130,7 +130,7 @@ $temporaryLabels = [
             <?php if ($calendar['weeklyClosed']): ?><p class="muted"><?= $lang['host_action_weekly'] ?></p><?php endif; ?>
             <?php if (!$calendarOptions): ?><p class="muted"><?= $lang['host_no_booking_options'] ?></p><?php endif; ?>
             <?php if ($canEdit && $day >= $today): ?>
-                <div class="monthly-choices">
+                <div class="monthly-choices d-grid">
                     <?php if ($day > $today): ?>
                         <details>
                             <summary><?php icon('date'); ?> <?= $lang['host_monthly_days'] ?></summary>
@@ -173,7 +173,7 @@ $temporaryLabels = [
         <?php if ($reservations = $calendar['bookings']): ?>
             <?php $showHoldExpiry = true; require __DIR__ . '/host-reservation-cards.php'; ?>
         <?php else: ?>
-            <p class="host-empty muted"><?= $lang['host_no_day_bookings'] ?></p>
+            <p class="host-empty muted card"><?= $lang['host_no_day_bookings'] ?></p>
         <?php endif; ?>
     </section>
 </section>

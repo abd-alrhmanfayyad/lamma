@@ -5,9 +5,7 @@
 .host-navbar .brand { font-size: 32px; }
 .host-navbar .brand img { width: 42px; height: auto; }
 .host-layout {
-    display: grid;
     grid-template-columns: 228px minmax(0, 1fr);
-    align-items: start;
     gap: clamp(18px, 3vw, 48px);
     width: min(94%, 1440px);
     margin: 16px auto 64px;
@@ -47,9 +45,6 @@
 .host-layout .host-page h1 { margin-block: 0 8px; }
 .host-layout .host-page .host-booking-heading h1 { margin: 0; }
 .host-add-booking {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
     gap: 6px 12px;
     max-width: 100%;
 }
@@ -74,16 +69,10 @@
 .host-add-booking .host-add-booking-button:disabled { background: var(--soft); color: var(--muted); cursor: not-allowed; }
 .host-add-booking-destination { color: var(--muted); font-size: 15px; overflow-wrap: anywhere; }
 .host-metrics {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
+    --bs-gap: 14px;
     margin: 22px 0 32px;
 }
-.host-metric, .host-booking, .host-empty, .host-latest .host-card-link {
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 16px;
-}
+.host-earnings-metrics { display: grid; gap: var(--bs-gap); }
 .host-metric { padding: 14px 16px; }
 .host-metric dl { margin: 0; }
 .host-card-link { display: block; min-width: 0; }
@@ -93,7 +82,6 @@
     outline-offset: 3px;
 }
 .metric-icon {
-    display: grid;
     place-items: center;
     width: 42px;
     height: 42px;
@@ -117,7 +105,7 @@
 .section-title { margin-block-end: 10px; }
 .section-title a, .host-pages a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .dashboard-page .host-empty { padding: 16px; }
-.host-bookings { display: grid; gap: 12px; }
+.host-bookings { gap: 12px; }
 .host-booking { padding: 16px; }
 .host-booking h3, .host-latest h3 { margin: 0; }
 .host-booking dl {
@@ -128,12 +116,7 @@
     padding-block-start: 12px;
     border-top: 1px solid var(--line);
 }
-.host-booking-status {
-    padding: 4px 10px;
-    border-radius: 999px;
-    background: var(--soft);
-    font-weight: 700;
-}
+.host-booking-status { background: var(--soft); }
 .host-booking-status[data-status="confirmed"] { color: #237344; background: #e5f4eb; }
 .host-booking-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
 .host-booking-status[data-status="completed"] { color: #234e84; background: #e3efff; }
@@ -143,7 +126,6 @@
 [data-theme="dark"] .host-booking-status[data-status="completed"] { color: #cee2ff; background: #283d56; }
 [data-theme="dark"] .host-booking-status[data-status="pending"] { color: #f4cf8d; background: #42321e; }
 .host-latest {
-    display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;
 }
@@ -154,9 +136,6 @@
 .places article:target { outline: 2px solid var(--link); outline-offset: 3px; }
 .host-latest img, .host-latest .no-photo { display: grid; width: 100%; aspect-ratio: 2; object-fit: cover; }
 .host-filters, .host-pages {
-    display: flex;
-    align-items: end;
-    flex-wrap: wrap;
     gap: 12px;
     margin-block: 16px;
 }
@@ -171,7 +150,6 @@
     background: var(--surface);
     font-weight: 700;
 }
-.host-pages { justify-content: center; }
 .host-pages a {
     display: inline-flex;
     align-items: center;
@@ -187,15 +165,15 @@
     .host-side-menu[open] summary svg:last-child { transform: rotate(180deg); }
 }
 @media (max-width: 640px) {
-    .host-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .host-metrics { --bs-gap: 9px; }
     .host-metric { padding: 12px; }
     .host-latest { grid-template-columns: minmax(0, 1fr); }
 }
 
-.host-booking-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+.host-booking-badges { gap: 6px; }
 .host-booking dd { overflow-wrap: anywhere; }
 
-.host-payment-actions { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-block-start: 12px; }
+.host-payment-actions { gap: 8px 16px; margin-block-start: 12px; }
 .host-payment-actions a, .host-payment-link { display: inline-flex; align-items: center; min-height: 44px; }
 .host-payment-actions [hidden] { display: none; }
 .host-payment-link { color: var(--link); text-decoration: underline; font-weight: 700; }

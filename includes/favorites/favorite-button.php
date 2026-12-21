@@ -24,7 +24,7 @@ $favoriteLabel = sprintf($lang['favorite_toggle'], $favoriteProperty["name_$loca
     <?php foreach (array_intersect_key($filters, array_flip(['category', 'city', 'date', 'type', 'guests'])) as $key => $value): ?>
         <input type="hidden" name="<?= $key ?>" value="<?= escapeHtml((string) $value) ?>">
     <?php endforeach; ?>
-    <button type="submit" class="favorite-button" aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
+    <button type="submit" class="favorite-button d-grid" aria-pressed="<?= $isFavorite ? 'true' : 'false' ?>"
             aria-label="<?= escapeHtml($favoriteLabel) ?>">
         <?php icon('heart'); ?>
     </button>

@@ -72,6 +72,7 @@ function icon(string $name): void
     <title><?= escapeHtml($pageTitle) ?> | <?= $lang['site_title'] ?></title>
     <link rel="icon" href="<?= $base ?>assets/images/lamma.svg">
     <script src="<?= $hostAsset('assets/js/theme.js') ?>"></script>
+    <link rel="stylesheet" href="<?= $hostAsset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= $hostAsset('assets/css/style.css') ?>">
     <link rel="stylesheet" href="<?= $hostAsset("assets/css/$style.css") ?>">
     <?php if (isset($lang['rv_title'])): ?>
@@ -132,12 +133,12 @@ function icon(string $name): void
     <nav class="header-actions">
         <?php foreach ($primaryLinks as $label => $path): ?>
             <?php if ($label !== 'my_favorites'): ?>
-                <a class="desktop header-link" href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $pageState($path) ?>><?= $lang[$label] ?></a>
+                <a class="desktop d-none d-xl-flex header-link" href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $pageState($path) ?>><?= $lang[$label] ?></a>
             <?php endif; ?>
         <?php endforeach; ?>
-        <div class="header-tools">
+        <div class="header-tools d-flex align-items-center">
             <?php if (isset($primaryLinks['my_favorites'])): ?>
-                <a class="desktop header-link favorites-link" href="<?= $base . $primaryLinks['my_favorites'] ?>?lang=<?= $locale ?>"
+                <a class="desktop d-none d-xl-flex header-link favorites-link" href="<?= $base . $primaryLinks['my_favorites'] ?>?lang=<?= $locale ?>"
                    aria-label="<?= escapeHtml($lang['my_favorites']) ?>"
                    title="<?= escapeHtml($lang['my_favorites']) ?>"<?= $pageState($primaryLinks['my_favorites']) ?>>
                     <?php icon('heart'); ?>
@@ -152,15 +153,15 @@ function icon(string $name): void
             </button>
         </div>
         <?php if (!$currentUser): ?>
-            <a class="desktop header-link" href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('login.php') ?>><?= $lang['login'] ?></a>
-            <a class="desktop primary" href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('register.php') ?>><?= $lang['register'] ?></a>
+            <a class="desktop d-none d-xl-flex header-link" href="<?= $base ?>login.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('login.php') ?>><?= $lang['login'] ?></a>
+            <a class="desktop d-none d-xl-flex btn btn-primary" href="<?= $base ?>register.php<?= escapeHtml($authSuffix) ?>"<?= $pageState('register.php') ?>><?= $lang['register'] ?></a>
         <?php endif; ?>
 
-        <details class="menu <?= $currentUser ? '' : 'mobile-trigger' ?>">
+        <details class="menu <?= $currentUser ? '' : 'd-xl-none' ?>">
             <summary aria-label="<?= $lang['menu'] ?>">
                 <?php if ($currentUser): ?>
-                    <span class="avatar"><?= escapeHtml(mb_substr($currentUser['name'], 0, 1)) ?></span>
-                    <bdi class="desktop"><?= escapeHtml($currentUser['name']) ?></bdi>
+                    <span class="avatar d-grid"><?= escapeHtml(mb_substr($currentUser['name'], 0, 1)) ?></span>
+                    <bdi class="d-none d-xl-block"><?= escapeHtml($currentUser['name']) ?></bdi>
                     <?php icon('down'); ?>
                 <?php else: ?>
                     <?php icon('menu'); ?>
@@ -168,7 +169,7 @@ function icon(string $name): void
             </summary>
             <div class="dropdown">
                 <?php if ($primaryLinks): ?>
-                    <div class="mobile-menu">
+                    <div class="mobile-menu d-xl-none">
                         <?php foreach ($primaryLinks as $label => $path): ?>
                             <a href="<?= $base . $path ?>?lang=<?= $locale ?>"<?= $pageState($path) ?>>
                                 <?php if ($label === 'my_favorites') icon('heart'); ?>
@@ -178,7 +179,7 @@ function icon(string $name): void
                     </div>
                 <?php endif; ?>
                 <?php if ($currentUser): ?>
-                    <div class="menu-identity">
+                    <div class="menu-identity d-grid">
                         <strong dir="auto"><?= escapeHtml($currentUser['name']) ?></strong>
                         <bdi><?= escapeHtml($currentUser['email']) ?></bdi>
                     </div>

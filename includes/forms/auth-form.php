@@ -32,30 +32,30 @@ if (!isset($isRegister)) {
     <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
 
     <?php if ($isRegister): ?>
-        <label for="name"><?= escapeHtml($lang['name']) ?></label>
-        <input id="name" name="name" autocomplete="name" dir="auto" required
+        <label class="d-block fw-bold" for="name"><?= escapeHtml($lang['name']) ?></label>
+        <input class="form-control" id="name" name="name" autocomplete="name" dir="auto" required
                maxlength="100" value="<?= escapeHtml($name) ?>">
     <?php endif; ?>
 
-    <label for="email"><?= escapeHtml($lang['email']) ?></label>
-    <input id="email" type="email" name="email" autocomplete="username" dir="ltr"
+    <label class="d-block fw-bold" for="email"><?= escapeHtml($lang['email']) ?></label>
+    <input class="form-control" id="email" type="email" name="email" autocomplete="username" dir="ltr"
            maxlength="255" value="<?= escapeHtml($email) ?>" required>
 
-    <label for="password"><?= escapeHtml($lang['password']) ?></label>
+    <label class="d-block fw-bold" for="password"><?= escapeHtml($lang['password']) ?></label>
     <?php if ($isRegister): ?>
-        <input id="password" type="password" name="password" required
+        <input class="form-control" id="password" type="password" name="password" required
                autocomplete="new-password" pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>"
                title="<?= escapeHtml($lang['bad_password']) ?>" aria-describedby="hint">
         <small id="hint"><?= escapeHtml($lang['bad_password']) ?></small>
 
-        <label for="confirm"><?= escapeHtml($lang['confirm']) ?></label>
-        <input id="confirm" type="password" name="confirm" autocomplete="new-password" required
+        <label class="d-block fw-bold" for="confirm"><?= escapeHtml($lang['confirm']) ?></label>
+        <input class="form-control" id="confirm" type="password" name="confirm" autocomplete="new-password" required
                pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>" title="<?= escapeHtml($lang['bad_password']) ?>">
     <?php else: ?>
-        <input id="password" type="password" name="password" autocomplete="current-password" required>
+        <input class="form-control" id="password" type="password" name="password" autocomplete="current-password" required>
     <?php endif; ?>
 
-    <button type="submit"><?= escapeHtml($pageTitle) ?></button>
+    <button class="btn btn-primary w-100" type="submit"><?= escapeHtml($pageTitle) ?></button>
 </form>
 <p>
     <?php if ($isRegister): ?>

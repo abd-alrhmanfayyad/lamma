@@ -18,7 +18,7 @@ require __DIR__ . '/../includes/layout/header.php';
 <main class="host-page admin-review">
     <h1><?= $pageTitle ?></h1>
     <?php if ($editReady): ?>
-        <nav class="admin-edit-tabs" aria-label="<?= $lang['admin_review_queues'] ?>">
+        <nav class="admin-edit-tabs d-flex flex-wrap" aria-label="<?= $lang['admin_review_queues'] ?>">
             <a href="properties.php?lang=<?= $locale ?>" <?= !$showEdits ? 'aria-current="page"' : '' ?>>
                 <?= $lang['admin_review_new'] ?> <bdi><?= count($places) ?></bdi>
             </a>
@@ -28,7 +28,7 @@ require __DIR__ . '/../includes/layout/header.php';
         </nav>
     <?php endif; ?>
     <?php if ($notice): ?>
-        <p class="notice" role="<?= $notice === 'review_closed' ? 'alert' : 'status' ?>"><?= $lang[$notice] ?></p>
+        <p class="alert notice" role="<?= $notice === 'review_closed' ? 'alert' : 'status' ?>"><?= $lang[$notice] ?></p>
     <?php endif; ?>
     <?php if ($showEdits): ?>
         <?php if (!$pendingEdits): ?>
@@ -61,16 +61,16 @@ require __DIR__ . '/../includes/layout/header.php';
         <?php if (!$places): ?>
             <p class="muted"><?= $lang['no_pending'] ?></p>
         <?php endif; ?>
-        <div class="places">
+        <div class="places d-grid">
             <?php foreach ($places as $place): ?>
-                <article>
+                <article class="card">
                     <?php if ($place['image_path']): ?>
                         <img src="../<?= escapeHtml($place['image_path']) ?>" alt="" loading="lazy">
                     <?php else: ?>
                         <div class="no-photo"><?php icon('host'); ?></div>
                     <?php endif; ?>
                     <div class="preview-text">
-                        <span class="status pending"><?= $lang['pending'] ?></span>
+                        <span class="badge status pending"><?= $lang['pending'] ?></span>
                         <h2><bdi><?= escapeHtml($place["name_$locale"]) ?></bdi></h2>
                         <p class="muted"><?= escapeHtml($place["category_$locale"]) ?> · <?= escapeHtml($place["city_$locale"]) ?></p>
                         <p><?= $lang['listing_owner'] ?> <bdi><?= escapeHtml($place['owner_name'] ?? $lang['no_owner']) ?></bdi></p>

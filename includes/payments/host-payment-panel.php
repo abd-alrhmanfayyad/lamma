@@ -22,11 +22,11 @@ $paid = displayAmount($reservation['paid_amount']);
 $remaining = displayAmount($reservation['remaining_amount']);
 $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmount($reservation['simulated_amount']) : null;
 ?>
-<section class="host-payment-panel" data-host-payment-panel data-reservation="<?= $id ?>"
+<section class="host-payment-panel d-grid" data-host-payment-panel data-reservation="<?= $id ?>"
     data-payment-title="<?= escapeHtml($pageTitle) ?>" data-can-record="<?= $canRecord ? '1' : '0' ?>"
     data-total-price="<?= $total ?>" data-paid-amount="<?= $paid ?>" data-remaining-amount="<?= $remaining ?>"
     <?= $success ? 'data-payment-recorded' : '' ?>>
-    <p class="host-payment-context">
+    <p class="host-payment-context d-flex flex-wrap">
         <bdi class="host-payment-guest"><?= escapeHtml($reservation['guest_name'] ?? '—') ?></bdi>
         <span><bdi><?= escapeHtml($reservation["name_$locale"]) ?></bdi> ·
             <bdi>#<?= $id ?></bdi> · <bdi><?= escapeHtml(substr($reservation['start_datetime'], 0, 16)) ?></bdi>
@@ -59,63 +59,63 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
                 <div><dt><?= $lang['host_collection_notes'] ?></dt><dd><bdi class="host-payment-notes"><?= escapeHtml($review['payment_notes']) ?></bdi></dd></div>
             <?php endif; ?>
         </dl>
-        <form method="post" action="<?= escapeHtml($pageUrl) ?>" class="host-payment-review-form">
+        <form method="post" action="<?= escapeHtml($pageUrl) ?>" class="host-payment-review-form d-grid">
             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
             <input type="hidden" name="review_token" value="<?= escapeHtml($review['token']) ?>">
             <?php foreach (['mode', 'amount', 'method', 'reference', 'payment_notes'] as $field): ?>
                 <input type="hidden" name="<?= $field ?>" value="<?= escapeHtml($input[$field]) ?>">
             <?php endforeach; ?>
-            <label class="host-payment-confirmation">
+            <label class="host-payment-confirmation d-flex align-items-start gap-2">
                 <input type="checkbox" name="payment_received" value="1" required>
                 <?= $lang['host_collection_received_confirm'] ?>
             </label>
-            <div class="host-payment-buttons">
-                <button class="primary" type="submit" name="action" value="record"><?= $lang['host_collection_confirm'] ?></button>
+            <div class="host-payment-buttons d-grid">
+                <button class="btn btn-primary" type="submit" name="action" value="record"><?= $lang['host_collection_confirm'] ?></button>
                 <button class="host-payment-secondary" type="submit" name="action" value="edit" formnovalidate><?= $lang['host_collection_edit'] ?></button>
             </div>
         </form>
     <?php elseif (!$showHistory): ?>
-        <dl class="host-payment-balance">
+        <dl class="host-payment-balance d-flex align-items-center justify-content-between">
             <dt><?= $lang['host_collection_balance'] ?></dt>
             <dd><bdi><?= $remaining ?></bdi> <?= $lang['jod'] ?></dd>
         </dl>
-        <form method="post" action="<?= escapeHtml($pageUrl) ?>" class="host-payment-entry" data-host-payment-entry>
+        <form method="post" action="<?= escapeHtml($pageUrl) ?>" class="host-payment-entry d-grid" data-host-payment-entry>
             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
             <input type="hidden" name="action" value="review">
             <input type="hidden" name="expected_balance" value="<?= escapeHtml($reservation['remaining_amount']) ?>">
             <input type="hidden" name="expected_adjustment_version" value="<?= escapeHtml((string) $reservation['adjustment_version']) ?>">
-            <div class="host-payment-field-pair">
+            <div class="host-payment-field-pair d-grid align-items-end">
                 <label><?= $lang['host_collection_payment_type'] ?>
-                    <select name="mode">
+                    <select class="form-select" name="mode">
                         <option value="full"><?= $lang['host_collection_full'] ?></option>
                         <option value="partial" <?= ($input['mode'] ?? '') === 'partial' ? 'selected' : '' ?>><?= $lang['host_collection_partial'] ?></option>
                     </select>
                 </label>
                 <label data-partial-payment><?= $lang['host_collection_partial_amount'] ?>
-                    <input name="amount" type="text" inputmode="decimal" maxlength="11" dir="ltr"
+                    <input class="form-control" name="amount" type="text" inputmode="decimal" maxlength="11" dir="ltr"
                         value="<?= escapeHtml($input['amount'] ?? '') ?>">
                 </label>
             </div>
-            <div class="host-payment-field-pair">
+            <div class="host-payment-field-pair d-grid align-items-end">
                 <label><?= $lang['host_payment_method'] ?>
-                    <select name="method">
+                    <select class="form-select" name="method">
                         <?php foreach (Payment::HOST_METHODS as $method): ?>
                             <option value="<?= $method ?>" <?= ($input['method'] ?? '') === $method ? 'selected' : '' ?>><?= $lang['host_method_' . $method] ?></option>
                         <?php endforeach; ?>
                     </select>
                 </label>
                 <label data-payment-reference><?= $lang['host_collection_optional_reference'] ?>
-                    <input name="reference" maxlength="120" dir="auto" value="<?= escapeHtml($input['reference'] ?? '') ?>">
+                    <input class="form-control" name="reference" maxlength="120" dir="auto" value="<?= escapeHtml($input['reference'] ?? '') ?>">
                 </label>
             </div>
             <label><?= $lang['host_collection_optional_notes'] ?>
-                <textarea name="payment_notes" maxlength="500" rows="2" dir="auto">
+                <textarea class="form-control" name="payment_notes" maxlength="500" rows="2" dir="auto">
 <?= escapeHtml($input['payment_notes'] ?? '') ?></textarea>
             </label>
-            <button class="primary" type="submit"><?= $lang['host_collection_review'] ?></button>
+            <button class="btn btn-primary" type="submit"><?= $lang['host_collection_review'] ?></button>
         </form>
     <?php else: ?>
-        <dl class="host-payment-summary">
+        <dl class="host-payment-summary d-grid">
             <div><dt><?= $lang['booking_total'] ?></dt><dd><bdi><?= $total ?></bdi> <?= $lang['jod'] ?></dd></div>
             <div><dt><?= $lang['payment_net_amount'] ?></dt><dd><bdi><?= $paid ?></bdi> <?= $lang['jod'] ?></dd></div>
             <div><dt><?= $lang['host_remaining'] ?></dt><dd><bdi><?= $remaining ?></bdi> <?= $lang['jod'] ?></dd></div>
@@ -134,10 +134,10 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
         <?php if (!$payments): ?>
             <p class="muted"><?= $lang['host_no_payments'] ?></p>
         <?php else: ?>
-            <section class="host-payment-history" aria-label="<?= escapeHtml($lang['host_collection_history']) ?>">
+            <section class="host-payment-history d-grid" aria-label="<?= escapeHtml($lang['host_collection_history']) ?>">
                 <p class="muted"><?= $lang['host_collection_clock'] ?></p>
                 <?php foreach ($payments as $payment): ?>
-                    <article class="host-booking">
+                    <article class="host-booking card">
                         <?php require __DIR__ . '/host-payment-entry.php'; ?>
                         <?php if (HostPaymentAdjustment::canCorrect($reservation, $payment)): ?>
                             <a class="host-payment-link" href="<?= escapeHtml('payment-adjustment.php?' . http_build_query([
