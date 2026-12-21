@@ -1,7 +1,12 @@
 <?php
+/**
+ * @var string $locale
+ * @var PDO $pdo
+ */
+
 $hostDestination = 'host-cancellation';
-require_once __DIR__ . '/../includes/host.php';
-require_once __DIR__ . '/../includes/host-reservations.php';
+require_once __DIR__ . '/../includes/setup/host.php';
+require_once __DIR__ . '/../includes/reservations/host-reservations.php';
 
 $id = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $reservation = $id ? $hostReservations->findForOwner($ownerId, $id, $clock) : null;
@@ -87,8 +92,8 @@ $pageTitle = $lang[$isCancelled ? 'host_cancel_details' : ($review ? 'host_cance
 $hostSection = 'cancellation.php';
 $simulated = Payment::mills($reservation['simulated_amount']);
 $received = Payment::money(Payment::mills($reservation['paid_amount']) - $simulated);
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
     <div class="page-title host-booking-heading">

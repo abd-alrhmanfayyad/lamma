@@ -24,19 +24,19 @@
     outline-offset: -3px;
 }
 
-@media (max-width: 940px) {
+@media (max-width: 1200px) {
     .navbar .dropdown {
         max-height: calc(100dvh - 88px);
     }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 400px) {
     .navbar .brand {
         gap: 4px;
-        font-size: 27px;
+        font-size: clamp(20px, 15vw - 28px, 31px);
     }
 
     .navbar .brand img {
-        width: 34px;
+        width: clamp(26px, 20vw - 38px, 39px);
     }
 }

@@ -1,5 +1,5 @@
 <?php
-require_once __DIR__ . '/includes/account.php';
+require_once __DIR__ . '/includes/setup/account.php';
 
 header('Cache-Control: no-store');
 $user = $accountUser;
@@ -38,7 +38,7 @@ $passwordFields = [
 
 $pageTitle = $lang['account'];
 $isHome = false;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="profile">
     <a class="profile-back" href="index.php"><?= escapeHtml($lang['back']) ?></a>

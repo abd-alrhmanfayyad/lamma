@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/../../classes/properties/Property.php';
 require_once __DIR__ . '/SeedFixtures.php';
 require_once __DIR__ . '/SeedState.php';
 

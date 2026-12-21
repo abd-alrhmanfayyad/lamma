@@ -1,10 +1,15 @@
 <?php
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/classes/Property.php';
-require_once __DIR__ . '/classes/PropertyReview.php';
-require_once __DIR__ . '/classes/Favorite.php';
-require_once __DIR__ . '/classes/Category.php';
-require_once __DIR__ . '/includes/property-display.php';
+/**
+ * @var string $locale
+ * @var string $dir
+ */
+
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/classes/properties/Property.php';
+require_once __DIR__ . '/classes/properties/PropertyReview.php';
+require_once __DIR__ . '/classes/favorites/Favorite.php';
+require_once __DIR__ . '/classes/properties/Category.php';
+require_once __DIR__ . '/includes/properties/property-display.php';
 
 date_default_timezone_set('Asia/Amman');
 $today = date('Y-m-d');
@@ -56,7 +61,7 @@ $favoriteStates = $accountUser ? (new Favorite($pdo))->stateForProperties(
     (int) $accountUser['id'], array_column($properties, 'id')
 ) : [];
 $isHome = true;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="container">
     <section class="hero"<?= $slideCount > 1 ? ' data-hero-carousel' : '' ?>>
@@ -133,7 +138,7 @@ require __DIR__ . '/includes/header.php';
     </form>
 
     <section id="results">
-        <?php require __DIR__ . '/includes/favorite-feedback.php'; ?>
+        <?php require __DIR__ . '/includes/favorites/favorite-feedback.php'; ?>
         <div class="result-heading">
             <h2><?= $lang['properties'] ?></h2>
             <?php if ($filters): ?>
@@ -157,7 +162,7 @@ require __DIR__ . '/includes/header.php';
         <?php if (empty($properties)): ?>
             <p class="empty"><?= $filters ? $lang['no_match'] : $lang['no_properties'] ?></p>
         <?php endif; ?>
-        <?php require __DIR__ . '/includes/stay-cards.php'; ?>
+        <?php require __DIR__ . '/includes/properties/stay-cards.php'; ?>
     </section>
 </main>
 <script src="assets/js/home.js?v=<?= filemtime(__DIR__ . '/assets/js/home.js') ?>" defer></script>

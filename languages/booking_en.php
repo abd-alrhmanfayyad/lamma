@@ -28,6 +28,8 @@ return [
     'payment_simulated' => 'MyFatoorah Sandbox. Use test cards only. No real charge will be made.',
     'payment_gateway' => 'Continue to MyFatoorah',
     'payment_setup' => 'Sandbox payment is not configured yet.',
+    'payment_preparing' => 'Your invoice is being prepared. Try again in a minute before the hold expires.',
+    'payment_review' => 'The sandbox payment was verified after the hold closed. It was recorded for review. Your booking status has not changed.',
     'payment_pending' => 'Payment has not been confirmed. You can reopen the same invoice before the hold expires.',
     'payment_recheck' => 'Check status and resume payment',
     'payment_invalid' => 'This payment option or attempt is invalid. Please try again.',

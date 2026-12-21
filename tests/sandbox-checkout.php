@@ -1,31 +1,32 @@
 <?php
-// Run from the CLI after database/myfatoorah-sandbox.sql. Only temporary tables receive writes.
+// Keep the previous CLI command working while using the isolated test database.
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
 }
-require_once __DIR__ . '/../classes/Database.php';
-require_once __DIR__ . '/../classes/SandboxCheckout.php';
-
-function check(bool $condition, string $label): void
-{
-    if (!$condition) {
-        throw new RuntimeException($label);
-    }
-    echo "OK $label\n";
+if (!isset($testConnection)) {
+    require __DIR__ . '/run.php';
+    return;
 }
+require_once __DIR__ . '/../classes/payments/SandboxCheckout.php';
+require_once __DIR__ . '/../classes/reservations/HostReservation.php';
+require_once __DIR__ . '/../classes/reservations/GuestReservation.php';
 
-$pdo = (new Database())->connect();
-foreach (['payments', 'reservations', 'notifications', 'sandbox_checkouts'] as $table) {
+require_once __DIR__ . '/check.php';
+
+$pdo = $testConnection;
+foreach (['payments', 'reservations', 'notifications', 'sandbox_checkouts', 'sandbox_payment_reviews',
+    'payment_adjustments', 'property_images', 'reservation_property_snapshots', 'users'] as $table) {
     $pdo->exec("CREATE TEMPORARY TABLE fixture LIKE $table");
     $pdo->exec("ALTER TABLE fixture RENAME TO $table");
 }
-$pdo->exec('CREATE TEMPORARY TABLE properties (id INT PRIMARY KEY, owner_id INT)');
-$pdo->exec('CREATE TEMPORARY TABLE booking_options (id INT PRIMARY KEY, property_id INT)');
-$pdo->exec('INSERT INTO properties VALUES (1, 2)');
-$pdo->exec('INSERT INTO booking_options VALUES (1, 1)');
+$pdo->exec('CREATE TEMPORARY TABLE properties (id INT PRIMARY KEY, owner_id INT, name_ar TEXT, name_en TEXT,
+    city_ar TEXT, city_en TEXT, approval_status TEXT, is_active INT)');
+$pdo->exec('CREATE TEMPORARY TABLE booking_options (id INT PRIMARY KEY, property_id INT, booking_type TEXT)');
+$pdo->exec('INSERT INTO properties (id,owner_id) VALUES (1, 2)');
+$pdo->exec("INSERT INTO booking_options VALUES (1, 1, 'day_use')");
 $now = Property::bookingClock();
-foreach ([1, 2, 3, 4] as $id) {
+foreach ([1, 2, 3, 4, 5] as $id) {
     $pdo->prepare("INSERT INTO reservations
         (id,user_id,booking_option_id,start_datetime,end_datetime,guests_count,total_price,deposit_amount,payment_type,expires_at)
         VALUES (?,1,1,?,?,1,99.999,10.125,'full',?)")->execute([$id,
@@ -69,7 +70,13 @@ foreach ([1 => 'deposit', 2 => 'full', 3 => 'full', 4 => 'deposit'] as $id => $t
     if ($id >= 3) {
         $pdo->exec($id === 3 ? "UPDATE reservations SET status='cancelled' WHERE id=3"
             : "UPDATE reservations SET expires_at='2020-01-01' WHERE id=4");
-        check($service->verify($row, $pid) === 'payment_unavailable', "closed hold $id");
+        $api->data['Transaction']['Status'] = 'FAILED';
+        check($service->verify($row, $pid) === 'payment_declined'
+            && !$pdo->query("SELECT 1 FROM sandbox_payment_reviews WHERE reservation_id = $id")->fetchColumn(),
+            "failed payment excluded from review $id");
+        $api->data['Transaction']['Status'] = 'SUCCESS';
+        check($service->verify($row, $pid) === 'payment_review'
+            && $service->verify($row, $pid) === 'payment_review', "closed hold $id with replay");
         continue;
     }
     if ($id === 2) {
@@ -83,3 +90,29 @@ foreach ([1 => 'deposit', 2 => 'full', 3 => 'full', 4 => 'deposit'] as $id => $t
 check($pdo->query("SELECT COUNT(*) FROM payments WHERE payment_status='paid' AND payment_method='mock'")->fetchColumn() == 2
     && $pdo->query('SELECT COUNT(*) FROM notifications')->fetchColumn() == 4
     && $pdo->query("SELECT COUNT(*) FROM reservations WHERE status='confirmed'")->fetchColumn() == 2, 'no duplicate entries');
+check($pdo->query('SELECT payment_id FROM sandbox_payment_reviews ORDER BY reservation_id')->fetchAll(PDO::FETCH_COLUMN)
+    === ['0003', '0004'], 'only verified late payments recorded once');
+
+$pdo->exec("INSERT INTO sandbox_checkouts (reservation_id, reference, payment_type, amount)
+    VALUES (5, REPEAT('a',32), 'deposit', 10.125)");
+check($service->start(5, 1, 'full', 'en') === 'payment_preparing' && $api->calls === 4, 'creation in progress');
+$pdo->exec('UPDATE sandbox_checkouts SET created_at = NOW() - INTERVAL 2 MINUTE WHERE reservation_id = 5');
+check(MyFatoorahSandbox::validUrl($service->start(5, 1, 'full', 'en'))
+    && $service->find(5)['amount'] === '99.999' && $api->calls === 5, 'switch type after stalled creation');
+check($service->start(5, 1, 'deposit', 'en') === 'payment_invalid', 'published invoice keeps type');
+
+// Shadow the permanent ledger view with receipts from the temporary payments table.
+$pdo->exec("CREATE TEMPORARY TABLE payment_ledger AS SELECT reservation_id, id AS payment_id, 0 AS adjustment_id,
+    amount, currency, payment_method, paid_at, 'payment' AS entry_type, NULL AS corrected_amount FROM payments");
+$guest = new GuestReservation($pdo);
+$host = new HostReservation($pdo);
+foreach ([1 => '89.874', 2 => '0.000', 3 => '0.000', 4 => '0.000', 5 => '99.999'] as $id => $expected) {
+    $guestRow = $guest->findForUser($id, 1, clock: $now);
+    $hostRow = $host->findForOwner(2, $id, $now);
+    check($guestRow['remaining_amount'] === $expected && Payment::mills($hostRow['remaining_amount']) === Payment::mills($expected),
+        "guest and host balance $id");
+}
+$deadline = $now->modify('+10 minutes');
+check($guest->findForUser(5, 1, clock: $deadline)['remaining_amount'] === '0.000'
+    && Payment::mills($host->findForOwner(2, 5, $deadline)['remaining_amount']) === 0,
+    'balance clears exactly at hold deadline');

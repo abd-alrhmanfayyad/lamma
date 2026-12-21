@@ -1,6 +1,8 @@
 <?php
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/classes/NotificationInbox.php';
+/** @var string $locale */
+
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/classes/notifications/NotificationInbox.php';
 
 header('Cache-Control: private, no-store');
 if (!$accountUser) {
@@ -10,7 +12,7 @@ if (!$accountUser) {
 $notificationText = require __DIR__ . "/languages/notifications_$locale.php";
 $pageTitle = $notificationText['title'];
 $isHome = false;
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="container notifications-page" data-notification-view="page">
     <div class="notification-heading">

@@ -1,8 +1,13 @@
 <?php
+/**
+ * @var PDO $pdo
+ * @var string $locale
+ */
+
 $hostDestination = 'host-payment-adjustment';
 $hostSection = 'payment-adjustment.php';
-require_once __DIR__ . '/../includes/host.php';
-require_once __DIR__ . '/../includes/host-reservations.php';
+require_once __DIR__ . '/../includes/setup/host.php';
+require_once __DIR__ . '/../includes/reservations/host-reservations.php';
 
 $id = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $type = $_GET['type'] ?? '';
@@ -89,8 +94,8 @@ $amountError = $context && !$review && (
 $pageTitle = $lang[$refund ? ($review ? 'host_refund_review' : 'host_refund_title')
     : ($review ? 'host_correction_review' : 'host_correction_title')];
 $amount = static fn (int $mills): string => displayAmount(PaymentLedger::money($mills));
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page host-adjustment">
     <div class="page-title host-booking-heading">

@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/classes/Database.php';
-require_once __DIR__ . '/classes/Property.php';
+require_once __DIR__ . '/classes/properties/Property.php';
 
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');

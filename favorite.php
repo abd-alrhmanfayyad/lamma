@@ -1,8 +1,9 @@
 <?php
+/** @var string $locale */
 
 $favoriteEndpoint = true;
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/includes/favorite-intent.php';
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/includes/favorites/favorite-intent.php';
 
 header('Cache-Control: no-store');
 $propertyId = filter_input(INPUT_POST, 'property_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);

@@ -1,7 +1,7 @@
 <?php
-require_once __DIR__ . '/includes/language.php';
+require_once __DIR__ . '/includes/setup/language.php';
 require_once __DIR__ . '/classes/Database.php';
-require_once __DIR__ . '/classes/SandboxCheckout.php';
+require_once __DIR__ . '/classes/payments/SandboxCheckout.php';
 
 header('Cache-Control: no-store');
 header('Referrer-Policy: no-referrer');

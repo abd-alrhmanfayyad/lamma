@@ -1,6 +1,11 @@
 <?php
-require_once __DIR__ . '/../includes/property-edit.php';
-require_once __DIR__ . '/../classes/Category.php';
+/**
+ * @var array $user
+ * @var string $locale
+ */
+
+require_once __DIR__ . '/../includes/property-edits/property-edit.php';
+require_once __DIR__ . '/../classes/properties/Category.php';
 
 $positive = ['options' => ['min_range' => 1]];
 $propertyId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, $positive);
@@ -13,9 +18,9 @@ if (!$published || $requestId === false || $version === false || ($version && !$
     showPageError($lang['cannot_edit']);
 }
 
-$history = $edits->getHistoryForOwner($propertyId, $ownerId);
+$history = $editHistory->getHistoryForOwner($propertyId, $ownerId);
 $selected = $requestId ?? $history[0]['id'] ?? null;
-$detail = $selected ? $edits->getForOwner($selected, $ownerId, $version) : null;
+$detail = $selected ? $editHistory->getForOwner($selected, $ownerId, $version) : null;
 if ($selected && (!$detail || (int) $detail['property_id'] !== $propertyId)) {
     http_response_code(404);
     showPageError($lang['cannot_edit']);
@@ -24,8 +29,8 @@ $filters = ['id' => $propertyId, 'request' => $requestId, 'version' => $version]
 $query = 'id=' . $propertyId . '&lang=' . $locale;
 $pageTitle = $lang['edit_history'];
 $hostSection = 'my-properties.php';
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page request-history">
     <a class="back" href="my-properties.php?lang=<?= $locale ?>#property-<?= $propertyId ?>"><?= $lang['my_properties'] ?></a>
@@ -71,7 +76,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
                     <?php endfor; ?>
                 </div>
                 <small><?= $lang['edit_updated_at'] ?> <bdi><?= escapeHtml($detail['revised_at']) ?></bdi></small>
-                <?php require __DIR__ . '/../includes/property-request-changes.php'; ?>
+                <?php require __DIR__ . '/../includes/property-edits/property-request-changes.php'; ?>
             </section>
         </div>
     <?php endif; ?>

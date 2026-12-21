@@ -1,8 +1,10 @@
 <?php
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/includes/property-display.php';
-require_once __DIR__ . '/classes/Reservation.php';
-require_once __DIR__ . '/classes/SandboxCheckout.php';
+/** @var string $locale */
+
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/includes/properties/property-display.php';
+require_once __DIR__ . '/classes/reservations/GuestReservation.php';
+require_once __DIR__ . '/classes/payments/SandboxCheckout.php';
 
 header('Cache-Control: no-store');
 $reservationId = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -14,12 +16,11 @@ if (!$user) {
     exit;
 }
 $userId = (int) $user['id'];
-$property = new Property($pdo);
-$booking = new Reservation($pdo, $property);
-$clock = Property::bookingClock();
+$booking = new GuestReservation($pdo);
 if ($reservationId) {
-    Reservation::completeDue($pdo, $clock);
+    Reservation::completeDue($pdo, Property::bookingClock(), $userId, $reservationId);
 }
+$clock = Property::bookingClock();
 $summary = $reservationId ? $booking->findForUser($reservationId, $userId, clock: $clock) : null;
 $lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php", require __DIR__ . "/languages/booking_$locale.php", require __DIR__ . "/languages/reservations_$locale.php");
 $gateway = new MyFatoorahSandbox();
@@ -54,7 +55,7 @@ if ($summary && ($_SESSION['payment_notice']['reservation'] ?? null) === $reserv
     $previousType = $_SESSION['payment_notice']['type'];
     unset($_SESSION['payment_notice']);
 }
-$remaining = ($summary['status'] ?? null) === 'pending' ? Reservation::secondsRemaining($summary) : 0;
+$remaining = ($summary['status'] ?? null) === 'pending' ? Reservation::secondsRemaining($summary, $clock) : 0;
 $canPay = $summary && $summary['status'] === 'pending' && !$summary['payment_status'] && $remaining > 0;
 $checkout = $canPay && $gateway->configured() ? $payment->find($reservationId) : null;
 $lockedType = !empty($checkout['checkout_url']) ? $checkout['payment_type'] : null;
@@ -62,7 +63,7 @@ $placePhoto = $summary['image_path'] ?? null;
 $style = 'payment';
 $pageTitle = $lang['payment_title'];
 $filters = $reservationId ? ['reservation' => $reservationId] : [];
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="payment-page">
     <a class="payment-link" href="my-reservations.php?lang=<?= $locale ?>"><?= $lang['my_reservations'] ?></a>
@@ -90,7 +91,7 @@ require __DIR__ . '/includes/header.php';
                 </dl>
             </section>
             <section class="payment-card" aria-labelledby="payment-status">
-                <h2 id="payment-status"><?= $lang['booking_status_' . ($remaining === 0 && $summary['status'] === 'pending' ? 'expired' : $summary['status'])] ?></h2>
+                <h2 id="payment-status"><?= $lang['booking_status_' . $summary['status']] ?></h2>
                 <?php if ($notice && $notice !== 'payment_confirmed'): ?>
                     <p class="payment-notice" role="alert"><?= $lang[$notice] ?></p>
                 <?php endif; ?>
@@ -133,11 +134,11 @@ require __DIR__ . '/includes/header.php';
                         </form>
                     </div>
                 <?php else: ?>
-                    <dl class="payment-details"><?php require __DIR__ . '/includes/payment-receipt.php'; ?></dl>
+                    <dl class="payment-details"><?php require __DIR__ . '/includes/payments/payment-receipt.php'; ?></dl>
                     <?php if ($summary['payments']): ?>
                         <h3><?= $lang['reservation_payment_history'] ?></h3>
                         <p><?= $lang['reservation_payment_clock'] ?></p>
-                        <?php $guestPayments = $summary['payments']; require __DIR__ . '/includes/guest-payment-history.php'; ?>
+                        <?php $guestPayments = $summary['payments']; require __DIR__ . '/includes/payments/guest-payment-history.php'; ?>
                     <?php endif; ?>
                 <?php endif; ?>
                 <?php if ($summary['property_visible'] && in_array($summary['status'], ['expired', 'cancelled', 'completed'], true)): ?>

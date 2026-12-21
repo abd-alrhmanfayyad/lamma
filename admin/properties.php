@@ -1,9 +1,11 @@
 <?php
-require_once __DIR__ . '/../includes/admin.php';
+/** @var string $locale */
+
+require_once __DIR__ . '/../includes/setup/admin.php';
 
 $places = $review->getPending();
-$editReady = $edits->isReady();
-$pendingEdits = $editReady ? $edits->getPendingForAdmin((int) $user['id']) : [];
+$editReady = $editHistory->isReady();
+$pendingEdits = $editReady ? $editHistory->getPendingForAdmin((int) $user['id']) : [];
 $showEdits = $editReady && ($_GET['tab'] ?? null) === 'edits';
 $noticeKey = $showEdits ? 'edit_review_notice' : 'listing_review_notice';
 $notice = $_SESSION[$noticeKey] ?? null;
@@ -11,7 +13,7 @@ unset($_SESSION[$noticeKey]);
 $adminEditsPage = true;
 $filters = $showEdits ? ['tab' => 'edits'] : [];
 $pageTitle = $lang['review_listings'];
-require __DIR__ . '/../includes/header.php';
+require __DIR__ . '/../includes/layout/header.php';
 ?>
 <main class="host-page admin-review">
     <h1><?= $pageTitle ?></h1>

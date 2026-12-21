@@ -1,9 +1,11 @@
 <?php
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/classes/Property.php';
-require_once __DIR__ . '/classes/PropertyReview.php';
-require_once __DIR__ . '/classes/FavoritePriceAlert.php';
-require_once __DIR__ . '/includes/property-display.php';
+/** @var string $locale */
+
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/classes/properties/Property.php';
+require_once __DIR__ . '/classes/properties/PropertyReview.php';
+require_once __DIR__ . '/classes/favorites/FavoritePriceAlert.php';
+require_once __DIR__ . '/includes/properties/property-display.php';
 
 header('Cache-Control: private, no-store');
 if ($accountUser === null) {
@@ -38,17 +40,17 @@ $isHome = false;
 $style = 'home';
 $filters = [];
 $pageTitle = $lang['my_favorites'];
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="container favorites-page">
     <h1><?= escapeHtml($pageTitle) ?> <span class="favorites-count" aria-live="polite" data-favorites-count><?= count($properties) ?></span></h1>
-    <?php require __DIR__ . '/includes/favorite-feedback.php'; ?>
+    <?php require __DIR__ . '/includes/favorites/favorite-feedback.php'; ?>
     <div class="favorites-empty" data-favorites-empty <?= $properties ? 'hidden' : '' ?>>
         <?php icon('heart'); ?>
         <p><?= escapeHtml($lang['favorites_empty']) ?></p>
         <a class="primary" href="index.php?lang=<?= $locale ?>#results"><?= escapeHtml($lang['favorites_explore']) ?></a>
     </div>
-    <?php require __DIR__ . '/includes/stay-cards.php'; ?>
+    <?php require __DIR__ . '/includes/properties/stay-cards.php'; ?>
 </main>
 </body>
 </html>

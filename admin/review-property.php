@@ -1,5 +1,7 @@
 <?php
-require_once __DIR__ . '/../includes/admin.php';
+/** @var string $locale */
+
+require_once __DIR__ . '/../includes/setup/admin.php';
 
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 if (!$id) {
@@ -13,7 +15,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $decision = formField('decision');
     $reason = trim(formField('reason'));
     try {
-        $error = $review->decide($id, $decision, $reason, formField('version'));
+        $error = $review->decide($id, (int) $user['id'], $decision, $reason, formField('version'));
+        if ($error === 'admin_only') {
+            http_response_code(403);
+            showPageError($lang['admin_only']);
+        }
         if ($error === null || $error === 'review_closed') {
             $_SESSION['listing_review_notice'] = $error ?? 'review_' . $decision;
             header('Location: properties.php?lang=' . $locale, true, 303);
@@ -38,7 +44,7 @@ $galleryClass = 'review-photos';
 $filters = ['id' => $id];
 $adminEditsPage = true;
 $pageTitle = $lang['open_review'];
-require __DIR__ . '/../includes/header.php';
+require __DIR__ . '/../includes/layout/header.php';
 ?>
 <main class="host-page admin-review">
     <a class="back" href="properties.php?lang=<?= $locale ?>"><?= $lang['review_listings'] ?></a>
@@ -60,7 +66,7 @@ require __DIR__ . '/../includes/header.php';
             <section>
                 <h2><?= $lang['photos'] ?></h2>
                 <?php if ($photos): ?>
-                    <?php require __DIR__ . '/../includes/property-photos.php'; ?>
+                    <?php require __DIR__ . '/../includes/properties/property-photos.php'; ?>
                 <?php else: ?>
                     <p class="muted"><?= $lang['review_no_photos'] ?></p>
                 <?php endif; ?>

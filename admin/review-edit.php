@@ -1,8 +1,13 @@
 <?php
-require_once __DIR__ . '/../includes/admin.php';
+/**
+ * @var PDO $pdo
+ * @var string $locale
+ */
+
+require_once __DIR__ . '/../includes/setup/admin.php';
 
 header('Cache-Control: private, no-store');
-if (!$edits->isReady()) {
+if (!$editHistory->isReady()) {
     http_response_code(503);
     showPageError($lang['admin_edits_unavailable']);
 }
@@ -10,7 +15,7 @@ if (!$edits->isReady()) {
 $positive = ['options' => ['min_range' => 1]];
 $requestId = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, $positive);
 $adminId = (int) $user['id'];
-$detail = $requestId ? $edits->getForAdmin($requestId, $adminId) : null;
+$detail = $requestId ? $editHistory->getForAdmin($requestId, $adminId) : null;
 if (!$detail) {
     http_response_code(404);
     showPageError($lang['admin_edit_missing']);
@@ -39,7 +44,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     } elseif (!in_array($decision, ['approved', 'rejected'], true)) {
         $error = 'invalid_decision';
     } else {
-        require_once __DIR__ . '/../includes/edit-photo-storage.php';
+        require_once __DIR__ . '/../includes/property-edits/edit-photo-storage.php';
         try {
             if ($decision === 'approved') {
                 $error = $edits->approve($propertyId, $requestId, $adminId, $version);
@@ -60,9 +65,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
     }
 
+    if ($error === 'admin_only') {
+        http_response_code(403);
+        showPageError($lang['admin_only']);
+    }
     if (in_array($error, ['review_changed', 'review_closed'], true)) {
         // Show the latest state after a concurrent revision, withdrawal or decision.
-        $detail = $edits->getForAdmin($requestId, $adminId);
+        $detail = $editHistory->getForAdmin($requestId, $adminId);
         if (!$detail) {
             http_response_code(409);
             showPageError($lang['admin_edit_missing']);
@@ -79,7 +88,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     http_response_code(match ($error) {
         'review_changed', 'review_closed', 'capacity_conflict', 'photos_unavailable', 'history_not_ready' => 409,
-        'admin_only' => 403,
         'publish_failed' => 500,
         default => 422,
     });
@@ -112,7 +120,7 @@ $allowDecision = $status === 'pending' && $baseMatches && !$baseChanged;
 $filters = ['id' => $requestId];
 $adminEditsPage = true;
 $pageTitle = $lang['admin_open_edit'];
-require __DIR__ . '/../includes/header.php';
+require __DIR__ . '/../includes/layout/header.php';
 ?>
 <main class="host-page admin-review admin-edit-review">
     <a class="back" href="properties.php?tab=edits&amp;lang=<?= $locale ?>"><?= $lang['admin_review_edits'] ?></a>
@@ -143,8 +151,8 @@ require __DIR__ . '/../includes/header.php';
                 <input type="checkbox" checked>
                 <?= $lang['admin_changes_only'] ?>
             </label>
-            <?php require __DIR__ . '/../includes/admin-edit-comparison.php'; ?>
-            <?php require __DIR__ . '/../includes/admin-edit-photos.php'; ?>
+            <?php require __DIR__ . '/../includes/property-edits/admin-edit-comparison.php'; ?>
+            <?php require __DIR__ . '/../includes/property-edits/admin-edit-photos.php'; ?>
         </div>
         <?php if ($allowDecision): ?>
             <aside class="review-actions" aria-labelledby="review-action-title">

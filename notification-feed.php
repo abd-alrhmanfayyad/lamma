@@ -1,4 +1,5 @@
 <?php
+/** @var string $locale */
 
 $notificationEndpoint = true;
 header('Content-Type: application/json; charset=UTF-8');
@@ -12,8 +13,8 @@ $respond = static function (array $result, int $status = 200): never {
 };
 
 try {
-    require_once __DIR__ . '/includes/account.php';
-    require_once __DIR__ . '/classes/NotificationInbox.php';
+    require_once __DIR__ . '/includes/setup/account.php';
+    require_once __DIR__ . '/classes/notifications/NotificationInbox.php';
     if (!$accountUser) {
         $respond(['error' => 'sign_in'], 401);
     }

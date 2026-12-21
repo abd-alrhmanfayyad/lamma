@@ -1,5 +1,10 @@
 <?php
-require_once __DIR__ . '/../includes/property-edit.php';
+/**
+ * @var PDO $pdo
+ * @var array $user
+ */
+
+require_once __DIR__ . '/../includes/property-edits/property-edit.php';
 
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');
@@ -13,7 +18,7 @@ try {
     error_log($error->getMessage());
     $stream = false;
 }
-if (!$stream) {
+if (!$stream || !isset($file)) {
     http_response_code(404);
     exit;
 }

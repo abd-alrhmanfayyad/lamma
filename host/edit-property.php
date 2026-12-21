@@ -1,10 +1,17 @@
 <?php
+/**
+ * @var string $locale
+ * @var array $user
+ * @var PDO $pdo
+ * @var HostProperty $host
+ */
+
 $hostDestination = 'host-properties';
 $propertyEditForm = true;
-require_once __DIR__ . '/../includes/property-edit.php';
-require_once __DIR__ . '/../classes/Category.php';
-require_once __DIR__ . '/../includes/listing-input.php';
-require_once __DIR__ . '/../includes/property-edit-form-input.php';
+require_once __DIR__ . '/../includes/property-edits/property-edit.php';
+require_once __DIR__ . '/../classes/properties/Category.php';
+require_once __DIR__ . '/../includes/forms/listing-input.php';
+require_once __DIR__ . '/../includes/property-edits/property-edit-form-input.php';
 
 $lang = array_merge($lang, require __DIR__ . "/../languages/property_edit_$locale.php");
 $idRule = ['options' => ['min_range' => 1]];
@@ -35,7 +42,7 @@ $editStagedNotice = false;
 $details = null;
 
 if ($requestId || $retryId) {
-    $details = $edits->getForOwner($requestId ?: $retryId, $ownerId);
+    $details = $editHistory->getForOwner($requestId ?: $retryId, $ownerId);
     if ($details === null || (int) $details['property_id'] !== $propertyId
         || ($retryId && $details['status'] !== 'rejected')) {
         http_response_code(404);
@@ -44,13 +51,13 @@ if ($requestId || $retryId) {
 }
 
 if (!$requestId) {
-    foreach ($edits->getHistoryForOwner($propertyId, $ownerId) as $pastRequest) {
+    foreach ($editHistory->getHistoryForOwner($propertyId, $ownerId) as $pastRequest) {
         if ($pastRequest['status'] !== 'pending') {
             continue;
         }
         if (!$posting && !$retryId) {
             $requestId = (int) $pastRequest['id'];
-            $details = $edits->getForOwner($requestId, $ownerId);
+            $details = $editHistory->getForOwner($requestId, $ownerId);
         } else {
             $errors[] = 'already_pending';
             $editLocked = true;
@@ -77,8 +84,6 @@ if ($posting && !$editLocked && (formField('edit_version') !== (string) $version
     $editLocked = true;
 }
 
-$fields = ['name' => 150, 'city' => 80, 'address' => 255, 'description' => 5000];
-$times = ['day_use' => ['12:00', '22:00'], 'overnight' => ['12:00', '10:00']];
 $editing = true;
 $pageTitle = $lang[$requestId ? 'edit_revision_title' : 'edit_request_title'];
 $hostSection = 'my-properties.php';
@@ -150,12 +155,16 @@ if (!$editLocked) {
 
     $selectedPhotoKeys = $retained;
     $staged = [];
+    $proposal = null;
     if ($posting) {
         $stageOnly = formField('edit_action') === 'photos';
         $selected = readListingIds('amenities', $amenities, 'bad_amenities', $errors);
         if (!$stageOnly) {
-            $place = readPropertyEditPlace($fields, $categories, $errors);
-            $options = readOptions($errors, true);
+            $proposal = [
+                'place' => readListingPlace($form, $categories, $errors),
+                'options' => readOptions($form, $errors, true),
+                'amenities' => array_values($selected),
+            ];
         }
         if (count($selectedPhotoKeys) > $editPhotoLimit) {
             $errors[] = 'edit_too_many_photos';
@@ -178,11 +187,8 @@ if (!$editLocked) {
         $coverKey = $selectedPhotoKeys[0] ?? '';
     }
 
-    if ($posting && !$stageOnly && !$errors) {
-        $proposal = [
-            'place' => $place,
-            'options' => $options,
-            'amenities' => array_values($selected),
+    if ($proposal !== null && !$errors) {
+        $proposal += [
             'photos' => array_map(static fn ($key) => $availableCards[$key]['ref'], $selectedPhotoKeys),
             'cover' => $availableCards[$coverKey]['ref'] ?? null,
         ];
@@ -223,6 +229,6 @@ if (!$editLocked) {
 if ($editLocked || ($posting && $errors)) {
     http_response_code($editLocked ? 409 : 422);
 }
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
-require __DIR__ . '/../includes/listing-form.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
+require __DIR__ . '/../includes/forms/listing-form.php';

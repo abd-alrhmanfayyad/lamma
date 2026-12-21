@@ -1,6 +1,13 @@
 <?php
+/**
+ * @var array $user
+ * @var PDO $pdo
+ * @var HostProperty $host
+ * @var string $locale
+ */
+
 $allowMissingEditTables = true;
-require_once __DIR__ . '/../includes/property-edit.php';
+require_once __DIR__ . '/../includes/property-edits/property-edit.php';
 
 $states = $editReady ? ['pending', 'edits'] : ['pending'];
 $status = in_array($_GET['status'] ?? '', $states, true) ? $_GET['status'] : null;
@@ -43,7 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $places = $host->getByOwner($user['id'], status: $status === 'pending' ? 'pending' : null);
-$latest = $editReady ? $edits->latestForOwner((int) $user['id']) : [];
+$latest = $editReady ? $editHistory->latestForOwner((int) $user['id']) : [];
 if ($status === 'edits') {
     $places = array_filter($places, fn($place) => ($latest[$place['id']]['status'] ?? '') === 'pending');
 }
@@ -52,8 +59,8 @@ if ($editReady) {
 }
 $pageTitle = $lang['my_properties'];
 $hostSection = 'my-properties.php';
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
     <div class="page-title">
@@ -114,7 +121,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
                         <strong><?= $lang['from'] ?> <?= escapeHtml($place['price']) ?> <?= $lang['currency'] ?></strong>
                     <?php endif; ?>
                     <?php if ($canEdit): ?>
-                        <?php require __DIR__ . '/../includes/property-request-actions.php'; ?>
+                        <?php require __DIR__ . '/../includes/property-edits/property-request-actions.php'; ?>
                     <?php elseif ($place['approval_status'] === 'approved' && $place['is_active']): ?>
                         <a class="edit-link" href="../property.php?id=<?= (int) $place['id'] ?>&amp;lang=<?= $locale ?>"><?= $lang['host_view_listing'] ?></a>
                     <?php endif; ?>

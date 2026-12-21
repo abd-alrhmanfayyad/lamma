@@ -5,3 +5,4 @@
 !.env.example
 *.log
 /config/myfatoorah.local.php
+/config/database.local.php

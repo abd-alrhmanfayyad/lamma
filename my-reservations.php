@@ -1,10 +1,12 @@
 <?php
+/** @var string $locale */
+
 $reviewJson = $_SERVER['REQUEST_METHOD'] === 'POST'
     && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/includes/property-display.php';
-require_once __DIR__ . '/classes/Reservation.php';
-require_once __DIR__ . '/classes/PropertyReview.php';
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/includes/properties/property-display.php';
+require_once __DIR__ . '/classes/reservations/GuestReservation.php';
+require_once __DIR__ . '/classes/properties/PropertyReview.php';
 
 header('Cache-Control: no-store');
 $lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
@@ -15,7 +17,7 @@ $respondToReview = static function (string $key, int $status, bool $success = fa
     exit;
 };
 $filter = $_GET['filter'] ?? 'all';
-if (!in_array($filter, Reservation::listFilters(), true)) {
+if (!in_array($filter, GuestReservation::listFilters(), true)) {
     $filter = 'all';
 }
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
@@ -32,11 +34,11 @@ if (!$user) {
 
 $lang = array_merge($lang, require __DIR__ . "/languages/booking_$locale.php",
     require __DIR__ . "/languages/reservations_$locale.php");
-$booking = new Reservation($pdo, new Property($pdo));
+$booking = new GuestReservation($pdo);
 $reviews = new PropertyReview($pdo);
 $clock = Property::bookingClock();
-Reservation::completeDue($pdo, $clock);
 $userId = (int) $user['id'];
+Reservation::completeDue($pdo, $clock, $userId);
 $listUrl = static fn (string $filter, int $page = 1): string => 'my-reservations.php?' .
     http_build_query(['filter' => $filter, 'page' => $page, 'lang' => $locale]);
 
@@ -84,13 +86,13 @@ $reviewEntries = $reviews->forReservations($userId, array_column($reservations, 
 $filters = ['filter' => $filter, 'page' => $page];
 $style = 'reservations';
 $pageTitle = $lang['my_reservations'];
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="reservations-page container">
     <h1><?= $pageTitle ?></h1>
-    <?php require __DIR__ . '/includes/review-feedback.php'; ?>
+    <?php require __DIR__ . '/includes/reviews/review-feedback.php'; ?>
     <nav class="reservation-filters" aria-label="<?= $lang['reservation_filters'] ?>">
-        <?php foreach (Reservation::listFilters() as $tab): ?>
+        <?php foreach (GuestReservation::listFilters() as $tab): ?>
             <a href="<?= escapeHtml($listUrl($tab)) ?>" <?= $filter === $tab ? 'aria-current="page"' : '' ?>><?= $lang['reservation_filter_' . $tab] ?></a>
         <?php endforeach; ?>
     </nav>
@@ -140,14 +142,14 @@ require __DIR__ . '/includes/header.php';
                         <details class="reservation-payment-history">
                             <summary><?= $lang['reservation_payment_history'] ?></summary>
                             <p><?= $lang['reservation_payment_clock'] ?></p>
-                            <?php $guestPayments = $row['payments']; require __DIR__ . '/includes/guest-payment-history.php'; ?>
+                            <?php $guestPayments = $row['payments']; require __DIR__ . '/includes/payments/guest-payment-history.php'; ?>
                         </details>
                     <?php endif; ?>
                     <?php if ($pending): ?>
                         <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($seconds, 60), $seconds % 60) ?></bdi></p>
                         <span hidden data-hold-expired><?= $lang['booking_status_expired'] ?></span>
                     <?php endif; ?>
-                    <?php $reviewEntry = $reviewEntries[$id] ?? null; require __DIR__ . '/includes/reservation-review.php'; ?>
+                    <?php $reviewEntry = $reviewEntries[$id] ?? null; require __DIR__ . '/includes/reviews/reservation-review.php'; ?>
                     <div class="reservation-actions">
                         <?php if ($pending): ?>
                             <a class="reservation-primary" data-hold-action href="<?= $details ?>"><?= $lang['payment_continue'] ?></a>

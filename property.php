@@ -1,10 +1,15 @@
 <?php
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/classes/Property.php';
-require_once __DIR__ . '/classes/PropertyReview.php';
-require_once __DIR__ . '/classes/Favorite.php';
-require_once __DIR__ . '/classes/Reservation.php';
-require_once __DIR__ . '/includes/property-display.php';
+/**
+ * @var string $locale
+ * @var string $dir
+ */
+
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/classes/properties/Property.php';
+require_once __DIR__ . '/classes/properties/PropertyReview.php';
+require_once __DIR__ . '/classes/favorites/Favorite.php';
+require_once __DIR__ . '/classes/reservations/GuestReservation.php';
+require_once __DIR__ . '/includes/properties/property-display.php';
 
 $searchKeys = array_flip(['category', 'city', 'date', 'type', 'guests']);
 $search = array_filter(array_intersect_key($_GET, $searchKeys), 'is_string');
@@ -29,7 +34,8 @@ if ($place) {
     $lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php",
         require __DIR__ . "/languages/booking_$locale.php");
     $filters = ['id' => $id] + $search;
-    $booking = new Reservation($pdo, $property);
+    $booking = new Reservation($pdo);
+    $guestBookings = new GuestReservation($pdo);
     $user = $accountUser;
     $quoteKey = $_SESSION['booking_quote_key'] ??= bin2hex(random_bytes(32));
     $clock = Property::bookingClock();
@@ -74,10 +80,10 @@ if ($place) {
 
     $rebookId = filter_input(INPUT_GET, 'rebook', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($user && ($reservationId || $rebookId)) {
-        Reservation::completeDue($pdo, $clock);
+        Reservation::completeDue($pdo, $clock, (int) $user['id'], $reservationId ?: $rebookId);
     }
     if ($user && $rebookId && !$reservationId && $_SERVER['REQUEST_METHOD'] === 'GET') {
-        $previous = $booking->findForUser($rebookId, (int) $user['id'], $id, $clock);
+        $previous = $guestBookings->findForUser($rebookId, (int) $user['id'], $id, $clock);
         if ($previous && in_array($previous['status'], ['completed', 'cancelled', 'expired'], true)) {
             $choices = [
                 'type' => $previous['booking_type'],
@@ -87,7 +93,7 @@ if ($place) {
         }
     }
     if ($user && $reservationId) {
-        $summary = $booking->findForUser($reservationId, (int) $user['id'], $id, $clock);
+        $summary = $guestBookings->findForUser($reservationId, (int) $user['id'], $id, $clock);
         if ($summary) {
             $filters['reservation'] = $reservationId;
         }
@@ -97,7 +103,7 @@ if ($place) {
     $amenities = $details['amenities'];
     $options = $details['options'];
     $optionsByType = array_column($options, null, 'booking_type');
-    $lastDate = Property::lastBookingDay($clock, $place['booking_window_days'])->format('Y-m-d');
+    $lastDate = PropertyAvailability::lastBookingDay($clock, $place['booking_window_days'])->format('Y-m-d');
     $requestedType = $choices['type'] ?? '';
     $requestedOption = $optionsByType[$requestedType] ?? null;
     // A previous stay must never preselect a different booking type.
@@ -144,14 +150,14 @@ header('Cache-Control: private, no-store');
 $favoriteStates = $place && $accountUser ? (new Favorite($pdo))->stateForProperties(
     (int) $accountUser['id'], [$id]
 ) : [];
-require __DIR__ . '/includes/header.php';
+require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="stay-page">
     <a class="stay-back" href="<?= escapeHtml($backLink) ?>">
         <?php icon($dir === 'rtl' ? 'right' : 'left'); ?> <?= $lang[$origin === 'favorites' ? 'back_favorites' : 'browse_results'] ?>
     </a>
 
-    <?php require __DIR__ . '/includes/favorite-feedback.php'; ?>
+    <?php require __DIR__ . '/includes/favorites/favorite-feedback.php'; ?>
 
     <?php if (!$place): ?>
         <h1><span role="alert"><?= $pageTitle ?></span></h1>
@@ -160,19 +166,19 @@ require __DIR__ . '/includes/header.php';
             <span class="stay-category"><?= escapeHtml($place["category_$locale"]) ?></span>
             <div class="favorite-title">
                 <h1><?= escapeHtml($pageTitle) ?></h1>
-                <?php $favoriteProperty = $place; require __DIR__ . '/includes/favorite-button.php'; ?>
+                <?php $favoriteProperty = $place; require __DIR__ . '/includes/favorites/favorite-button.php'; ?>
             </div>
             <p class="stay-meta">
                 <span><?php icon('pin'); ?> <bdi><?= escapeHtml($place["city_$locale"]) ?></bdi></span>
                 <span><?php icon('people'); ?> <?= sprintf($lang['guest_capacity'], (int) $place['capacity']) ?></span>
-                <?php require __DIR__ . '/includes/review-link.php'; ?>
+                <?php require __DIR__ . '/includes/reviews/review-link.php'; ?>
             </p>
         </header>
 
         <?php if ($photos): ?>
             <section class="stay-gallery" data-photo-count="<?= count($photos) ?>" aria-label="<?= $lang['photos'] ?>">
                 <?php $galleryClass = 'stay-photo-grid'; ?>
-                <?php require __DIR__ . '/includes/property-photos.php'; ?>
+                <?php require __DIR__ . '/includes/properties/property-photos.php'; ?>
                 <?php if (count($photos) > 1): ?>
                     <a class="see-photos" data-open-photos href="<?= escapeHtml($photos[0]['image_path']) ?>"
                        target="_blank" rel="noopener"><?= $lang['show_photos'] ?> <bdi>(<?= count($photos) ?>)</bdi></a>
@@ -198,9 +204,9 @@ require __DIR__ . '/includes/header.php';
                 <?php endif; ?>
             </div>
 
-            <?php require __DIR__ . '/includes/booking-form.php'; ?>
+            <?php require __DIR__ . '/includes/forms/booking-form.php'; ?>
         </div>
-        <?php require __DIR__ . '/includes/property-reviews.php'; ?>
+        <?php require __DIR__ . '/includes/reviews/property-reviews.php'; ?>
     <?php endif; ?>
 </main>
 </body>

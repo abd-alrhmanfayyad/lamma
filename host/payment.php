@@ -1,8 +1,13 @@
 <?php
+/**
+ * @var string $locale
+ * @var PDO $pdo
+ */
+
 $hostDestination = 'host-reservations';
 $hostSection = 'payment.php';
-require_once __DIR__ . '/../includes/host.php';
-require_once __DIR__ . '/../includes/host-reservations.php';
+require_once __DIR__ . '/../includes/setup/host.php';
+require_once __DIR__ . '/../includes/reservations/host-reservations.php';
 
 $id = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $reservation = $id ? $hostReservations->findForOwner($ownerId, $id, $clock) : null;
@@ -67,12 +72,12 @@ $pageTitle = $lang[match (true) {
 }];
 
 if ($fragment) {
-    require __DIR__ . '/../includes/host-payment-panel.php';
+    require __DIR__ . '/../includes/payments/host-payment-panel.php';
     exit;
 }
 
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
     <div class="page-title host-booking-heading">
@@ -80,7 +85,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
         <a class="host-payment-link" href="reservations.php?lang=<?= $locale ?>"><?= $lang['incoming_reservations'] ?></a>
     </div>
     <div class="host-payment-page">
-        <?php require __DIR__ . '/../includes/host-payment-panel.php'; ?>
+        <?php require __DIR__ . '/../includes/payments/host-payment-panel.php'; ?>
     </div>
 </main>
 </div>

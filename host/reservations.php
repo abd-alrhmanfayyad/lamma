@@ -1,7 +1,9 @@
 <?php
+/** @var string $locale */
+
 $hostDestination = 'host-reservations';
-require_once __DIR__ . '/../includes/host.php';
-require_once __DIR__ . '/../includes/host-reservations.php';
+require_once __DIR__ . '/../includes/setup/host.php';
+require_once __DIR__ . '/../includes/reservations/host-reservations.php';
 
 $statusLabels = [
     'all' => 'host_all_reservations',
@@ -47,13 +49,13 @@ $pageUrl = static fn (int $number): string => '?' . escapeHtml(
 );
 $pageTitle = $lang['incoming_reservations'];
 $hostSection = 'reservations.php';
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
     <div class="page-title host-booking-heading">
         <h1><?= $pageTitle ?></h1>
-        <?php if (!$selected) require __DIR__ . '/../includes/host-add-booking.php'; ?>
+        <?php if (!$selected) require __DIR__ . '/../includes/reservations/host-add-booking.php'; ?>
     </div>
     <?php if ($selected): ?>
         <a class="back" href="reservations.php?lang=<?= $locale ?>"><?= $lang['host_all_reservations'] ?></a>
@@ -74,7 +76,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
     </form>
     <?php endif; ?>
     <?php if ($reservations): ?>
-        <?php require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
+        <?php require __DIR__ . '/../includes/reservations/host-reservation-cards.php'; ?>
     <?php else: ?>
         <p class="host-empty muted"><?= $lang['host_no_reservations'] ?></p>
     <?php endif; ?>
@@ -85,7 +87,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
             <?php if ($hasNext): ?><a href="<?= $pageUrl($page + 1) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
         </nav>
     <?php endif; ?>
-    <?php require __DIR__ . '/../includes/host-payment-dialog.php'; ?>
+    <?php require __DIR__ . '/../includes/payments/host-payment-dialog.php'; ?>
 </main>
 </div>
 </body>

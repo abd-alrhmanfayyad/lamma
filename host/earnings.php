@@ -1,8 +1,13 @@
 <?php
+/**
+ * @var PDO $pdo
+ * @var string $locale
+ */
+
 $hostDestination = 'host-earnings';
 $hostSection = 'earnings.php';
-require_once __DIR__ . '/../includes/host.php';
-require_once __DIR__ . '/../includes/host-reservations.php';
+require_once __DIR__ . '/../includes/setup/host.php';
+require_once __DIR__ . '/../includes/reservations/host-reservations.php';
 
 $places = array_column($host->getByOwner($ownerId), null, 'id');
 $propertyInput = $_GET['property'] ?? '';
@@ -44,8 +49,8 @@ $pageUrl = static fn (int $number): string => '?' . escapeHtml(
     http_build_query(['page' => $number, 'lang' => $locale] + $filters)
 );
 $pageTitle = $lang['host_earnings'];
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
     <h1><?= $pageTitle ?></h1>
@@ -100,7 +105,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
                                 <?php endif; ?>
                             </div>
                         </header>
-                        <?php require __DIR__ . '/../includes/host-payment-entry.php'; ?>
+                        <?php require __DIR__ . '/../includes/payments/host-payment-entry.php'; ?>
                     </article>
                 <?php endforeach; ?>
             </div>

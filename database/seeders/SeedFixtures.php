@@ -1,7 +1,7 @@
 <?php
 
-require_once __DIR__ . '/../../classes/Property.php';
-require_once __DIR__ . '/../../classes/PaymentLedger.php';
+require_once __DIR__ . '/../../classes/properties/PropertyAvailability.php';
+require_once __DIR__ . '/../../classes/payments/PaymentLedger.php';
 
 final class SeedFixtures
 {
@@ -79,7 +79,7 @@ final class SeedFixtures
                 throw new RuntimeException("Unexpected $status booking count.");
             }
         }
-        $bookingService = new Property($pdo);
+        $availability = new PropertyAvailability($pdo);
         $day = $now->setTime(0, 0);
         $nowText = $now->format('Y-m-d H:i:s');
         $slots = [];
@@ -99,7 +99,7 @@ final class SeedFixtures
                 $start = $now->modify('-2 hours')->format('Y-m-d H:i:s');
                 $end = $now->modify('+2 hours')->format('Y-m-d H:i:s');
             } else {
-                [$start, $end] = $bookingService->bookingPeriod($bookingDay, $option);
+                [$start, $end] = $availability->bookingPeriod($bookingDay, $option);
             }
             if ($end <= $start || ($status === 'completed' && $end > $nowText)
                 || (in_array($status, ['confirmed', 'pending'], true) && $start <= $nowText)) {

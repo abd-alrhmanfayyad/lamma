@@ -1,10 +1,15 @@
 <?php
+/**
+ * @var PDO $pdo
+ * @var string $locale
+ */
+
 $hostDestination = 'host-calendar';
 $hostSection = 'calendar.php';
-require_once __DIR__ . '/../includes/host.php';
-require_once __DIR__ . '/../includes/host-reservations.php';
-require_once __DIR__ . '/../classes/HostCalendar.php';
-require_once __DIR__ . '/../classes/HostCalendarActions.php';
+require_once __DIR__ . '/../includes/setup/host.php';
+require_once __DIR__ . '/../includes/reservations/host-reservations.php';
+require_once __DIR__ . '/../classes/reservations/HostCalendar.php';
+require_once __DIR__ . '/../classes/reservations/HostCalendarActions.php';
 
 $places = array_column($host->getByOwner($ownerId), null, 'id');
 $propertyId = filter_input(INPUT_GET, 'property', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -41,7 +46,8 @@ if (!is_string($day) || !Property::bookingDate($day) || substr($day, 0, 7) !== $
 $filters = ['property' => $propertyId, 'month' => $monthValue, 'type' => $type, 'day' => $day];
 $actionUrl = '?' . http_build_query($filters + ['lang' => $locale, 'view' => $manualFragment ? 'manual' : null]);
 $activePlace = $propertyId !== null && $places[$propertyId]['approval_status'] === 'approved' && $places[$propertyId]['is_active'];
-$actions = new HostCalendarActions($pdo, $property);
+$availability = new PropertyAvailability($pdo);
+$actions = new HostCalendarActions($pdo, $availability);
 $scope = ['owner' => $ownerId, 'property' => $propertyId, 'day' => $day];
 $flashKey = $manualFragment ? 'host_manual_booking_flash' : 'host_calendar_flash';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -113,24 +119,24 @@ if (!$review || $review['scope'] !== $scope || $review['expires'] < time() || !$
     $review = null;
 }
 if ($manualFragment) {
-    require __DIR__ . '/../includes/host-calendar-actions.php';
+    require __DIR__ . '/../includes/reservations/host-calendar-actions.php';
     exit;
 }
 $selectionStart = Property::bookingDate($day);
 $calendarOptions = array_replace(array_intersect_key(['day_use' => [], 'overnight' => []], $options), $options);
-$calendar = $propertyId === null ? null : (new HostCalendar($property, $hostReservations, $actions))
+$calendar = $propertyId === null ? null : (new HostCalendar($availability, $hostReservations, $actions))
     ->month($ownerId, $places[$propertyId], $month, $calendarOptions, $selectionStart, $clock);
 $calendarUrl = static fn (array $changes) => '?' . escapeHtml(http_build_query($changes + $filters + ['lang' => $locale]));
 $addBookingFilters = ['month' => $monthValue, 'day' => $day, 'type' => $type];
 $months = explode('|', $lang['host_month_names']);
 $pageTitle = $lang['host_calendar'];
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page">
     <div class="page-title host-booking-heading">
         <h1><?= $pageTitle ?></h1>
-        <?php require __DIR__ . '/../includes/host-add-booking.php'; ?>
+        <?php require __DIR__ . '/../includes/reservations/host-add-booking.php'; ?>
     </div>
     <?php if (!$places): ?>
         <p class="host-empty muted"><?= $lang['no_listings'] ?></p>
@@ -148,9 +154,9 @@ require __DIR__ . '/../includes/host-sidebar.php';
             </select>
         </form>
         <?php endif; ?>
-        <?php require __DIR__ . '/../includes/host-monthly-calendar.php'; ?>
+        <?php require __DIR__ . '/../includes/reservations/host-monthly-calendar.php'; ?>
     <?php endif; ?>
-    <?php require __DIR__ . '/../includes/host-payment-dialog.php'; ?>
+    <?php require __DIR__ . '/../includes/payments/host-payment-dialog.php'; ?>
 </main>
 </div>
 </body>

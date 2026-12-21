@@ -1,7 +1,9 @@
 <?php
+/** @var string $locale */
+
 $hostDestination = 'host-dashboard';
-require_once __DIR__ . '/../includes/host.php';
-require_once __DIR__ . '/../includes/host-reservations.php';
+require_once __DIR__ . '/../includes/setup/host.php';
+require_once __DIR__ . '/../includes/reservations/host-reservations.php';
 
 $listingCounts = $host->countByOwner($ownerId);
 $bookingTotals = $hostReservations->summary($ownerId, $clock);
@@ -19,8 +21,8 @@ $metrics = [
 ];
 $pageTitle = $lang['host_dashboard'];
 $hostSection = 'dashboard.php';
-require __DIR__ . '/../includes/header.php';
-require __DIR__ . '/../includes/host-sidebar.php';
+require __DIR__ . '/../includes/layout/header.php';
+require __DIR__ . '/../includes/layout/host-sidebar.php';
 ?>
 <main class="host-page dashboard-page" data-host-dashboard>
     <div class="page-title">
@@ -45,7 +47,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
                 <h2><?= $lang['host_ongoing_bookings'] ?></h2>
                 <a href="<?= $dashboardUrl('reservations.php', ['filter' => 'ongoing']) ?>"><?= $lang['incoming_reservations'] ?></a>
             </div>
-            <?php $reservations = $ongoing; require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
+            <?php $reservations = $ongoing; require __DIR__ . '/../includes/reservations/host-reservation-cards.php'; ?>
         </section>
     <?php endif; ?>
     <section class="dashboard-section">
@@ -54,7 +56,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
             <a href="<?= $dashboardUrl('reservations.php') ?>"><?= $lang['incoming_reservations'] ?></a>
         </div>
         <?php if ($upcoming): ?>
-            <?php $reservations = $upcoming; require __DIR__ . '/../includes/host-reservation-cards.php'; ?>
+            <?php $reservations = $upcoming; require __DIR__ . '/../includes/reservations/host-reservation-cards.php'; ?>
         <?php else: ?>
             <p class="host-empty muted"><?= $lang['host_no_checkins'] ?></p>
         <?php endif; ?>
@@ -96,7 +98,7 @@ require __DIR__ . '/../includes/host-sidebar.php';
             <p class="host-empty muted"><?= $lang['no_listings'] ?></p>
         <?php endif; ?>
     </section>
-    <?php require __DIR__ . '/../includes/host-payment-dialog.php'; ?>
+    <?php require __DIR__ . '/../includes/payments/host-payment-dialog.php'; ?>
 </main>
 </div>
 </body>

@@ -1,6 +1,8 @@
 <?php
-require_once __DIR__ . '/includes/account.php';
-require_once __DIR__ . '/includes/favorite-intent.php';
+/** @var string $locale */
+
+require_once __DIR__ . '/includes/setup/account.php';
+require_once __DIR__ . '/includes/favorites/favorite-intent.php';
 
 $authQuery = accountAuthQuery($_GET);
 $destination = authDestination($authQuery, $locale);
@@ -29,5 +31,5 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = $lang['login'];
 $isRegister = false;
-require __DIR__ . '/includes/account-header.php';
-require __DIR__ . '/includes/auth-form.php';
+require __DIR__ . '/includes/layout/account-header.php';
+require __DIR__ . '/includes/forms/auth-form.php';

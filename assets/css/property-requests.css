@@ -28,7 +28,7 @@
 }
 .request-withdraw summary { width: fit-content; }
 .request-history, .places .preview-text { overflow-wrap: anywhere; }
-.request-history .back { display: inline-block; margin-bottom: 12px; }
+.request-history .back { margin-bottom: 12px; }
 .request-grid {
     display: grid;
     grid-template-columns: minmax(200px, 27%) minmax(0, 1fr);
