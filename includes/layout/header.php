@@ -98,7 +98,7 @@ function icon(string $name): void
         <script src="<?= $hostAsset('assets/js/number-step.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($adminEditsPage)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/admin-edits.css') ?>">
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/admin.css') ?>">
     <?php elseif (!empty($propertyEditForm)): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/property-edit.css') ?>">
     <?php elseif (!empty($editReady)): ?>

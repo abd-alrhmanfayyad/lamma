@@ -240,7 +240,7 @@ if ($propertyEditForm) {
 </main>
 </div>
 <?php if (empty($editLocked)): ?>
-<script src="<?= $hostAsset('assets/js/host.js') ?>"></script>
+<script src="<?= $hostAsset('assets/js/listing-form.js') ?>"></script>
 <?php if ($propertyEditForm): ?>
     <script src="<?= $hostAsset('assets/js/property-edit.js') ?>"></script>
 <?php endif; ?>
