@@ -234,7 +234,7 @@
 .result-heading, .categories { gap: 12px; }
 .result-heading { margin-bottom: 20px; }
 .result-heading h2 { font-size: 30px; margin: 0; }
-.result-heading a { color: var(--link); text-decoration: underline; }
+.result-heading a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); text-decoration: underline; }
 .categories button {
     min-height: 44px;
     padding: 7px 22px;

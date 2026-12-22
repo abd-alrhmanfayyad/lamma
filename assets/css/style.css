@@ -210,4 +210,6 @@ a { color: inherit; text-decoration: none; }
     padding-block: 8px;
     border-block-start: 1px solid var(--line);
 }
-.reservation-payment-history summary { cursor: pointer; color: var(--link); font-weight: 700; }
+/* A taller line is easier to tap, and the gap keeps it away from the buttons below. */
+.reservation-payment-history { margin-block-end: 8px; }
+.reservation-payment-history summary { padding-block: 9px; cursor: pointer; color: var(--link); font-weight: 700; }
