@@ -53,6 +53,9 @@ try {
     (static function (PDO $pdo): void {
         require __DIR__ . '/change-date.php';
     })($server);
+    (static function (PDO $pdo): void {
+        require __DIR__ . '/admin-calendar.php';
+    })($server);
     (static function (PDO $testConnection): void {
         require __DIR__ . '/sandbox-checkout.php';
     })($server);
