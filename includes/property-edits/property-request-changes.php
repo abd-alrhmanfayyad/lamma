@@ -26,11 +26,11 @@ $describe = static function (array $snapshot) use ($lang, $categories, $amenitie
     }
     $values[$lang['category']] = $categories[$place['category_id']] ?? '#' . $place['category_id'];
     $values[$lang['capacity']] = (string) $place['capacity'];
-    $values[$lang['deposit']] = $place['deposit_percentage'] . '%';
+    $values[$lang['deposit']] = displayAmount($place['deposit_percentage']) . '%';
     foreach (['day_use', 'overnight'] as $type) {
         $option = $snapshot['options'][$type] ?? null;
         $values[$lang[$type]] = $option
-            ? $option['price'] . ' ' . $lang['currency'] . ' · ' . $lang['check_in'] . ' ' . preg_replace('/^(\d\d:\d\d):00$/', '$1', $option['in'])
+            ? displayAmount($option['price']) . ' ' . $lang['currency'] . ' · ' . $lang['check_in'] . ' ' . preg_replace('/^(\d\d:\d\d):00$/', '$1', $option['in'])
                 . ' · ' . $lang[$type === 'overnight' ? 'next_day' : 'check_out'] . ' ' . preg_replace('/^(\d\d:\d\d):00$/', '$1', $option['out'])
             : $lang['edit_off'];
     }

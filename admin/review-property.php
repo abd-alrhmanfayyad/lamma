@@ -92,14 +92,14 @@ require __DIR__ . '/../includes/layout/header.php';
                 <?php endif; ?>
                 <?php foreach ($details['options'] as $option): ?>
                     <div class="review-rate d-flex flex-wrap card">
-                        <strong><?= $lang[$option['booking_type']] ?> · <?= escapeHtml($option['price']) ?> <?= $lang['currency'] ?></strong>
+                        <strong><?= $lang[$option['booking_type']] ?> · <?= displayAmount($option['price']) ?> <?= $lang['currency'] ?></strong>
                         <span><?= $lang['check_in'] ?> <bdi><?= substr($option['check_in'], 0, 5) ?></bdi></span>
                         <span><?= $lang[$option['booking_type'] === 'overnight' ? 'next_day' : 'check_out'] ?>
                             <bdi><?= substr($option['check_out'], 0, 5) ?></bdi>
                         </span>
                     </div>
                 <?php endforeach; ?>
-                <p><?= $lang['deposit'] ?> <bdi><?= escapeHtml($place['deposit_percentage']) ?>%</bdi></p>
+                <p><?= $lang['deposit'] ?> <bdi><?= displayAmount($place['deposit_percentage']) ?>%</bdi></p>
             </section>
             <section>
                 <h2><?= $lang['review_amenities'] ?></h2>

@@ -120,7 +120,7 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                     <h2><?= escapeHtml($place["name_$locale"]) ?></h2>
                     <p class="muted"><?= escapeHtml($place["category_$locale"]) ?> · <?= escapeHtml($place["city_$locale"]) ?> · <?= (int) $place['capacity'] ?> <?= $lang['guests'] ?></p>
                     <?php if ($place['price'] !== null): ?>
-                        <strong><?= $lang['from'] ?> <?= escapeHtml($place['price']) ?> <?= $lang['currency'] ?></strong>
+                        <strong><?= $lang['from'] ?> <?= displayAmount($place['price']) ?> <?= $lang['currency'] ?></strong>
                     <?php endif; ?>
                     <?php if ($canEdit): ?>
                         <?php require __DIR__ . '/../includes/property-edits/property-request-actions.php'; ?>
