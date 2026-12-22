@@ -1,0 +1,81 @@
+<?php
+if (PHP_SAPI !== 'cli' || !isset($pdo)) {
+    http_response_code(404);
+    exit;
+}
+
+require_once __DIR__ . '/../classes/admin/AdminStats.php';
+
+$stats = new AdminStats($pdo);
+// February 2027 has 28 days.
+$today = new DateTimeImmutable('2027-02-15');
+$pdo->beginTransaction();
+try {
+    check($stats->totalReservations() === 0 && $stats->totalCustomers() === 0
+        && $stats->revenue() === ['total' => '0.000', 'simulated' => '0.000'], 'empty admin totals');
+    check($stats->occupancyRate($today) === 0.0, 'zero occupancy without properties');
+
+    $addUser = static function (string $role) use ($pdo): int {
+        $pdo->prepare("INSERT INTO users (name, email, password_hash, role) VALUES ('Test', ?, 'x', ?)")
+            ->execute([bin2hex(random_bytes(8)) . '@example.test', $role]);
+        return (int) $pdo->lastInsertId();
+    };
+    $owner = $addUser('user');
+    $addUser('user');
+    $addUser('admin');
+    check($stats->totalCustomers() === 2, 'administrators are not customers');
+
+    $addOption = static function (int $property, string $type) use ($pdo): int {
+        $pdo->exec("INSERT INTO booking_options (property_id, booking_type, price, check_in, check_out)
+            VALUES ($property, '$type', 100, '10:00', '18:00')");
+        return (int) $pdo->lastInsertId();
+    };
+    $addProperty = static function (string $approval, int $active) use ($pdo, $owner): int {
+        $pdo->exec("INSERT INTO properties (owner_id, category_id, name_ar, name_en, description_ar, description_en,
+            city_ar, city_en, address_ar, address_en, capacity, approval_status, is_active)
+            VALUES ($owner, 1, 'دار', 'House', 'وصف', 'Test', 'عمان', 'Amman', 'شارع', 'Street', 4, '$approval', $active)");
+        return (int) $pdo->lastInsertId();
+    };
+    $first = $addProperty('approved', 1);
+    $second = $addProperty('approved', 1);
+    $inactive = $addProperty('approved', 0);
+    $addProperty('pending', 1);
+    $day = $addOption($first, 'day_use');
+    $night = $addOption($first, 'overnight');
+    $other = $addOption($second, 'day_use');
+    $hidden = $addOption($inactive, 'day_use');
+
+    $book = static function (int $option, string $start, string $status) use ($pdo): int {
+        $pdo->prepare("INSERT INTO reservations (booking_option_id, start_datetime, end_datetime,
+            guests_count, total_price, deposit_amount, payment_type, status)
+            VALUES (?, ?, ? + INTERVAL 2 HOUR, 1, 100, 20, 'full', ?)")
+            ->execute([$option, $start, $start, $status]);
+        return (int) $pdo->lastInsertId();
+    };
+    $paid = $book($day, '2027-02-10 10:00', 'confirmed');
+    $book($night, '2027-02-10 16:00', 'confirmed');
+    check($stats->occupancyRate($today) === 1.8, 'same property and day counts once');
+    $returned = $book($day, '2027-02-11 10:00', 'completed');
+    $book($other, '2027-02-28 10:00', 'confirmed');
+    $book($other, '2027-02-12 10:00', 'cancelled');
+    $book($other, '2027-02-13 10:00', 'pending');
+    $book($other, '2027-03-01 00:00', 'confirmed');
+    $book($other, '2027-01-31 10:00', 'confirmed');
+    $book($hidden, '2027-02-14 10:00', 'confirmed');
+    // Three booked days out of two properties x 28 days.
+    check($stats->occupancyRate($today) === 5.4,
+        'occupancy skips cancelled, pending, other months and inactive properties');
+    check($stats->totalReservations() === 9, 'reservation total includes every status');
+
+    $pdo->exec("INSERT INTO payments (reservation_id, amount, currency, payment_method, payment_status) VALUES
+        ($paid, 30.000, 'JOD', 'mock', 'paid'), ($returned, 50.500, 'JOD', 'cash', 'paid'),
+        ($returned, 99.000, 'JOD', 'cash', 'failed'), ($returned, 7.000, 'USD', 'cash', 'paid')");
+    check($stats->revenue() === ['total' => '80.500', 'simulated' => '30.000'], 'paid JOD revenue and simulated part');
+    $pdo->exec("INSERT INTO payment_adjustments (reservation_id, adjustment_type, amount, payment_method,
+        recorded_at, recorded_by_host_id, attempt_id) VALUES
+        ($returned, 'refund', 5.250, 'cash', NOW(), $owner, REPEAT('a', 32)),
+        ($paid, 'refund', 4.000, 'mock', NOW(), $owner, REPEAT('b', 32))");
+    check($stats->revenue() === ['total' => '71.250', 'simulated' => '26.000'], 'refunds reduce revenue');
+} finally {
+    $pdo->rollBack();
+}

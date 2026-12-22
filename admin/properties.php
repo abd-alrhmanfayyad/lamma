@@ -18,6 +18,7 @@ require __DIR__ . '/../includes/layout/header.php';
 ?>
 <main class="host-page admin-review">
     <h1><?= $pageTitle ?></h1>
+    <?php require __DIR__ . '/../includes/layout/admin-nav.php'; ?>
     <?php if ($editReady): ?>
         <nav class="admin-edit-tabs d-flex flex-wrap" aria-label="<?= $lang['admin_review_queues'] ?>">
             <a href="properties.php?lang=<?= $locale ?>" <?= !$showEdits ? 'aria-current="page"' : '' ?>>

@@ -65,4 +65,13 @@ return [
     'publish_failed' => 'Could not save the decision. Please try again.',
     'invalid_proposal' => 'This proposal contains invalid details. Ask the host to update the request.',
     'history_not_ready' => 'Some reservations still need their original property details. Complete the reservation history migration before publishing.',
+    'admin_nav_label' => 'Admin sections',
+    'admin_nav_dashboard' => 'Overview',
+    'admin_nav_review' => 'Listing review',
+    'admin_stat_title' => 'Admin dashboard',
+    'admin_stat_reservations' => 'Total reservations',
+    'admin_stat_occupancy' => 'Occupancy this month',
+    'admin_stat_customers' => 'Customers',
+    'admin_stat_revenue' => 'Revenue',
+    'admin_stat_simulated' => 'Revenue includes %s of simulated (test) payments.',
 ];

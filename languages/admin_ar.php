@@ -65,4 +65,13 @@ return [
     'publish_failed' => 'تعذّر حفظ القرار. جرّب مرة ثانية.',
     'invalid_proposal' => 'في بيانات غير صالحة بالنسخة المقترحة. اطلب من المضيف يحدّث الطلب.',
     'history_not_ready' => 'في حجوزات لسه ما انحفظ إلها اسم العقار وموقعه. تأكّد من اكتمال ترحيل سجل الحجوزات قبل النشر.',
+    'admin_nav_label' => 'أقسام لوحة الإدارة',
+    'admin_nav_dashboard' => 'ملخّص الأرقام',
+    'admin_nav_review' => 'مراجعة الإعلانات',
+    'admin_stat_title' => 'لوحة الإدارة',
+    'admin_stat_reservations' => 'كل الحجوزات',
+    'admin_stat_occupancy' => 'نسبة الإشغال هالشهر',
+    'admin_stat_customers' => 'الزباين',
+    'admin_stat_revenue' => 'الإيرادات',
+    'admin_stat_simulated' => 'الإيرادات بتشمل %s من الدفعات التجريبية.',
 ];

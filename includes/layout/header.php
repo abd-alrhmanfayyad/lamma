@@ -32,7 +32,7 @@ if ($hostPanel) {
         $primaryLinks['my_favorites'] = 'my-favorites.php';
     }
     if ($isAdmin) {
-        $primaryLinks['admin_panel'] = 'admin/properties.php';
+        $primaryLinks['admin_panel'] = 'admin/dashboard.php';
     }
     if ($ownsPlace && !$isAdmin) {
         $primaryLinks['host_dashboard'] = 'host/dashboard.php';
@@ -91,8 +91,10 @@ function icon(string $name): void
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/favorites.css') ?>">
         <script src="<?= $hostAsset('assets/js/favorites.js') ?>" defer></script>
     <?php endif; ?>
-    <?php if ($hostPanel): ?>
+    <?php if ($hostPanel || !empty($metricCards)): ?>
         <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
+    <?php endif; ?>
+    <?php if ($hostPanel): ?>
         <script src="<?= $hostAsset('assets/js/number-step.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($adminEditsPage)): ?>

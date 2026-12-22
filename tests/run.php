@@ -33,6 +33,9 @@ try {
 
     // Keep fixture variables local. Run checkout last because it shadows tables.
     (static function (PDO $pdo): void {
+        require __DIR__ . '/admin.php';
+    })($server);
+    (static function (PDO $pdo): void {
         require __DIR__ . '/reservations.php';
     })($server);
     (static function (PDO $testConnection): void {
