@@ -137,16 +137,7 @@ require __DIR__ . '/includes/layout/header.php';
                                        pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>" title="<?= escapeHtml($lang['bad_password']) ?>"
                                    <?php endif; ?>
                                    <?= $field === 'new_password' ? 'aria-describedby="password-hint"' : '' ?>>
-                            <button type="button" hidden data-password-toggle
-                                    aria-controls="<?= $field ?>" aria-labelledby="<?= $field ?>_visibility <?= $field ?>_label"
-                                    data-show="<?= escapeHtml($lang['show_password']) ?>" data-hide="<?= escapeHtml($lang['hide_password']) ?>">
-                                <span hidden id="<?= $field ?>_visibility"><?= escapeHtml($lang['show_password']) ?></span>
-                                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                                    <path d="M2 12Q6 5 12 5T22 12Q18 19 12 19T2 12Z"/>
-                                    <circle cx="12" cy="12" r="3"/>
-                                    <path class="eye-slash" d="M3 3L21 21"/>
-                                </svg>
-                            </button>
+                            <?php require __DIR__ . '/includes/forms/password-toggle.php'; ?>
                         </div>
                         <?php if ($field === 'new_password'): ?>
                             <small id="password-hint"><?= escapeHtml($lang['bad_password']) ?></small>

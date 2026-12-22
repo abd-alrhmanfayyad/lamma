@@ -42,19 +42,23 @@ if (!isset($isRegister)) {
     <input class="form-control" id="email" type="email" name="email" autocomplete="username" dir="ltr"
            maxlength="255" value="<?= escapeHtml($email) ?>" required>
 
-    <label class="d-block fw-bold" for="password"><?= escapeHtml($lang['password']) ?></label>
-    <?php if ($isRegister): ?>
-        <input class="form-control" id="password" type="password" name="password" required
-               autocomplete="new-password" pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>"
-               title="<?= escapeHtml($lang['bad_password']) ?>" aria-describedby="hint">
-        <small id="hint"><?= escapeHtml($lang['bad_password']) ?></small>
-
-        <label class="d-block fw-bold" for="confirm"><?= escapeHtml($lang['confirm']) ?></label>
-        <input class="form-control" id="confirm" type="password" name="confirm" autocomplete="new-password" required
-               pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>" title="<?= escapeHtml($lang['bad_password']) ?>">
-    <?php else: ?>
-        <input class="form-control" id="password" type="password" name="password" autocomplete="current-password" required>
-    <?php endif; ?>
+    <?php foreach ($isRegister ? ['password', 'confirm'] : ['password'] as $field): ?>
+        <div class="profile-password">
+            <label id="<?= $field ?>_label" for="<?= $field ?>"><?= escapeHtml($lang[$field]) ?></label>
+            <div class="profile-password-control d-grid">
+                <input class="form-control" id="<?= $field ?>" type="password" name="<?= $field ?>" required dir="auto"
+                       autocomplete="<?= $isRegister ? 'new-password' : 'current-password' ?>"
+                       <?php if ($isRegister): ?>
+                           pattern="<?= Auth::NEW_PASSWORD_PATTERN ?>" title="<?= escapeHtml($lang['bad_password']) ?>"
+                           <?= $field === 'password' ? 'aria-describedby="hint"' : '' ?>
+                       <?php endif; ?>>
+                <?php require __DIR__ . '/password-toggle.php'; ?>
+            </div>
+            <?php if ($isRegister && $field === 'password'): ?>
+                <small id="hint"><?= escapeHtml($lang['bad_password']) ?></small>
+            <?php endif; ?>
+        </div>
+    <?php endforeach; ?>
 
     <button class="btn btn-primary w-100" type="submit"><?= escapeHtml($pageTitle) ?></button>
 </form>
@@ -69,5 +73,6 @@ if (!isset($isRegister)) {
     <?php endif; ?>
 </p>
 </main>
+<script src="<?= $hostAsset('assets/js/profile.js') ?>" defer></script>
 </body>
 </html>
