@@ -17,6 +17,8 @@
  * @var array $selected
  * @var int|false|null $requestId
  * @var Closure $hostAsset
+ * @var array|null $owners Admin add page only: the hosts to choose from.
+ * @var bool|null $hidePhotos Admin edit page only: photos are changed by the host.
  */
 
 if (!defined('LISTING_FIELDS')) {
@@ -92,6 +94,18 @@ if ($propertyEditForm) {
             <section>
                 <h2><?= $lang['basics'] ?></h2>
                 <div class="pair grid">
+                    <?php if (!empty($owners)): ?>
+                        <label class="g-col-2 g-col-sm-1"><?= $lang['admin_property_owner'] ?>
+                            <select class="form-select" name="owner_id" required>
+                                <option value=""><?= $lang['choose'] ?></option>
+                                <?php foreach ($owners as $item): ?>
+                                    <option value="<?= (int) $item['id'] ?>" <?= ($form['owner_id'] ?? null) == $item['id'] ? 'selected' : '' ?>>
+                                        <?= escapeHtml($item['name'] . ' (' . $item['email'] . ')') ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+                        </label>
+                    <?php endif; ?>
                     <label class="g-col-2 g-col-sm-1"><?= $lang['category'] ?>
                         <select class="form-select" name="category_id" required>
                             <option value=""><?= $lang['choose'] ?></option>
@@ -174,6 +188,7 @@ if ($propertyEditForm) {
                            value="<?= escapeHtml($form['deposit'] ?? '') ?>">
                 </label>
             </section>
+            <?php if (empty($hidePhotos)): ?>
             <section>
                 <h2><?= $lang['photos'] ?></h2>
 <?php /* Edit requests let the host choose a cover from saved and newly uploaded photos. */ ?>
@@ -204,6 +219,7 @@ if ($propertyEditForm) {
                 <div id="thumbnails"></div>
                 <?php endif; ?>
             </section>
+            <?php endif; ?>
             <button class="btn btn-primary" type="submit"><?= $lang[($propertyEditForm ? $requestId : $editing) ? 'save_changes' : 'submit'] ?></button>
         </div>
 

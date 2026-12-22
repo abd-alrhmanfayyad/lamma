@@ -47,6 +47,9 @@ try {
     (static function (PDO $pdo): void {
         require __DIR__ . '/reservations.php';
     })($server);
+    (static function (PDO $pdo): void {
+        require __DIR__ . '/admin-properties.php';
+    })($server);
     (static function (PDO $testConnection): void {
         require __DIR__ . '/sandbox-checkout.php';
     })($server);

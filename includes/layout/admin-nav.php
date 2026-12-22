@@ -12,6 +12,7 @@ if (!isset($locale)) {
 $adminPages = [
     'dashboard.php' => 'admin_nav_dashboard',
     'properties.php' => 'admin_nav_review',
+    'property-list.php' => 'admin_nav_properties',
     'categories.php' => 'admin_nav_categories',
     'reservations.php' => 'admin_nav_reservations',
     'users.php' => 'admin_nav_users',

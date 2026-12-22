@@ -1,0 +1,103 @@
+<?php
+
+require_once __DIR__ . '/../properties/Property.php';
+require_once __DIR__ . '/../property-edits/PropertyEditPublication.php';
+
+class AdminProperty
+{
+    public function __construct(private PDO $pdo)
+    {
+    }
+
+    public function getAll(): array
+    {
+        $stmt = $this->pdo->query(
+            'SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.approval_status, p.is_active,
+                    u.name AS owner_name, c.name_ar AS category_ar, c.name_en AS category_en,
+                    (SELECT MIN(price) FROM booking_options
+                     WHERE property_id = p.id AND is_active = 1) AS price
+             FROM properties p
+             JOIN categories c ON c.id = p.category_id
+             LEFT JOIN users u ON u.id = p.owner_id
+             ORDER BY p.id DESC'
+        );
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function find(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM properties WHERE id = ?');
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function getOwners(): array
+    {
+        $stmt = $this->pdo->query('SELECT id, name, email FROM users WHERE can_list_properties = 1 ORDER BY name, id');
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function setActive(int $id, bool $active): bool
+    {
+        $stmt = $this->pdo->prepare('UPDATE properties SET is_active = ? WHERE id = ?');
+        $stmt->execute([(int) $active, $id]);
+        // Saving the same value again changes no row and is still a success.
+        return $this->find($id) !== null;
+    }
+
+    public function update(int $id, int $adminId, array $data, array $options, array $amenities): ?string
+    {
+        try {
+            $this->pdo->beginTransaction();
+            $place = $this->lock($id);
+            if (!$place) {
+                return 'cannot_edit';
+            }
+            // Changing the listing under a waiting host request would leave that request impossible to approve or reject.
+            if ($this->hasPendingRequest($id)) {
+                return 'admin_property_request_pending';
+            }
+            $error = $this->publish($place, $adminId, $data, $options, $amenities);
+            if ($error !== null) {
+                return $error;
+            }
+            $this->saveBookingWindow($id, $data['booking_window_days']);
+            $this->pdo->commit();
+            return null;
+        } finally {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+        }
+    }
+
+    // The same first lock as bookings.
+    private function lock(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT * FROM properties WHERE id = ? FOR UPDATE');
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    private function hasPendingRequest(int $id): bool
+    {
+        $stmt = $this->pdo->prepare('SELECT 1 FROM property_edit_requests WHERE pending_property_id = ?');
+        $stmt->execute([$id]);
+        return (bool) $stmt->fetchColumn();
+    }
+
+    // This is the same code that publishes an approved host edit, so it checks bookings and sends price alerts.
+    private function publish(array $place, int $adminId, array $data, array $options, array $amenities): ?string
+    {
+        // null means "always save this part". Equal photos means the photos stay as they are.
+        $before = ['place' => $place, 'options' => null, 'amenities' => null, 'photos' => [], 'cover' => null];
+        $next = ['place' => $data, 'options' => $options, 'amenities' => $amenities, 'photos' => [], 'cover' => null];
+        return (new PropertyEditPublication($this->pdo))->apply((int) $place['id'], 0, $adminId, $before, $next);
+    }
+
+    private function saveBookingWindow(int $id, int $days): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE properties SET booking_window_days = ? WHERE id = ?');
+        $stmt->execute([$days, $id]);
+    }
+}
