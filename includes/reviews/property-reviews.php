@@ -39,7 +39,7 @@ if (!isset($reviewSummary)) return; ?>
                 <article class="rv-item" id="review-<?= (int) $item['id'] ?>" tabindex="-1">
                     <div class="rv-heading">
                         <strong><?php icon('check'); ?> <?= $lang['rv_guest'] ?></strong>
-                        <small><?= $lang['rv_months'][(int) $published->format('n')] ?> <?= $published->format('Y') ?></small>
+                        <small><?= $lang['month_names'][(int) $published->format('n')] ?> <?= $published->format('Y') ?></small>
                     </div>
                     <?php reviewStars((int) $item['stars'], $lang); ?>
                     <?php reviewComment($item['comment'], $lang); ?>

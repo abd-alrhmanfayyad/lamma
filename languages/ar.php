@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Every page and script takes its dates from these two, so months and digits always match.
+    'date_locale' => 'ar-JO-u-nu-latn',
+    'month_names' => [1 => 'كانون الثاني', 'شباط', 'آذار', 'نيسان', 'أيار', 'حزيران', 'تموز', 'آب', 'أيلول', 'تشرين الأول', 'تشرين الثاني', 'كانون الأول'],
     'my_favorites' => 'مفضلتي',
     'price_drop' => 'انخفض السعر · %s',
     'price_dismiss' => 'إخفاء',

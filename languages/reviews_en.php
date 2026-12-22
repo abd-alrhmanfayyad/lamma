@@ -36,5 +36,4 @@ return [
     'review_sign_in' => 'Sign in to submit your review.',
     'rv_scale' => [1 => 'Terrible', 'Poor', 'Average', 'Very good', 'Excellent'],
     // Month numbers start at one to match the dates shown on reviews.
-    'rv_months' => [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 ];

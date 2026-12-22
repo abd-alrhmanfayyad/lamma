@@ -68,7 +68,7 @@ function icon(string $name): void
 }
 ?>
 <!doctype html>
-<html lang="<?= $locale ?>" dir="<?= $dir ?>">
+<html lang="<?= $locale ?>" dir="<?= $dir ?>" data-date-locale="<?= $lang['date_locale'] ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">

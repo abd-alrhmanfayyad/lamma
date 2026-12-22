@@ -130,7 +130,7 @@ $calendar = $propertyId === null ? null : (new HostCalendar($availability, $host
     ->month($ownerId, $places[$propertyId], $month, $calendarOptions, $selectionStart, $clock);
 $calendarUrl = static fn (array $changes) => '?' . escapeHtml(http_build_query($changes + $filters + ['lang' => $locale]));
 $addBookingFilters = ['month' => $monthValue, 'day' => $day, 'type' => $type];
-$months = explode('|', $lang['host_month_names']);
+$months = $lang['month_names'];
 $pageTitle = $lang['host_calendar'];
 require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';

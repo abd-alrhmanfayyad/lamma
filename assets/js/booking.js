@@ -14,9 +14,9 @@ if (bookingForm) {
     const grid = calendar.querySelector('[data-calendar-days]');
     const previous = calendar.querySelector('[data-calendar-prev]');
     const next = calendar.querySelector('[data-calendar-next]');
-    const locale = document.documentElement.lang === 'ar' ? 'ar-JO' : 'en-JO';
+    const locale = document.documentElement.dataset.dateLocale;
     const monthFormat = new Intl.DateTimeFormat(locale, { month: 'long', year: 'numeric', timeZone: 'UTC' });
-    const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: locale === 'ar-JO' ? 'narrow' : 'short', timeZone: 'UTC' });
+    const weekdayFormat = new Intl.DateTimeFormat(locale, { weekday: locale.startsWith('ar') ? 'narrow' : 'short', timeZone: 'UTC' });
     const fullWeekdayFormat = new Intl.DateTimeFormat(locale, { weekday: 'long', timeZone: 'UTC' });
     const dateFormat = new Intl.DateTimeFormat(locale, { dateStyle: 'full', timeZone: 'UTC' });
     const dayFormat = new Intl.NumberFormat(locale);

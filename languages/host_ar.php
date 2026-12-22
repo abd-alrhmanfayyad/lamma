@@ -4,7 +4,6 @@ return [
     'host_earnings' => 'الإيرادات',
     'host_property_unavailable' => 'هذا المكان غير متاح.',
     'host_no_booking_options' => 'لا توجد خيارات حجز مفعّلة لهذا المكان.',
-    'host_month_names' => 'كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول',
     // Keep Monday first so the weekday labels line up with the calendar.
     'host_weekdays' => 'إثن|ثلا|أرب|خمي|جمع|سبت|أحد',
     'host_previous_month' => 'الشهر السابق',

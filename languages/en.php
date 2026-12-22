@@ -1,6 +1,9 @@
 <?php
 
 return [
+    // Every page and script takes its dates from these two, so months and digits always match.
+    'date_locale' => 'en-JO',
+    'month_names' => [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
     'my_favorites' => 'My favorites',
     'price_drop' => 'Price drop · %s',
     'price_dismiss' => 'Dismiss',

@@ -64,7 +64,6 @@ return [
     'host_property_unavailable' => 'This property is unavailable.',
     'host_no_booking_options' => 'This property has no active booking options.',
     // The calendar splits these lists into months and weekdays, starting with January and Monday.
-    'host_month_names' => 'January|February|March|April|May|June|July|August|September|October|November|December',
     'host_weekdays' => 'Mon|Tue|Wed|Thu|Fri|Sat|Sun',
     'host_previous_month' => 'Previous month',
     'host_next_month' => 'Next month',

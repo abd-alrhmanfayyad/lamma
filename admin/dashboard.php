@@ -17,7 +17,6 @@ $metrics = [
     ['admin_stat_customers', 'people', $stats->totalCustomers()],
 ];
 $months = $stats->monthlyRevenue($clock);
-$monthNames = explode('|', $lang['host_month_names']);
 $topProperties = $stats->topProperties();
 // The admin list is already sorted from newest to oldest.
 $latest = array_slice((new AdminReservation($pdo))->getPage('all', $clock, 1), 0, 5);
@@ -59,7 +58,7 @@ require __DIR__ . '/../includes/layout/header.php';
             <ul class="dash-bars dash-months">
                 <?php foreach ($months as $month => $total): ?>
                     <li>
-                        <span class="dash-label"><?= $monthNames[(int) substr($month, 5) - 1] ?></span>
+                        <span class="dash-label"><?= $lang['month_names'][(int) substr($month, 5)] ?></span>
                         <span class="dash-bar"><span style="--size: <?= $barSize((float) $total, $bestMonth) ?>"></span></span>
                         <bdi><?= displayAmount($total) ?></bdi>
                     </li>

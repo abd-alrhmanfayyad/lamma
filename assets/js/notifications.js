@@ -5,7 +5,7 @@
     const text = JSON.parse(bell.dataset.text);
     const base = bell.dataset.base;
     const locale = document.documentElement.lang;
-    const dateLocale = locale === 'ar' ? 'ar-JO' : 'en-JO';
+    const dateLocale = document.documentElement.dataset.dateLocale;
     const dateOptions = { timeZone: 'Asia/Amman' };
     const dayKey = new Intl.DateTimeFormat('en-CA', {
         ...dateOptions, year: 'numeric', month: '2-digit', day: '2-digit',

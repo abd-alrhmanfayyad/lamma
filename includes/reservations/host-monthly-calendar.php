@@ -63,7 +63,7 @@ $temporaryLabels = [
     <div class="monthly-layout d-grid align-items-start">
         <div class="monthly-main">
             <div class="monthly-nav">
-                <h3><?= $months[(int) $month->format('n') - 1] ?> <bdi><?= $month->format('Y') ?></bdi></h3>
+                <h3><?= $months[(int) $month->format('n')] ?> <bdi><?= $month->format('Y') ?></bdi></h3>
                 <nav aria-label="<?= $lang['host_calendar'] ?>">
                     <?php if ($monthValue > '1000-01'): ?>
                         <a data-calendar-link href="<?= $calendarUrl(['month' => $previousMonth->format('Y-m'), 'day' => null]) ?>"
@@ -111,7 +111,7 @@ $temporaryLabels = [
         <aside class="monthly-panel" aria-labelledby="host-monthly-selected">
             <div class="monthly-panel-title">
                 <h3 id="host-monthly-selected" tabindex="-1"><?= $weekdays[(int) $selectionStart->format('N') - 1] ?> ·
-                    <bdi><?= $selectionStart->format('j') ?></bdi> <?= $months[(int) $selectionStart->format('n') - 1] ?></h3>
+                    <bdi><?= $selectionStart->format('j') ?></bdi> <?= $months[(int) $selectionStart->format('n')] ?></h3>
                 <?php icon('date'); ?>
             </div>
             <?php foreach ($calendar['days'][$day] as $key => $slot): ?>
