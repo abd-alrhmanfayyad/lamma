@@ -82,6 +82,8 @@ $reviewDraft = $_SESSION['review_draft'] ?? null;
 unset($_SESSION['review_notice'], $_SESSION['review_draft']);
 $cancelNotice = $_SESSION['cancel_notice'] ?? null;
 unset($_SESSION['cancel_notice']);
+$dateNotice = $_SESSION['date_notice'] ?? null;
+unset($_SESSION['date_notice']);
 $pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / 10));
 $page = min($page, $pageCount);
 $reservations = $booking->getByUser($userId, $filter, $clock, $page);
@@ -96,6 +98,9 @@ require __DIR__ . '/includes/layout/header.php';
     <h1><?= $pageTitle ?></h1>
     <?php if ($cancelNotice): ?>
         <p class="alert" role="<?= $cancelNotice === 'reservation_cancel_done' ? 'status' : 'alert' ?>"><?= $lang[$cancelNotice] ?></p>
+    <?php endif; ?>
+    <?php if ($dateNotice): ?>
+        <p class="alert" role="<?= $dateNotice === 'reservation_date_changed' ? 'status' : 'alert' ?>"><?= $lang[$dateNotice] ?></p>
     <?php endif; ?>
     <?php require __DIR__ . '/includes/reviews/review-feedback.php'; ?>
     <nav class="reservation-filters d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_filters'] ?>">
@@ -169,6 +174,23 @@ require __DIR__ . '/includes/layout/header.php';
                                 <a href="<?= $place ?>&amp;rebook=<?= $id ?>#booking"><?= $lang['reservation_rebook'] ?></a>
                             <?php endif; ?>
                             <a href="<?= $place ?>"><?= $lang['reservation_place'] ?></a>
+                        <?php endif; ?>
+                        <?php if ($status === 'confirmed' && $row['property_visible']): ?>
+                            <details class="reservation-date">
+                                <summary><?= $lang['reservation_date_button'] ?></summary>
+                                <form method="post" action="change-reservation-date.php?lang=<?= $locale ?>">
+                                    <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                                    <input type="hidden" name="reservation_id" value="<?= $id ?>">
+                                    <input type="hidden" name="filter" value="<?= escapeHtml($filter) ?>">
+                                    <input type="hidden" name="page" value="<?= $page ?>">
+                                    <label><?= $lang['reservation_date_label'] ?>
+                                        <input class="form-control" type="date" name="date" required
+                                               min="<?= $clock->format('Y-m-d') ?>" value="<?= escapeHtml(substr($row['start_datetime'], 0, 10)) ?>">
+                                    </label>
+                                    <button type="submit"><?= $lang['reservation_date_save'] ?></button>
+                                    <p><?= $lang['reservation_date_hint'] ?></p>
+                                </form>
+                            </details>
                         <?php endif; ?>
                         <?php if (in_array($status, ['pending', 'confirmed'], true)): ?>
                             <?php

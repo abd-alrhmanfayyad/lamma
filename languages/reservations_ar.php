@@ -28,4 +28,13 @@ return [
     'reservation_cancel_confirm_paid' => 'إرجاع المبلغ اللي دفعته بيترتب مع المضيف.',
     'reservation_cancel_done' => 'تم إلغاء حجزك.',
     'reservation_cancel_unavailable' => 'ما بصير تلغي هالحجز.',
+    'reservation_date_button' => 'تغيير التاريخ',
+    'reservation_date_label' => 'التاريخ الجديد',
+    'reservation_date_save' => 'احفظ التاريخ',
+    'reservation_date_hint' => 'نوع الحجز والسعر بضلوا زي ما هم. التواريخ الفاضية بتلاقيها بتقويم صفحة المكان.',
+    'reservation_date_changed' => 'تم تغيير تاريخ حجزك.',
+    'reservation_date_same' => 'هاد نفس تاريخ حجزك. اختار تاريخ ثاني.',
+    'reservation_date_unavailable' => 'هالتاريخ مش متاح. اختار تاريخ ثاني.',
+    'reservation_date_refused' => 'ما بصير تغيّر تاريخ هالحجز.',
+    'reservation_date_failed' => 'ما قدرنا نغيّر التاريخ. جرّب مرة ثانية.',
 ];

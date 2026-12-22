@@ -154,4 +154,90 @@ class GuestReservation
         $stmt->execute([$now, $userId, $id, $userId, $now, $now]);
         return $stmt->rowCount() === 1;
     }
+
+    // Returns null when the reservation was moved, otherwise a language key.
+    public function changeDate(int $id, int $userId, string $date, DateTimeImmutable $clock): ?string
+    {
+        try {
+            // Read this before the transaction: the first query inside it must be the lock,
+            // otherwise MySQL could show us an older list of bookings.
+            $booking = $this->bookedOption($id, $userId);
+            if (!$booking) {
+                return 'reservation_date_refused';
+            }
+            $day = Property::bookingDate($date);
+            if (!$day) {
+                return 'reservation_date_unavailable';
+            }
+            $this->pdo->beginTransaction();
+            $error = $this->moveUnderLock($id, $userId, $booking, $day, $clock);
+            if ($error === null) {
+                $this->pdo->commit();
+            }
+            return $error;
+        } catch (PDOException $error) {
+            error_log($error->getMessage());
+            return 'reservation_date_failed';
+        } finally {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+        }
+    }
+
+    private function bookedOption(int $id, int $userId): ?array
+    {
+        $stmt = $this->pdo->prepare('SELECT o.property_id, o.booking_type FROM reservations r
+            JOIN booking_options o ON o.id = r.booking_option_id WHERE r.id = ? AND r.user_id = ?');
+        $stmt->execute([$id, $userId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    private function moveUnderLock(int $id, int $userId, array $booking, DateTimeImmutable $day,
+        DateTimeImmutable $clock): ?string
+    {
+        $propertyId = (int) $booking['property_id'];
+        $place = $this->lockProperty($propertyId);
+        $currentStart = $this->lockUpcomingStart($id, $userId, $clock);
+        // One message for every case, so it does not reveal whether a booking exists.
+        if (!$place || !$currentStart) {
+            return 'reservation_date_refused';
+        }
+        if (substr($currentStart, 0, 10) === $day->format('Y-m-d')) {
+            return 'reservation_date_same';
+        }
+        $availability = new PropertyAvailability($this->pdo);
+        $option = $availability->findActiveOption($propertyId, $booking['booking_type']);
+        $period = $option ? $availability->availablePeriod($propertyId, $day, $option, $clock,
+            $place['booking_window_days'], $id) : null;
+        if (!$period) {
+            return 'reservation_date_unavailable';
+        }
+        $this->saveDates($id, $period);
+        return null;
+    }
+
+    // New bookings lock the same row first, so two people cannot take one date.
+    private function lockProperty(int $propertyId): ?array
+    {
+        $stmt = $this->pdo->prepare("SELECT booking_window_days FROM properties
+            WHERE id = ? AND approval_status = 'approved' AND is_active = 1 FOR UPDATE");
+        $stmt->execute([$propertyId]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    private function lockUpcomingStart(int $id, int $userId, DateTimeImmutable $clock): ?string
+    {
+        $stmt = $this->pdo->prepare("SELECT start_datetime FROM reservations
+            WHERE id = ? AND user_id = ? AND status = 'confirmed' AND start_datetime > ? FOR UPDATE");
+        $stmt->execute([$id, $userId, $clock->format('Y-m-d H:i:s')]);
+        return $stmt->fetchColumn() ?: null;
+    }
+
+    // Only the dates move. The price is not touched, even if the host changed the rate since.
+    private function saveDates(int $id, array $period): void
+    {
+        $this->pdo->prepare('UPDATE reservations SET start_datetime = ?, end_datetime = ? WHERE id = ?')
+            ->execute([...$period, $id]);
+    }
 }

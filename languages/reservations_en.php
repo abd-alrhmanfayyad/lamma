@@ -28,4 +28,13 @@ return [
     'reservation_cancel_confirm_paid' => 'Returning the amount you paid is arranged with the host.',
     'reservation_cancel_done' => 'Your reservation was cancelled.',
     'reservation_cancel_unavailable' => 'This reservation cannot be cancelled.',
+    'reservation_date_button' => 'Change date',
+    'reservation_date_label' => 'New date',
+    'reservation_date_save' => 'Save date',
+    'reservation_date_hint' => 'Same booking type and same price. Free dates are shown in the calendar of the property page.',
+    'reservation_date_changed' => 'Your reservation date was changed.',
+    'reservation_date_same' => 'This is already your reservation date. Choose another date.',
+    'reservation_date_unavailable' => 'This date is not available. Choose another date.',
+    'reservation_date_refused' => 'The date of this reservation cannot be changed.',
+    'reservation_date_failed' => 'We could not change the date. Please try again.',
 ];

@@ -57,13 +57,14 @@ class PropertyAvailability
         return [$date . ' ' . $option['check_in'], $endDate . ' ' . $option['check_out']];
     }
 
-    public function availablePeriod(int $id, DateTimeImmutable $day, array $option, DateTimeImmutable $clock, ?int $windowDays): ?array
+    public function availablePeriod(int $id, DateTimeImmutable $day, array $option, DateTimeImmutable $clock, ?int $windowDays,
+        int $ignoreReservationId = 0): ?array
     {
         if ($windowDays !== null && !$this->inBookingWindow($day, $clock, $windowDays)) {
             return null;
         }
         [$start, $end] = $this->bookingPeriod($day, $option);
-        $conflicts = $this->availabilityConflicts($id, $start, $end, $clock);
+        $conflicts = $this->availabilityConflicts($id, $start, $end, $clock, $ignoreReservationId);
         return $this->periodStatus($day, $start, $end, $clock, $windowDays, $conflicts) === 'available'
             ? [$start, $end] : null;
     }
@@ -88,12 +89,15 @@ class PropertyAvailability
         return $days;
     }
 
-    public function availabilityConflicts(int $id, string $start, string $end, DateTimeImmutable $clock): array
+    // A reservation that is being moved must not conflict with itself.
+    public function availabilityConflicts(int $id, string $start, string $end, DateTimeImmutable $clock,
+        int $ignoreReservationId = 0): array
     {
-        return $this->conflictsByProperty([$id], $start, $end, $clock)[$id];
+        return $this->conflictsByProperty([$id], $start, $end, $clock, $ignoreReservationId)[$id];
     }
 
-    private function conflictsByProperty(array $ids, string $start, string $end, DateTimeImmutable $clock): array
+    private function conflictsByProperty(array $ids, string $start, string $end, DateTimeImmutable $clock,
+        int $ignoreReservationId = 0): array
     {
         $conflicts = array_fill_keys($ids, ['closures' => [], 'ranges' => []]);
         $markers = implode(', ', array_fill(0, count($ids), '?'));
@@ -116,9 +120,10 @@ class PropertyAvailability
              CROSS JOIN (SELECT ? AS local_now) clock
              WHERE o.property_id IN ($markers) AND r.start_datetime < ? AND r.end_datetime > ?
              AND r.end_datetime > clock.local_now
-             AND (r.status = 'confirmed' OR (r.status = 'pending' AND LEAST(r.expires_at, r.start_datetime) > clock.local_now))"
+             AND (r.status = 'confirmed' OR (r.status = 'pending' AND LEAST(r.expires_at, r.start_datetime) > clock.local_now))
+             AND r.id <> ?"
         );
-        $stmt->execute([...$ids, $end, $start, $clock->format('Y-m-d H:i:s'), ...$ids, $end, $start]);
+        $stmt->execute([...$ids, $end, $start, $clock->format('Y-m-d H:i:s'), ...$ids, $end, $start, $ignoreReservationId]);
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             $id = $row['property_id'];
             unset($row['property_id']);
