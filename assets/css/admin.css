@@ -74,9 +74,6 @@
 .admin-edit-review .admin-edit-values td[lang="en"] { direction: ltr; }
 .admin-edit-review .admin-edit-values td[lang="ar"] { direction: rtl; }
 .admin-edit-review .review-layout:not(:has(.review-actions)) { grid-template-columns: minmax(0, 1fr); }
-[data-theme="dark"] .admin-review .pending { color: #f4cf8d; background: #42321e; }
-[data-theme="dark"] .admin-edit-review .approved { color: #a9e3bd; background: #20392a; }
-[data-theme="dark"] .admin-edit-review .rejected { color: #ffc0b8; background: #542d29; }
 .admin-edit-reason bdi { white-space: pre-wrap; }
 .admin-edit-review .admin-edit-confirm {
     display: flex;
@@ -178,16 +175,6 @@
 .admin-delete { color: var(--link); min-height: 44px; }
 .admin-table .form-select { width: auto; min-height: 44px; }
 
-/* Reservation status badges, same color pairs as the host pages. */
-.admin-status { color: var(--text); background: var(--soft); }
-.admin-status[data-status="confirmed"] { color: #237344; background: #e5f4eb; }
-.admin-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
-.admin-status[data-status="completed"] { color: #234e84; background: #e3efff; }
-.admin-status[data-status="pending"] { color: #7a4d0a; background: #fff0d8; }
-[data-theme="dark"] .admin-status[data-status="confirmed"] { color: #a9e3bd; background: #20392a; }
-[data-theme="dark"] .admin-status[data-status="ongoing"] { color: #ead9ff; background: #3d2b57; }
-[data-theme="dark"] .admin-status[data-status="completed"] { color: #cee2ff; background: #283d56; }
-[data-theme="dark"] .admin-status[data-status="pending"] { color: #f4cf8d; background: #42321e; }
 
 /* Admin dashboard only. The red is the same one as the host booking button. */
 .dash-highlight {

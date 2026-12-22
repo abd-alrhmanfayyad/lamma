@@ -57,9 +57,6 @@
 .request-gallery { grid-template-columns: repeat(auto-fill, minmax(min(135px, 100%), 1fr)); gap: 14px; }
 .request-gallery figure { margin: 0; font-size: 15px; }
 .request-gallery img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; }
-[data-theme="dark"] .status.pending { background: #42321e; color: #f4cf8d; }
-[data-theme="dark"] .status.approved { background: #20392a; color: #a9e3bd; }
-[data-theme="dark"] .status.rejected { background: #542d29; color: #ffc0b8; }
 /* Limit the list height once it moves above the details. */
 @media (max-width: 1020px) {
     .request-grid { grid-template-columns: minmax(0, 1fr); gap: 14px; }

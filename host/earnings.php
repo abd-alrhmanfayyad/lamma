@@ -99,10 +99,10 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                             </div>
                             <div class="host-booking-badges d-flex flex-wrap">
                                 <?php if ($payment['booking_source'] === 'manual'): ?>
-                                    <span class="badge host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
+                                    <span class="badge reservation-status"><?= $lang['host_action_manual_badge'] ?></span>
                                 <?php endif; ?>
                                 <?php if ($payment['status'] === 'cancelled'): ?>
-                                    <span class="badge host-booking-status" data-status="cancelled"><?= $lang['booking_status_cancelled'] ?></span>
+                                    <span class="badge reservation-status" data-status="cancelled"><?= $lang['booking_status_cancelled'] ?></span>
                                 <?php endif; ?>
                             </div>
                         </header>

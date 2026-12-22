@@ -117,16 +117,6 @@
     padding-block-start: 12px;
     border-top: 1px solid var(--line);
 }
-/* Use the booking status to pick a badge color in each theme. */
-.host-booking-status { background: var(--soft); }
-.host-booking-status[data-status="confirmed"] { color: #237344; background: #e5f4eb; }
-.host-booking-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
-.host-booking-status[data-status="completed"] { color: #234e84; background: #e3efff; }
-.host-booking-status[data-status="pending"] { color: #7a4d0a; background: #fff0d8; }
-[data-theme="dark"] .host-booking-status[data-status="confirmed"] { color: #a9e3bd; background: #20392a; }
-[data-theme="dark"] .host-booking-status[data-status="ongoing"] { color: #ead9ff; background: #3d2b57; }
-[data-theme="dark"] .host-booking-status[data-status="completed"] { color: #cee2ff; background: #283d56; }
-[data-theme="dark"] .host-booking-status[data-status="pending"] { color: #f4cf8d; background: #42321e; }
 .host-latest {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 12px;

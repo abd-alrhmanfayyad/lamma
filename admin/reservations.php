@@ -87,7 +87,7 @@ require __DIR__ . '/../includes/layout/header.php';
                                 <?= $lang['booking_total'] ?>: <bdi><?= displayAmount($row['total_price']) ?></bdi> <?= $lang['jod'] ?><br>
                                 <?= $lang['payment_net_amount'] ?>: <bdi><?= displayAmount($row['paid_amount']) ?></bdi> <?= $lang['jod'] ?>
                             </td>
-                            <td data-label="<?= escapeHtml($lang['admin_booking_status']) ?>"><span class="badge admin-status" data-status="<?= $row['status'] ?>"><?= $lang['booking_status_' . $row['status']] ?></span></td>
+                            <td data-label="<?= escapeHtml($lang['admin_booking_status']) ?>"><span class="badge reservation-status" data-status="<?= $row['status'] ?>"><?= $lang['booking_status_' . $row['status']] ?></span></td>
                             <td data-label="<?= escapeHtml($lang['admin_booking_actions']) ?>">
                                 <?php if (in_array($row['status'], ['pending', 'confirmed'], true)): ?>
                                     <form method="post" action="<?= escapeHtml($listUrl($filter, $page)) ?>"

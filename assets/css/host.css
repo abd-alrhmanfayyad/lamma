@@ -150,6 +150,9 @@
 .pending { color: #76450a; background: #fff0cc; }
 .approved { color: #07563f; background: #d8f6e9; }
 .rejected { color: #95271b; background: #ffe5e1; }
+[data-theme="dark"] .status.pending { color: #f4cf8d; background: #42321e; }
+[data-theme="dark"] .status.approved { color: #a9e3bd; background: #20392a; }
+[data-theme="dark"] .status.rejected { color: #ffc0b8; background: #542d29; }
 
 /* Admin listing review */
 .review-layout { grid-template-columns: minmax(0, 1fr) minmax(225px, 28%); gap: 28px; margin-top: 24px; }

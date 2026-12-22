@@ -27,9 +27,9 @@
                 </div>
                 <div class="host-booking-badges d-flex flex-wrap">
                     <?php if ($row['booking_source'] === 'manual'): ?>
-                        <span class="badge host-booking-status"><?= $lang['host_action_manual_badge'] ?></span>
+                        <span class="badge reservation-status"><?= $lang['host_action_manual_badge'] ?></span>
                     <?php endif; ?>
-                    <span class="badge host-booking-status" data-status="<?= escapeHtml($row['status']) ?>"><?= $lang['booking_status_' . $row['status']] ?></span>
+                    <span class="badge reservation-status" data-status="<?= escapeHtml($row['status']) ?>"><?= $lang['booking_status_' . $row['status']] ?></span>
                 </div>
             </header>
             <dl>

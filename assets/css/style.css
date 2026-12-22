@@ -57,6 +57,18 @@ a { color: inherit; text-decoration: none; }
     overflow-wrap: inherit;
 }
 .badge { line-height: inherit; white-space: normal; text-align: inherit; }
+/* Booking status colors for the guest, host and admin pages. */
+.reservation-status { color: var(--text); background: var(--soft); }
+.reservation-status[data-status="pending"] { color: #7a4d0a; background: #fff0d8; }
+.reservation-status[data-status="confirmed"] { color: #237344; background: #e5f4eb; }
+.reservation-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
+.reservation-status[data-status="completed"] { color: #234e84; background: #e3efff; }
+.reservation-status[data-status="cancelled"] { color: #95271b; background: #ffe5e1; }
+[data-theme="dark"] .reservation-status[data-status="pending"] { color: #f4cf8d; background: #42321e; }
+[data-theme="dark"] .reservation-status[data-status="confirmed"] { color: #a9e3bd; background: #20392a; }
+[data-theme="dark"] .reservation-status[data-status="ongoing"] { color: #ead9ff; background: #3d2b57; }
+[data-theme="dark"] .reservation-status[data-status="completed"] { color: #cee2ff; background: #283d56; }
+[data-theme="dark"] .reservation-status[data-status="cancelled"] { color: #ffc0b8; background: #542d29; }
 .alert { --bs-alert-bg: var(--soft); }
 .btn-booking {
     --bs-btn-bg: var(--link);
