@@ -203,11 +203,11 @@ require __DIR__ . '/includes/layout/header.php';
                         </ul>
                     </section>
                 <?php endif; ?>
+                <?php require __DIR__ . '/includes/reviews/property-reviews.php'; ?>
             </div>
 
             <?php require __DIR__ . '/includes/forms/booking-form.php'; ?>
         </div>
-        <?php require __DIR__ . '/includes/reviews/property-reviews.php'; ?>
     <?php endif; ?>
 </main>
 </body>

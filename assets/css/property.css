@@ -61,6 +61,8 @@
     margin-top: 30px;
 }
 .stay-copy section { padding: 0 0 23px; margin-bottom: 23px; border-bottom: 1px solid var(--line); }
+/* The section above already draws the line between them. */
+.stay-copy .rv-section { padding: 0; margin: 0; border: 0; }
 .stay-copy h2, .stay-rates h2 { margin: 0 0 10px; font-size: 24px; }
 .stay-description { margin: 0; color: var(--text); line-height: 1.8; white-space: pre-wrap; }
 .stay-amenities { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
