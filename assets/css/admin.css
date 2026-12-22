@@ -188,3 +188,73 @@
 [data-theme="dark"] .admin-status[data-status="ongoing"] { color: #ead9ff; background: #3d2b57; }
 [data-theme="dark"] .admin-status[data-status="completed"] { color: #cee2ff; background: #283d56; }
 [data-theme="dark"] .admin-status[data-status="pending"] { color: #f4cf8d; background: #42321e; }
+
+/* Admin dashboard only. The red is the same one as the host booking button. */
+.dash-highlight {
+    --bs-card-bg: #c23428;
+    --bs-card-border-color: #c23428;
+    color: #fff;
+}
+.dash-highlight dt { color: inherit; }
+.dash-highlight .metric-icon { background: #ffffff2e; color: #fff; }
+
+.dash-panels {
+    display: grid;
+    grid-template-columns: 3fr 2fr;
+    gap: 14px;
+    margin-block-end: 14px;
+}
+.dash-panel { display: flex; flex-direction: column; padding: 18px; }
+
+/* Every row is a label, then a bar and its number. PHP sets --size as a percentage. */
+.dash-bars { display: grid; gap: 14px; padding: 0; margin: 0; list-style: none; }
+.dash-bars li {
+    display: grid;
+    /* Keep the same room for every number, so all bars have the same full length. */
+    grid-template-columns: minmax(0, 1fr) minmax(2em, auto);
+    align-items: center;
+    gap: 4px 10px;
+}
+.dash-months li { grid-template-columns: minmax(0, 1fr) minmax(5em, auto); }
+.dash-bars bdi { justify-self: end; font-weight: 700; }
+.dash-months bdi, .dash-latest [data-label] bdi { white-space: nowrap; }
+.dash-bars .dash-label { grid-column: 1 / -1; justify-self: start; }
+.dash-bar { display: flex; height: 10px; border-radius: 10px; background: var(--soft); overflow: hidden; }
+.dash-bar span { width: var(--size); border-radius: inherit; background: var(--coral); }
+
+.dash-latest { margin: 0; }
+.dash-latest :is(th, td) { text-align: start; vertical-align: middle; border-top: 1px solid var(--line); }
+.dash-latest th { color: var(--muted); }
+.dash-latest td:first-child { font-weight: 700; }
+/* Break a long status between words, not inside one. */
+.dash-latest .badge { overflow-wrap: normal; }
+
+@media (min-width: 641px) {
+    /* Turn the revenue rows into columns: the number, the bar, then the month. */
+    .dash-months { flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 260px; }
+    .dash-months li {
+        grid-template: auto minmax(0, 1fr) 3em / minmax(0, 1fr);
+        justify-items: center;
+        text-align: center;
+    }
+    .dash-months bdi { order: -1; justify-self: center; }
+    .dash-months .dash-bar { order: 0; align-items: end; width: min(100%, 46px); height: 100%; }
+    .dash-months .dash-bar span { width: 100%; height: var(--size); }
+    .dash-months .dash-label { order: 1; place-self: start center; }
+}
+@media (max-width: 1100px) {
+    .dash-panels { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    /* Show each reservation as two short lines so the page never scrolls sideways. */
+    .dash-latest thead { display: none; }
+    .dash-latest tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 12px;
+        padding-block: 12px;
+        border-top: 1px solid var(--line);
+    }
+    .dash-latest td { padding: 0; border: 0; }
+    .dash-latest [data-label]::before { content: attr(data-label); display: block; color: var(--muted); }
+}

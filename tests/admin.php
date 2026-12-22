@@ -17,6 +17,9 @@ try {
     check($stats->totalReservations() === 0 && $stats->totalCustomers() === 0
         && $stats->revenue() === ['total' => '0.000', 'simulated' => '0.000'], 'empty admin totals');
     check($stats->occupancyRate($today) === 0.0, 'zero occupancy without properties');
+    check($stats->monthlyRevenue($today) === ['2026-09' => '0.000', '2026-10' => '0.000', '2026-11' => '0.000',
+        '2026-12' => '0.000', '2027-01' => '0.000', '2027-02' => '0.000'], 'six empty months across a new year');
+    check($stats->topProperties() === [], 'no booked properties yet');
 
     $addUser = static function (string $role) use ($pdo): int {
         $pdo->prepare("INSERT INTO users (name, email, password_hash, role) VALUES ('Test', ?, 'x', ?)")
@@ -146,6 +149,40 @@ try {
         && $users->changeRole($admin, $guest, '') === 'user_bad_role'
         && $users->findById($guest)['role'] === 'user', 'an unknown role is refused');
     check($users->changeRole($admin, 999999999, 'admin') === 'user_missing', 'a missing user is refused');
+
+    // Use 2030 and 2031 here because the payments above are dated today.
+    $pay = static function (string $amount, string $currency, string $status, string $date) use ($pdo, $returned): void {
+        $pdo->prepare("INSERT INTO payments (reservation_id, amount, currency, payment_method, payment_status, paid_at)
+            VALUES (?, ?, ?, 'cash', ?, ?)")->execute([$returned, $amount, $currency, $status, $date]);
+    };
+    $pay('10', 'JOD', 'paid', '2030-08-31 23:59:59');
+    $pay('20', 'JOD', 'paid', '2030-09-01 00:00:00');
+    $pay('30.500', 'JOD', 'paid', '2031-02-01 00:00:00');
+    $pay('40', 'JOD', 'paid', '2031-02-28 23:59:59');
+    $pay('50', 'JOD', 'paid', '2031-03-01 00:00:00');
+    $pay('60', 'USD', 'paid', '2031-02-10 10:00:00');
+    $pay('70', 'JOD', 'failed', '2031-02-10 10:00:00');
+    $pdo->exec("INSERT INTO payment_adjustments (reservation_id, adjustment_type, amount, payment_method,
+        recorded_at, recorded_by_host_id, attempt_id) VALUES
+        ($returned, 'refund', 5.250, 'cash', '2031-02-20 10:00:00', $owner, REPEAT('c', 32)),
+        ($returned, 'refund', 3.000, 'cash', '2030-12-20 10:00:00', $owner, REPEAT('d', 32))");
+    $months = ['2030-09' => '20.000', '2030-10' => '0.000', '2030-11' => '0.000',
+        '2030-12' => '-3.000', '2031-01' => '0.000', '2031-02' => '65.250'];
+    check($stats->monthlyRevenue(new DateTimeImmutable('2031-02-15')) === $months,
+        'monthly revenue counts paid JOD minus refunds, inside six months only');
+    check($stats->monthlyRevenue(new DateTimeImmutable('2031-02-28 23:59:59')) === $months,
+        'the last day of a month shows the same six months');
+
+    // The first property has three valid bookings, and the second has two after the cancellation above.
+    foreach (['2027-04-01 10:00', '2027-04-02 10:00', '2027-04-03 10:00'] as $start) {
+        $book($hidden, $start, 'confirmed');
+    }
+    $pdo->exec("UPDATE properties SET name_ar = 'الأولى', name_en = 'Top' WHERE id = $inactive");
+    $top = $stats->topProperties();
+    check(array_map(intval(...), array_column($top, 'bookings')) === [4, 3, 2]
+        && $top[0]['name_ar'] === 'الأولى' && $top[0]['name_en'] === 'Top',
+        'most booked first, without cancelled and pending bookings');
+    check(count($stats->topProperties(2)) === 2, 'the number of top properties is limited');
 } finally {
     $pdo->rollBack();
 }

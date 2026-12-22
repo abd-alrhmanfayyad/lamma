@@ -26,6 +26,42 @@ class AdminStats
         return ['total' => (string) $row['total'], 'simulated' => (string) $row['simulated']];
     }
 
+    // Revenue of the last six months, oldest first, like ['2026-12' => '80.500'].
+    public function monthlyRevenue(DateTimeImmutable $today): array
+    {
+        $thisMonth = $today->modify('first day of this month');
+        $statement = $this->pdo->prepare("SELECT DATE_FORMAT(paid_at, '%Y-%m') AS month, SUM(amount) AS total
+            FROM payment_ledger
+            WHERE currency = 'JOD' AND paid_at >= ? AND paid_at < ?
+            GROUP BY month");
+        $statement->execute([
+            $thisMonth->modify('-5 months')->format('Y-m-d'),
+            $thisMonth->modify('+1 month')->format('Y-m-d'),
+        ]);
+        $totals = $statement->fetchAll(PDO::FETCH_KEY_PAIR);
+        $months = [];
+        for ($ago = 5; $ago >= 0; $ago--) {
+            $month = $thisMonth->modify("-$ago months")->format('Y-m');
+            $months[$month] = $totals[$month] ?? '0.000';
+        }
+        return $months;
+    }
+
+    public function topProperties(int $limit = 5): array
+    {
+        $statement = $this->pdo->prepare("SELECT p.name_ar, p.name_en, COUNT(*) AS bookings
+            FROM reservations r
+            JOIN booking_options o ON o.id = r.booking_option_id
+            JOIN properties p ON p.id = o.property_id
+            WHERE r.status IN ('confirmed', 'completed')
+            GROUP BY p.id
+            ORDER BY bookings DESC, p.id
+            LIMIT ?");
+        $statement->bindValue(1, $limit, PDO::PARAM_INT);
+        $statement->execute();
+        return $statement->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function occupancyRate(DateTimeImmutable $today): float
     {
         $properties = $this->activeProperties();
