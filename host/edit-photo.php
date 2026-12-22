@@ -4,7 +4,7 @@
  * @var array $user
  */
 
-require_once __DIR__ . '/../includes/property-edits/property-edit.php';
+require_once __DIR__ . '/../includes/property-edits/edit-setup.php';
 
 header('Cache-Control: private, no-store');
 header('X-Content-Type-Options: nosniff');

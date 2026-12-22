@@ -7,7 +7,7 @@
  */
 
 $allowMissingEditTables = true;
-require_once __DIR__ . '/../includes/property-edits/property-edit.php';
+require_once __DIR__ . '/../includes/property-edits/edit-setup.php';
 
 $states = $editReady ? ['pending', 'edits'] : ['pending'];
 $status = in_array($_GET['status'] ?? '', $states, true) ? $_GET['status'] : null;

@@ -4,7 +4,7 @@
  * @var string $locale
  */
 
-require_once __DIR__ . '/../includes/property-edits/property-edit.php';
+require_once __DIR__ . '/../includes/property-edits/edit-setup.php';
 require_once __DIR__ . '/../classes/properties/Category.php';
 
 $positive = ['options' => ['min_range' => 1]];
