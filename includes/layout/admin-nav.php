@@ -9,11 +9,16 @@ if (!isset($locale)) {
     exit;
 }
 
-$adminPages = ['dashboard.php' => 'admin_nav_dashboard', 'properties.php' => 'admin_nav_review', 'categories.php' => 'admin_nav_categories'];
+$adminPages = [
+    'dashboard.php' => 'admin_nav_dashboard',
+    'properties.php' => 'admin_nav_review',
+    'categories.php' => 'admin_nav_categories',
+    'reservations.php' => 'admin_nav_reservations',
+];
 $adminScript = basename($_SERVER['SCRIPT_NAME']);
 ?>
 <nav class="admin-edit-tabs d-flex flex-wrap" aria-label="<?= $lang['admin_nav_label'] ?>">
-    <?php foreach ($adminPages as $page => $label): ?>
-        <a href="<?= $page ?>?lang=<?= $locale ?>" <?= $adminScript === $page ? 'aria-current="page"' : '' ?>><?= $lang[$label] ?></a>
+    <?php foreach ($adminPages as $navPage => $navLabel): ?>
+        <a href="<?= $navPage ?>?lang=<?= $locale ?>" <?= $adminScript === $navPage ? 'aria-current="page"' : '' ?>><?= $lang[$navLabel] ?></a>
     <?php endforeach; ?>
 </nav>

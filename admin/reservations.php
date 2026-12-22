@@ -1,0 +1,120 @@
+<?php
+/** @var string $locale */
+
+require_once __DIR__ . '/../includes/setup/admin.php';
+require_once __DIR__ . '/../includes/properties/property-display.php';
+require_once __DIR__ . '/../classes/admin/AdminReservation.php';
+
+$lang = array_merge($lang, require __DIR__ . "/../languages/booking_$locale.php",
+    require __DIR__ . "/../languages/reservations_$locale.php");
+$bookings = new AdminReservation($pdo);
+$clock = Property::bookingClock();
+$filter = $_GET['filter'] ?? 'all';
+if (!in_array($filter, AdminReservation::FILTERS, true)) {
+    $filter = 'all';
+}
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+$listUrl = static fn (string $filter, int $page = 1): string => 'reservations.php?' .
+    http_build_query(['filter' => $filter, 'page' => $page, 'lang' => $locale]);
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $reservationId = filter_input(INPUT_POST, 'reservation_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    $noticeKey = 'admin_booking_unavailable';
+    try {
+        if ($reservationId && $bookings->cancel($reservationId, (int) $user['id'], $clock)) {
+            $noticeKey = 'admin_booking_cancelled';
+        }
+    } catch (PDOException $exception) {
+        error_log($exception->getMessage());
+    }
+    $_SESSION['admin_booking_notice'] = $noticeKey;
+    header('Location: ' . $listUrl($filter, $page), true, 303);
+    exit;
+}
+
+$notice = $_SESSION['admin_booking_notice'] ?? null;
+unset($_SESSION['admin_booking_notice']);
+$pageCount = max(1, (int) ceil($bookings->count($filter, $clock) / AdminReservation::PAGE_SIZE));
+$page = min($page, $pageCount);
+$rows = $bookings->getPage($filter, $clock, $page);
+$adminEditsPage = true;
+$filters = ['filter' => $filter, 'page' => $page];
+$pageTitle = $lang['admin_booking_title'];
+require __DIR__ . '/../includes/layout/header.php';
+?>
+<main class="host-page admin-review">
+    <h1><?= $pageTitle ?></h1>
+    <?php require __DIR__ . '/../includes/layout/admin-nav.php'; ?>
+    <?php if ($notice): ?>
+        <p class="alert notice" role="<?= $notice === 'admin_booking_cancelled' ? 'status' : 'alert' ?>"><?= $lang[$notice] ?></p>
+    <?php endif; ?>
+    <nav class="admin-edit-tabs d-flex flex-wrap" aria-label="<?= $lang['reservation_filters'] ?>">
+        <?php foreach (AdminReservation::FILTERS as $tab): ?>
+            <a href="<?= escapeHtml($listUrl($tab)) ?>" <?= $filter === $tab ? 'aria-current="page"' : '' ?>>
+                <?= $lang[$tab === 'all' ? 'reservation_filter_all' : 'booking_status_' . $tab] ?>
+            </a>
+        <?php endforeach; ?>
+    </nav>
+
+    <?php if (!$rows): ?>
+        <p class="muted"><?= $lang['reservation_empty'] ?></p>
+    <?php else: ?>
+        <div class="admin-table">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th scope="col"><?= $lang['admin_booking_number'] ?></th>
+                        <th scope="col"><?= $lang['admin_booking_guest'] ?></th>
+                        <th scope="col"><?= $lang['admin_booking_property'] ?></th>
+                        <th scope="col"><?= $lang['admin_booking_dates'] ?></th>
+                        <th scope="col"><?= $lang['admin_booking_amounts'] ?></th>
+                        <th scope="col"><?= $lang['admin_booking_status'] ?></th>
+                        <th scope="col"><?= $lang['admin_booking_actions'] ?></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php foreach ($rows as $row): ?>
+                        <?php $id = (int) $row['id']; ?>
+                        <tr>
+                            <td><bdi>#<?= $id ?></bdi></td>
+                            <td><bdi><?= escapeHtml((string) $row['guest_name']) ?></bdi></td>
+                            <td><bdi><?= escapeHtml($row["name_$locale"]) ?></bdi></td>
+                            <td class="admin-nowrap">
+                                <?= $lang[$row['booking_type']] ?><br>
+                                <?= $lang['check_in'] ?>: <bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi><br>
+                                <?= $lang['check_out'] ?>: <bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi>
+                            </td>
+                            <td class="admin-nowrap">
+                                <?= $lang['booking_total'] ?>: <bdi><?= displayAmount($row['total_price']) ?></bdi> <?= $lang['jod'] ?><br>
+                                <?= $lang['payment_net_amount'] ?>: <bdi><?= displayAmount($row['paid_amount']) ?></bdi> <?= $lang['jod'] ?>
+                            </td>
+                            <td><span class="badge admin-status" data-status="<?= $row['status'] ?>"><?= $lang['booking_status_' . $row['status']] ?></span></td>
+                            <td>
+                                <?php if (in_array($row['status'], ['pending', 'confirmed'], true)): ?>
+                                    <form method="post" action="<?= escapeHtml($listUrl($filter, $page)) ?>"
+                                          data-confirm="<?= escapeHtml(sprintf($lang['admin_booking_confirm_cancel'], $id)) ?>"
+                                          onsubmit="return confirm(this.dataset.confirm)">
+                                        <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                                        <input type="hidden" name="reservation_id" value="<?= $id ?>">
+                                        <button class="admin-delete"
+                                                aria-label="<?= escapeHtml($lang['admin_booking_cancel'] . ' #' . $id) ?>"><?= $lang['admin_booking_cancel'] ?></button>
+                                    </form>
+                                <?php endif; ?>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    <?php endif; ?>
+
+    <?php if ($pageCount > 1): ?>
+        <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_pages'] ?>">
+            <?php if ($page > 1): ?><a class="edit-link" href="<?= escapeHtml($listUrl($filter, $page - 1)) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
+            <bdi><?= $page ?> / <?= $pageCount ?></bdi>
+            <?php if ($page < $pageCount): ?><a class="edit-link" href="<?= escapeHtml($listUrl($filter, $page + 1)) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
+        </nav>
+    <?php endif; ?>
+</main>
+</body>
+</html>

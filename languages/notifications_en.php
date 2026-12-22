@@ -41,7 +41,7 @@ return [
         // Guests and hosts see different messages for the same confirmed booking.
         'booking_confirmed' => 'Your booking is confirmed',
         'booking_received' => 'A new booking is confirmed',
-        'booking_cancelled' => 'The host cancelled your booking',
+        'booking_cancelled' => 'Your booking was cancelled',
         'payment_recorded' => 'The host recorded a payment',
         'payment_adjusted' => 'The host updated your payment history',
         'listing_submitted' => 'A new listing is awaiting review',

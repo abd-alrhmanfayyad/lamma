@@ -41,7 +41,7 @@ return [
     'events' => [
         'booking_confirmed' => 'تم تأكيد حجزك',
         'booking_received' => 'تم تأكيد حجز جديد عندك',
-        'booking_cancelled' => 'المضيف ألغى حجزك',
+        'booking_cancelled' => 'تم إلغاء حجزك',
         'payment_recorded' => 'المضيف سجّل دفعة على حجزك',
         'payment_adjusted' => 'المضيف حدّث سجل دفعات حجزك',
         'listing_submitted' => 'في عقار جديد بانتظار المراجعة',

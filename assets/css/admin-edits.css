@@ -173,5 +173,17 @@
     white-space: normal;
     overflow-wrap: normal;
 }
+.admin-table .admin-nowrap { white-space: nowrap; }
 .admin-table td:last-child > * { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .admin-delete { color: var(--link); min-height: 44px; }
+
+/* Reservation status badges, same color pairs as the host pages. */
+.admin-status { color: var(--text); background: var(--soft); }
+.admin-status[data-status="confirmed"] { color: #237344; background: #e5f4eb; }
+.admin-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
+.admin-status[data-status="completed"] { color: #234e84; background: #e3efff; }
+.admin-status[data-status="pending"] { color: #7a4d0a; background: #fff0d8; }
+[data-theme="dark"] .admin-status[data-status="confirmed"] { color: #a9e3bd; background: #20392a; }
+[data-theme="dark"] .admin-status[data-status="ongoing"] { color: #ead9ff; background: #3d2b57; }
+[data-theme="dark"] .admin-status[data-status="completed"] { color: #cee2ff; background: #283d56; }
+[data-theme="dark"] .admin-status[data-status="pending"] { color: #f4cf8d; background: #42321e; }

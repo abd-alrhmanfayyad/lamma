@@ -4,6 +4,7 @@ if (PHP_SAPI !== 'cli' || !isset($pdo)) {
     exit;
 }
 
+require_once __DIR__ . '/../classes/admin/AdminReservation.php';
 require_once __DIR__ . '/../classes/admin/AdminStats.php';
 require_once __DIR__ . '/../classes/properties/Category.php';
 
@@ -92,6 +93,40 @@ try {
     check($categories->delete(1) === 'category_in_use' && $categories->find(1) !== null,
         'a category in use cannot be deleted');
     check($categories->delete($tents) === null && $categories->find($tents) === null, 'unused category is deleted');
+
+    $admin = $addUser('admin');
+    $guest = $addUser('user');
+    $upcoming = $book($day, '2027-02-20 10:00', 'confirmed');
+    $pdo->exec("UPDATE reservations SET user_id = $guest WHERE id = $upcoming");
+    $bookings = new AdminReservation($pdo);
+    $clock = new DateTimeImmutable('2027-02-15 12:00');
+    // Nine bookings from above plus this one. Confirmed and upcoming: Feb 20, Feb 28 and Mar 1.
+    check($bookings->count('all', $clock) === 10 && $bookings->count('confirmed', $clock) === 3
+        && $bookings->count('completed', $clock) === 5, 'admin booking counts by displayed status');
+    $confirmed = $bookings->getPage('confirmed', $clock, 1);
+    check(count($confirmed) === 3 && array_unique(array_column($confirmed, 'status')) === ['confirmed']
+        && (int) $confirmed[0]['id'] === $upcoming, 'status filter returns only that status, newest first');
+    check(count($bookings->getPage('all', $clock, 1)) === 10 && $bookings->getPage('all', $clock, 2) === [],
+        'one page of bookings leaves page two empty');
+    // 30 paid minus the 4 refunded.
+    $all = array_column($bookings->getPage('all', $clock, 1), null, 'id');
+    check($all[$paid]['paid_amount'] === '26.000' && $all[$upcoming]['guest_name'] === 'Test',
+        'admin list shows the net paid amount and the guest name');
+
+    $column = static fn (string $sql): array => $pdo->query($sql)->fetchAll(PDO::FETCH_COLUMN);
+    check($bookings->cancel($upcoming, $admin, $clock), 'admin cancels an upcoming booking');
+    check($pdo->query("SELECT status, cancelled_by_host_id, cancellation_reason, cancelled_at
+        FROM reservations WHERE id = $upcoming")->fetch(PDO::FETCH_NUM)
+        == ['cancelled', $admin, 'other', '2027-02-15 12:00:00'], 'admin cancellation is stored');
+    check(!$bookings->cancel($upcoming, $admin, $clock), 'a second admin cancel is refused');
+    check(!$bookings->cancel($paid, $admin, $clock) && !$bookings->cancel(999999999, $admin, $clock),
+        'a past booking and a missing booking cannot be cancelled');
+    check($column("SELECT event_key FROM notifications WHERE user_id = $guest AND type = 'booking_cancelled'")
+        === ["booking_cancelled:$upcoming"], 'the guest is told exactly once');
+    $manual = (int) $confirmed[1]['id'];
+    check($bookings->cancel($manual, $admin, $clock)
+        && $column("SELECT id FROM notifications WHERE subject_id = $manual AND type = 'booking_cancelled'") === [],
+        'a booking without a guest account is cancelled without a notification');
 } finally {
     $pdo->rollBack();
 }
