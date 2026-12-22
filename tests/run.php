@@ -36,6 +36,9 @@ try {
         require __DIR__ . '/admin.php';
     })($server);
     (static function (PDO $pdo): void {
+        require __DIR__ . '/profile.php';
+    })($server);
+    (static function (PDO $pdo): void {
         require __DIR__ . '/reservations.php';
     })($server);
     (static function (PDO $testConnection): void {

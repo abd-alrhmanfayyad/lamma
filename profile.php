@@ -10,7 +10,20 @@ if ($user === null) {
 }
 
 $error = null;
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+$profileError = null;
+// The profile form starts with the saved values and keeps the typed ones after an error.
+$name = $user['name'];
+$phone = $user['phone'] ?? '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && formField('action') === 'profile') {
+    $name = trim(formField('name'));
+    $phone = trim(formField('phone'));
+    $profileError = $auth->updateProfile((int) $user['id'], $name, $phone);
+    if ($profileError === null) {
+        $_SESSION['profile_saved'] = true;
+        header('Location: profile.php', true, 303);
+        exit;
+    }
+} elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = $auth->changePassword(formField('current_password'), formField('new_password'), formField('confirm_password'));
     if ($error === null) {
         $_SESSION['password_changed'] = true;
@@ -27,6 +40,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 // Show the success message once, on the first request after the redirect.
 $passwordChanged = $_SESSION['password_changed'] ?? false;
 unset($_SESSION['password_changed']);
+$profileSaved = $_SESSION['profile_saved'] ?? false;
+unset($_SESSION['profile_saved']);
 // Highlight the field that needs fixing after the server checks the password.
 $invalidField = match ($error) {
     'incorrect_current_password' => 'current_password',
@@ -57,10 +72,43 @@ require __DIR__ . '/includes/layout/header.php';
             <dl class="profile-details">
                 <dt><?= escapeHtml($lang['email']) ?></dt>
                 <dd><bdi><?= escapeHtml($user['email']) ?></bdi></dd>
+                <?php if (!empty($user['phone'])): ?>
+                    <dt><?= escapeHtml($lang['phone']) ?></dt>
+                    <dd><bdi dir="ltr"><?= escapeHtml($user['phone']) ?></bdi></dd>
+                <?php endif; ?>
             </dl>
             <form method="post" action="logout.php">
                 <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                 <button type="submit" class="profile-logout"><?= escapeHtml($lang['logout']) ?></button>
+            </form>
+        </section>
+
+        <section class="profile-card card" aria-labelledby="profile-edit">
+            <h2 id="profile-edit"><?= escapeHtml($lang['edit_profile']) ?></h2>
+            <?php if ($profileSaved): ?>
+                <p class="profile-success d-flex align-items-center gap-2" role="status">
+                    <?php icon('check'); ?> <?= escapeHtml($lang['profile_saved']) ?>
+                </p>
+            <?php endif; ?>
+            <?php if ($profileError !== null): ?>
+                <p role="alert" data-error-field="<?= $profileError === 'bad_name' ? 'name' : 'phone' ?>"><?= escapeHtml($lang[$profileError]) ?></p>
+            <?php endif; ?>
+
+            <form method="post" action="profile.php">
+                <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                <input type="hidden" name="action" value="profile">
+                <div class="profile-field">
+                    <label for="name"><?= escapeHtml($lang['name']) ?></label>
+                    <input class="form-control" type="text" id="name" name="name" value="<?= escapeHtml($name) ?>"
+                           required maxlength="100" autocomplete="name" dir="auto">
+                </div>
+                <div class="profile-field">
+                    <label for="phone"><?= escapeHtml($lang['phone']) ?></label>
+                    <input class="form-control" type="tel" id="phone" name="phone" value="<?= escapeHtml($phone) ?>"
+                           maxlength="20" autocomplete="tel" dir="ltr" aria-describedby="phone-hint">
+                    <small id="phone-hint"><?= escapeHtml($lang['phone_optional']) ?></small>
+                </div>
+                <button type="submit" class="profile-submit"><?= escapeHtml($lang['save_profile']) ?></button>
             </form>
         </section>
 
@@ -78,6 +126,7 @@ require __DIR__ . '/includes/layout/header.php';
 
             <form method="post" action="profile.php">
                 <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                <input type="hidden" name="action" value="password">
                 <?php foreach ($passwordFields as $field => [$label, $autocomplete]): ?>
                     <div class="profile-password">
                         <label id="<?= $field ?>_label" for="<?= $field ?>"><?= escapeHtml($lang[$label]) ?></label>

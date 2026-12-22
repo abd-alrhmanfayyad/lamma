@@ -44,14 +44,18 @@
 .profile-identity { gap: 12px; }
 .profile-identity .avatar { flex-shrink: 0; }
 .profile-details { margin: 18px 0; }
-.profile-details dt, .profile-note, .profile-password small { color: var(--muted); }
+.profile-details dt, .profile-note, .profile-password small, .profile-field small { color: var(--muted); }
 .profile-details dd { margin: 2px 0 0; font-weight: 700; }
 .profile-note { margin: 6px 0 18px; }
-.profile-password { margin-block: 14px; }
-.profile-password label { display: block; margin-block-end: 5px; font-weight: 700; }
-.profile-password small { display: block; margin-block-start: 5px; }
+.profile-password, .profile-field { margin-block: 14px; }
+.profile-password label, .profile-field label { display: block; margin-block-end: 5px; font-weight: 700; }
+.profile-password small, .profile-field small { display: block; margin-block-start: 5px; }
 .profile-password-control {
     grid-template-columns: minmax(0, 1fr);
+}
+.profile-field input {
+    min-height: 44px;
+    padding: 8px 12px;
 }
 .profile-password input {
     grid-area: 1 / 1;
@@ -96,6 +100,10 @@
     scroll-margin-block: 16px;
 }
 [data-theme="dark"] .profile-success { border-color: #85c59b; background: #21392b; color: #b9edca; }
+/* Desktop: the identity card sits beside the two forms. */
+@media (min-width: 681px) {
+    .profile-layout > :first-child { grid-row: span 2; }
+}
 @media (max-width: 680px) {
     .profile-layout { grid-template-columns: minmax(0, 1fr); }
     .profile-submit { width: 100%; }

@@ -43,6 +43,19 @@ class Auth
         return null;
     }
 
+    public function updateProfile(int $id, string $name, string $phone): ?string
+    {
+        if (!mb_check_encoding($name, 'UTF-8') || $name === '' || mb_strlen($name, 'UTF-8') > 100) {
+            return 'bad_name';
+        }
+        if ($phone !== '' && !preg_match('/\A\+?[0-9 ]{7,20}\z/', $phone)) {
+            return 'bad_phone';
+        }
+
+        $this->users->updateProfile($id, $name, $phone === '' ? null : $phone);
+        return null;
+    }
+
     public function changePassword(string $currentPassword, string $password, string $confirm): ?string
     {
         $id = $_SESSION['user_id'] ?? null;

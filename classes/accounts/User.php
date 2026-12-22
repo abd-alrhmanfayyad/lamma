@@ -41,10 +41,16 @@ class User
     {
         // Reload permissions on each request so changes take effect during an active session.
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, email, role, can_list_properties, session_version FROM users WHERE id = ?'
+            'SELECT id, name, email, phone, role, can_list_properties, session_version FROM users WHERE id = ?'
         );
         $stmt->execute([$id]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    public function updateProfile(int $id, string $name, ?string $phone): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE users SET name = ?, phone = ? WHERE id = ?');
+        $stmt->execute([$name, $phone, $id]);
     }
 
     // Only the password form needs the hash for an already signed-in user.
