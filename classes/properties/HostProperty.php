@@ -80,6 +80,7 @@ class HostProperty
         if ($stmt->rowCount() > 0) {
             return true;
         }
+        // MySQL also reports zero changed rows when the value was already correct.
         $stmt = $this->pdo->prepare('SELECT 1 FROM properties WHERE id = ? AND owner_id = ? AND booking_window_days = ?');
         $stmt->execute([$id, $ownerId, $days]);
         return (bool) $stmt->fetchColumn();
@@ -210,6 +211,7 @@ class HostProperty
                 $writer->forAdmins('listing_submitted', (string) $propertyId, $propertyId);
             } else {
                 $version = $listingReview->getDetails($propertyId)['version'] ?? null;
+                // Saving an unchanged form should not send another review request.
                 if ($version !== null && $version !== $previousVersion) {
                     $writer->forAdmins('listing_resubmitted', "$propertyId:$version", $propertyId);
                 }

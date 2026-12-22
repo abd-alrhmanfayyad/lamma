@@ -21,6 +21,7 @@ $stays = [
 $reservations = [];
 foreach ($stays as $index => [$property, $number, $day, $guests]) {
     $n = $index + 1;
+    // Row order sets each booking's status and its key in reviews.php.
     $status = match (true) {
         $n <= 27 => 'completed',
         $n <= 31 => 'confirmed',
@@ -30,6 +31,7 @@ foreach ($stays as $index => [$property, $number, $day, $guests]) {
         default => 'expired',
     };
     $guest = $number ? sprintf('guest%02d', $number) : null;
+    // The two cabins only offer overnight stays.
     $type = in_array($property, ['sindian', 'dabab'], true) || $day === null || $n % 2 === 0
         ? 'overnight' : 'day_use';
     $payment = match (true) {

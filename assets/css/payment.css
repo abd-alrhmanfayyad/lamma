@@ -38,10 +38,12 @@
     border-radius: 10px;
     cursor: pointer;
 }
+/* Highlight the entire payment option when selected. */
 .payment-option:has(:checked) { background: var(--soft); border-color: var(--link); }
 .payment-option input { margin: 0; accent-color: var(--link); }
 .payment-option strong { margin-inline-start: auto; }
 .payment-notice { --bs-alert-padding-y: 10px; --bs-alert-padding-x: 12px; --bs-alert-border-radius: 8px; margin-bottom: 1em; }
+/* Keep the timer width steady as the digits change. */
 [data-countdown] { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--link); }
 .payment-actions button {
     --bs-btn-padding-x: 10px;

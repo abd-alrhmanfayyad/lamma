@@ -5,6 +5,7 @@ return [
     'host_property_unavailable' => 'هذا المكان غير متاح.',
     'host_no_booking_options' => 'لا توجد خيارات حجز مفعّلة لهذا المكان.',
     'host_month_names' => 'كانون الثاني|شباط|آذار|نيسان|أيار|حزيران|تموز|آب|أيلول|تشرين الأول|تشرين الثاني|كانون الأول',
+    // Keep Monday first so the weekday labels line up with the calendar.
     'host_weekdays' => 'إثن|ثلا|أرب|خمي|جمع|سبت|أحد',
     'host_previous_month' => 'الشهر السابق',
     'host_next_month' => 'الشهر التالي',
@@ -47,6 +48,7 @@ return [
     'host_refund_partial' => 'استرداد جزئي',
     'host_refund_partial_amount' => 'مبلغ الاسترداد الجزئي بالدينار',
     'host_refund_amount' => 'المبلغ المُعاد للضيف',
+    // This form records money the host has already returned.
     'host_refund_help' => 'رجّع المبلغ للضيف خارج لَمّة أول، وبعدين سجّل هون قديش رجّعت.',
     'host_refund_confirm_check' => 'بأكّد إني رجّعت هالمبلغ للضيف فعلياً.',
     'host_refund_amount_limit' => 'مبلغ الاسترداد غير صالح. أدخل مبلغاً أكبر من صفر ولا يتجاوز %s %s.',
@@ -82,6 +84,7 @@ return [
     'host_cancel_failed' => 'ما قدرنا نحفظ الإلغاء. جرّب مرة ثانية.',
     'host_cancel_at' => 'وقت الإلغاء (بتوقيت عمّان)',
     'host_cancel_by' => 'ألغاه',
+    // The earnings filter uses the check-in date, even if the guest paid earlier.
     'host_earnings_filter_basis' => 'تُصفّى الإجماليات وسجل الدفعات حسب تاريخ دخول الحجز. التواريخ والأوقات بتوقيت عمّان.',
     'host_period' => 'الفترة',
     'host_period_all' => 'كل الفترات',

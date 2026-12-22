@@ -12,6 +12,7 @@ header('Cross-Origin-Resource-Policy: same-origin');
 session_write_close();
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 try {
+    // Resolve the photo through the signed-in account before reading any bytes.
     $file = $id ? editPhotos($pdo)->findForUser($id, (int) $user['id']) : null;
     $stream = $file ? @fopen($file['path'], 'rb') : false;
 } catch (Throwable $error) {

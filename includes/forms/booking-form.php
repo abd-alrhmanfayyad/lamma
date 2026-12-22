@@ -25,6 +25,7 @@ if (!isset($booking)) {
 <aside id="booking" class="stay-rates card" aria-labelledby="stay-rate-heading">
     <?php if ($summary): ?>
         <?php
+        // The payment window can end before the reservation status updates.
         $remaining = $summary['status'] === 'pending' ? Reservation::secondsRemaining($summary) : 0;
         $status = $summary['status'] === 'pending' && $remaining === 0 ? 'expired' : $summary['status'];
         $showReceipt = in_array($status, ['confirmed', 'ongoing', 'completed'], true);
@@ -32,6 +33,7 @@ if (!isset($booking)) {
         <h2 id="stay-rate-heading"><?= $lang['booking_summary'] ?> <bdi>#<?= (int) $summary['id'] ?></bdi></h2>
         <p class="stay-status" id="booking-status"><?= $lang['booking_status_' . $status] ?></p>
         <dl class="stay-booking-details">
+<?php /* Show the original name or city only if it has changed. */ ?>
             <?php foreach (['name' => 'place_name', 'city' => 'city'] as $field => $label): ?>
                 <?php $key = "{$field}_$locale"; ?>
                 <?php $historicValue = $summary[$key] ?? $place[$key]; ?>
@@ -80,6 +82,7 @@ if (!isset($booking)) {
             <p class="stay-muted"><?= $lang['no_rates'] ?></p>
         <?php else: ?>
             <?php
+            // If the requested rate disappeared, let the guest choose a replacement.
             $selected = $requestedOption ?? ($quoteTypeRemoved ? null : $options[0]);
             $depositPercentage = displayAmount($place['deposit_percentage']);
             $rateTime = static fn (string $time): string => str_ends_with($time, ':00') ? substr($time, 0, 5) : $time;
@@ -91,6 +94,7 @@ if (!isset($booking)) {
                     <legend class="stay-field-label"><?= $lang['booking_type'] ?></legend>
                     <?php foreach ($options as $option): ?>
                         <?php $overnight = $option['booking_type'] === 'overnight'; ?>
+<?php /* Each rate needs its own token to catch changes before booking. */ ?>
                         <input type="hidden" name="quote[<?= escapeHtml($option['booking_type']) ?>]"
                                value="<?= escapeHtml(Reservation::quoteToken($place, $option, $quoteKey)) ?>">
                         <label class="stay-rate">

@@ -13,9 +13,11 @@ class HostCalendar
     {
         $id = (int) $place['id'];
         $monthEnd = $month->modify('first day of next month');
+        // The last night of this month can end in the next one.
         $end = $monthEnd->modify('+1 day')->format('Y-m-d H:i:s');
         $start = $month->format('Y-m-d H:i:s');
         $conflicts = $this->availability->availabilityConflicts($id, $start, $end, $clock);
+        // The preview can remove a manual block, but it cannot remove a booking.
         $withoutBlocks = $conflicts;
         $withoutBlocks['ranges'] = array_values(array_filter($conflicts['ranges'], static fn ($row) => $row['status'] !== 'blocked'));
         $blocks = $this->actions->closures($ownerId, $id, $start, $end);

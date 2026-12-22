@@ -133,6 +133,7 @@ function initializeHero(carousel) {
         const dx = event.clientX - gesture.x;
         const dy = event.clientY - gesture.y;
         gesture = null;
+        // Only a clear horizontal swipe should change the slide.
         if (Math.abs(dx) >= 45 && Math.abs(dx) > Math.abs(dy) * 1.25) {
             show(requested + (dx < 0 ? direction : -direction), true);
         } else {
@@ -255,6 +256,7 @@ function initializeDestinations(form) {
             return;
         }
         const results = catalog.filter(item => item.keys.some(key => key.includes(query)));
+        // Rank exact matches first, then prefixes, then matches inside a name.
         const rank = item => item.keys.includes(query) ? 0 : item.keys.some(key => key.startsWith(query)) ? 1 : 2;
         results.sort((a, b) => rank(a) - rank(b));
         addGroup(list.dataset.cities, results.filter(item => !item.id));
@@ -297,6 +299,7 @@ function initializeDestinations(form) {
 
     function choose(item) {
         close();
+        // Open a property directly and use the search form for cities.
         if (item.id) {
             if (!form.reportValidity()) return;
             const params = new URLSearchParams(new FormData(form));

@@ -16,6 +16,7 @@ class PropertyEditHistory
         )->fetchColumn() === 4;
     }
 
+    // Only show requests filed by the current owner.
     public function latestForOwner(int $ownerId): array
     {
         $rows = $this->query(
@@ -73,6 +74,7 @@ class PropertyEditHistory
 
     private function details(int $requestId, int $actorId, ?int $version, bool $admin): ?array
     {
+        // Both views load the same revision, with different access checks.
         $access = $admin ? "AND actor.role = 'admin'" : 'AND r.owner_id = actor.id';
         $details = $this->query(
             "SELECT r.id, r.property_id, r.owner_id, r.status, r.current_version, r.created_at, r.updated_at,

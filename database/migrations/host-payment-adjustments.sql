@@ -3,6 +3,7 @@ SET @lamma_payment_key_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMN
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'payments' AND COLUMN_NAME = 'id');
 SET @lamma_reservation_key_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reservations' AND COLUMN_NAME = 'id');
+-- Corrections point to a specific payment. Refunds belong to the booking.
 SET @lamma_adjustments_ddl = CONCAT('CREATE TABLE IF NOT EXISTS payment_adjustments (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     reservation_id ', @lamma_reservation_key_type, ' NOT NULL,

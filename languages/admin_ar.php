@@ -26,6 +26,7 @@ return [
     'admin_review_edits' => 'طلبات التعديل',
     'admin_edit_queue_empty' => 'ما في طلبات تعديل قيد المراجعة حالياً.',
     'admin_open_edit' => 'مراجعة طلب التعديل',
+    // Keep the request number separate from the version number.
     'admin_edit_number' => 'طلب رقم %d',
     'admin_edit_version' => 'النسخة %d',
     'admin_edits_unavailable' => 'طلبات التعديل غير متاحة حالياً.',
@@ -47,6 +48,7 @@ return [
     'admin_edit_status_rejected' => 'مرفوض',
     'admin_edit_status_withdrawn' => 'المضيف سحب الطلب',
     'admin_edit_closed_at' => 'أُغلق بتاريخ',
+    // Approval publishes every change in the version under review.
     'admin_edit_confirm_publish' => 'راجعت هاي النسخة وبوافق على نشر كل تعديلاتها فوراً.',
     'admin_edit_approve' => 'قبول ونشر التعديلات',
     'admin_edit_reject' => 'رفض طلب التعديل',

@@ -17,6 +17,7 @@ class ReservationProperty
         if (!self::installed($pdo)) {
             return ['p.name_ar, p.name_en, p.city_ar, p.city_en', ''];
         }
+        // Fall back per booking while older rows are being backfilled.
         return [
             'COALESCE(s.name_ar, p.name_ar) AS name_ar, COALESCE(s.name_en, p.name_en) AS name_en,
              COALESCE(s.city_ar, p.city_ar) AS city_ar, COALESCE(s.city_en, p.city_en) AS city_en',

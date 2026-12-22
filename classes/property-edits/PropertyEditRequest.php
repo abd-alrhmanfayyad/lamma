@@ -90,6 +90,7 @@ class PropertyEditRequest
                 return 'no_changes';
             }
 
+            // Append a revision so the previous proposal stays in the history.
             $version = $expectedVersion + 1;
             $this->insertRevision($requestId, $version, $snapshot);
             $this->applyUploads($requestId, $this->uploadIds($snapshot));
@@ -151,6 +152,7 @@ class PropertyEditRequest
             }
             $details = (new PropertyEditHistory($this->pdo))->getForAdmin($requestId, $adminId, $expectedVersion);
             $published = $this->publishedSnapshot($place);
+            // The listing itself might have changed since the first proposal.
             if (!$details || !PropertyEditSnapshot::matches($details['base_snapshot'], $published)) {
                 return 'review_changed';
             }
@@ -259,6 +261,7 @@ class PropertyEditRequest
             }
         }
 
+        // Older listings with extra photos can keep them without raising the limit.
         if (count($snapshot['photos']) > max(6, count($published['photos']))) {
             return 'invalid_photos';
         }

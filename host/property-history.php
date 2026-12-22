@@ -20,6 +20,7 @@ if (!$published || $requestId === false || $version === false || ($version && !$
 
 $history = $editHistory->getHistoryForOwner($propertyId, $ownerId);
 $selected = $requestId ?? $history[0]['id'] ?? null;
+// A link to an older revision should still show what was submitted then.
 $detail = $selected ? $editHistory->getForOwner($selected, $ownerId, $version) : null;
 if ($selected && (!$detail || (int) $detail['property_id'] !== $propertyId)) {
     http_response_code(404);

@@ -4,6 +4,7 @@ require_once __DIR__ . '/../../classes/favorites/Favorite.php';
 
 function favoriteReturnUrl(string $page, int $propertyId, array $input, string $locale): string
 {
+    // Only carry known text filters into the return URL.
     $filters = array_filter(array_intersect_key($input, array_flip(['category', 'city', 'date', 'type', 'guests'])), 'is_string');
     if ($page === 'property' && in_array($input['from'] ?? null, ['index', 'favorites'], true)) {
         $filters['from'] = $input['from'];
@@ -18,6 +19,7 @@ function favoriteReturnUrl(string $page, int $propertyId, array $input, string $
 function finishFavoriteIntent(PDO $pdo, array $query, int $userId): void
 {
     $intent = activeFavoriteIntent($query);
+    // Clear the request before saving so a refresh cannot replay it.
     unset($_SESSION['favorite_intent']);
     if ($intent === null) {
         return;

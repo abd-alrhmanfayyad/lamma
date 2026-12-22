@@ -32,6 +32,7 @@ if ($propertyId && !in_array($propertyId, array_map('intval', array_column($plac
     http_response_code(404);
     showPageError($lang['host_no_reservations']);
 }
+// A notification can link straight to one booking outside the current filters.
 $reservations = $selected ? [$selected] : $hostReservations->getByOwner($ownerId, $propertyId, $filter, $clock, $page);
 $hasNext = count($reservations) > 20;
 if ($hasNext) {

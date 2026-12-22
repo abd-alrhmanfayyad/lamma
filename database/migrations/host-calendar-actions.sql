@@ -1,3 +1,4 @@
+-- Manual bookings can include guests without an account.
 ALTER TABLE reservations
     ADD COLUMN IF NOT EXISTS booking_source ENUM('online', 'manual') NOT NULL DEFAULT 'online',
     ADD COLUMN IF NOT EXISTS manual_guest_name VARCHAR(120) NULL,
@@ -13,6 +14,7 @@ SET @lamma_expires_default = (SELECT COLUMN_DEFAULT FROM information_schema.COLU
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reservations' AND COLUMN_NAME = 'expires_at');
 SET @lamma_payment_type_default = (SELECT COLUMN_DEFAULT FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reservations' AND COLUMN_NAME = 'payment_type');
+-- A manual booking may have no user ID or payment deadline.
 SET @lamma_calendar_ddl = CONCAT('ALTER TABLE reservations MODIFY COLUMN user_id ', @lamma_user_id_type,
     ' NULL DEFAULT NULL, MODIFY COLUMN expires_at ', @lamma_expires_type,
     ' NULL DEFAULT ', COALESCE(@lamma_expires_default, 'NULL'),
@@ -27,6 +29,7 @@ ALTER TABLE payments
     ADD COLUMN IF NOT EXISTS transfer_reference VARCHAR(120) NULL,
     ADD COLUMN IF NOT EXISTS host_payment_notes VARCHAR(500) NULL;
 
+-- Keep the current default when adding payment methods.
 SET @lamma_payment_method_default = (SELECT COLUMN_DEFAULT FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'payments' AND COLUMN_NAME = 'payment_method');
 SET @lamma_calendar_ddl = CONCAT(

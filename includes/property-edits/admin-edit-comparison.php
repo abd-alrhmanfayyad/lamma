@@ -26,6 +26,7 @@ foreach (['name', 'description', 'city', 'address'] as $field) {
         $basics[] = [$lang[$field] . ' ' . $lang[$language], $left[$key], $right[$key], $language];
     }
 }
+// Compare category IDs even if two categories share a translated name.
 $basics[] = [
     $lang['category'],
     $categories[$left['category_id']] ?? '#' . $left['category_id'],
@@ -88,6 +89,7 @@ $groups[$lang['review_amenities']] = [[
                 <?php
                 [$label, $beforeValue, $afterValue] = $row;
                 $language = $row[3] ?? null;
+                // Use the ID comparison when available, otherwise compare the displayed values.
                 $changed = $row[4] ?? ($beforeValue !== $afterValue);
                 ?>
                 <tbody<?= $changed ? ' class="admin-edit-changed"' : '' ?>>

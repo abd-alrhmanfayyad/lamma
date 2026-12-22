@@ -10,6 +10,7 @@ if (!isset($guestPayments)) {
     <?php foreach ($guestPayments as $guestPayment): ?>
         <?php
         $kind = $guestPayment['entry_type'];
+        // The refund label already tells the guest which way the money moved.
         $historyAmount = $kind === 'refund' ? ltrim($guestPayment['amount'], '-') : $guestPayment['amount'];
         ?>
         <li>

@@ -25,6 +25,7 @@ class Favorite
             }
             throw $error;
         }
+        // Key by property ID so each card can check its own heart.
         return array_fill_keys($stmt->fetchAll(PDO::FETCH_COLUMN), true);
     }
 
@@ -50,6 +51,7 @@ class Favorite
             $visible->execute([$propertyId]);
             $saved = (bool) $visible->fetchColumn();
             if ($saved) {
+                // Saving the same place twice should keep its original position.
                 $stmt = $this->pdo->prepare(
                     'INSERT INTO favorites (user_id, property_id) VALUES (?, ?)
                      ON DUPLICATE KEY UPDATE created_at = created_at'

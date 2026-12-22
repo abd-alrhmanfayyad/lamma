@@ -17,6 +17,7 @@ return [
     'rv_until' => 'Editable until %s (Amman time)',
     'rv_comment' => 'Comment (optional)',
     'rv_hint' => 'Tell us about your stay…',
+    // Reviews show a generic guest label, so remind guests to leave personal details out.
     'rv_privacy' => 'Your review will appear as “Verified guest”. Leave out names, phone numbers and other personal details.',
     'rv_save' => 'Save changes',
     'rv_submit' => 'Submit review',
@@ -34,5 +35,6 @@ return [
     'review_failed' => 'Couldn’t save your review. Try again.',
     'review_sign_in' => 'Sign in to submit your review.',
     'rv_scale' => [1 => 'Terrible', 'Poor', 'Average', 'Very good', 'Excellent'],
+    // Month numbers start at one to match the dates shown on reviews.
     'rv_months' => [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
 ];

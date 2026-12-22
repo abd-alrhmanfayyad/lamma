@@ -9,6 +9,7 @@ if (!isset($favoritePage)) {
     exit;
 }
 $favoriteNotice = $_SESSION['favorite_notice'] ?? null;
+// A refresh should not show the same notice twice.
 unset($_SESSION['favorite_notice']);
 ?>
 <div class="favorite-feedback" data-favorite-feedback

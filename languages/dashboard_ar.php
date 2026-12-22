@@ -2,6 +2,7 @@
 return [
     'host_monthly_title' => 'تقويم التوفّر',
     'host_monthly_discard_on_switch' => 'عندك تغييرات مش محفوظة بالتقويم. بدّك تلغيها وتغيّر المكان؟',
+    // In the Arabic calendar, day use appears on the right and overnight on the left.
     'host_monthly_markers' => 'المؤشر اليمين للنهاري، واليسار للمبيت.',
     'host_monthly_next_day' => 'لليوم التالي',
     'host_monthly_days' => 'إغلاق يوم أو عدة أيام',
@@ -71,6 +72,7 @@ return [
     'host_action_close_day' => 'يوم كامل',
     'host_action_close_days' => 'عدة أيام كاملة، شامل آخر يوم',
     'host_action_close_option' => 'حسب وقت الدخول والخروج',
+    // The three values are the booking type, check-in time and check-out time.
     'host_action_option_hours' => '%s من %s إلى %s',
     'host_action_option_overnight_hours' => '%s من %s إلى %s ثاني يوم',
     'host_action_close_custom' => 'تواريخ وأوقات مخصصة',
@@ -125,6 +127,7 @@ return [
     'host_collection_notes' => 'ملاحظات خاصة',
     'host_collection_after' => 'المتبقي بعد الدفعة',
     'host_collection_paid_before' => 'صافي المدفوع قبل التحصيل',
+    // Only the simulated part of the total goes here.
     'host_collection_simulated_part' => 'منها %s تجريبية',
     'host_collection_current_payment' => 'الدفعة الحالية',
     'host_collection_review' => 'مراجعة الدفعة',

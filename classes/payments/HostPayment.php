@@ -46,6 +46,7 @@ class HostPayment
             return 'host_action_bad_method';
         }
 
+        // Keep the same reference if the confirmation form is submitted twice.
         $quote = [
             'reference_id' => self::REFERENCE_PREFIX . bin2hex(random_bytes(15)),
             'expires' => time() + 900,
@@ -119,6 +120,7 @@ class HostPayment
                 return 'host_collection_unavailable';
             }
             $remaining = Payment::mills($balance['remaining']);
+            // A correction can change the ledger even if the balance ends up the same.
             if ($remaining !== $quote['balance']
                 || (string) $balance['adjustment_version'] !== ($quote['adjustment_version'] ?? null)) {
                 return 'host_collection_changed';

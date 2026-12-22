@@ -1,4 +1,5 @@
 Options -Indexes -ExecCGI
+# Serve uploaded photos as static files even if another handler is configured.
 <FilesMatch "\.(jpg|png|webp)$">
     SetHandler default-handler
 </FilesMatch>

@@ -48,6 +48,7 @@ class HostPaymentAdjustment
         $net = PaymentLedger::mills($reservation['paid_amount']);
         $simulated = Payment::mills($reservation['simulated_amount']);
         $refunded = Payment::mills($reservation['refunded_amount']);
+        // Sandbox receipts count toward the booking but cannot be refunded in cash.
         $real = $net - $simulated;
         $context = [
             'cancelled' => $reservation['status'] === 'cancelled',
@@ -91,6 +92,7 @@ class HostPaymentAdjustment
                 'reference' => $details['reference'], 'reason' => $details['payment_notes'], 'context' => $context];
         }
 
+        // The form asks for the new amount. The ledger only needs the difference.
         if ($entered === null || $entered === $context['current']
             || $entered < $context['minimum'] || $entered > $context['maximum']) {
             return 'host_correction_bad_amount';
@@ -134,6 +136,7 @@ class HostPaymentAdjustment
             $reservation = $this->reservations->findForOwner($ownerId, $id, $clock);
             $source = $paymentId !== null ? $this->sourceForOwner($ownerId, $id, $paymentId) : null;
             $context = $reservation ? $this->context($reservation, $type, $source) : null;
+            // Recheck the figures the host actually reviewed.
             if (!$context || $context['fingerprint'] !== $review['context']['fingerprint']) {
                 return 'host_adjustment_changed';
             }

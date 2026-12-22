@@ -10,6 +10,7 @@ return [
     'reservation_filter_ongoing' => 'In progress',
     'reservation_filter_previous' => 'Previous',
     'reservation_filter_cancelled' => 'Cancelled and expired',
+    // An empty filter can still mean the guest has bookings in other views.
     'reservation_empty' => 'There are no reservations in this view yet.',
     'reservation_browse' => 'Browse places',
     'reservation_receipt' => 'Details and receipt',

@@ -19,7 +19,7 @@ class User
         try {
             $stmt->execute([$name, $email, $hash, self::INITIAL_SESSION_VERSION]);
         } catch (PDOException $e) {
-            // MariaDB error 1062 means the email is already in use.
+            // A duplicate email raises 1062 even if both sign-ups arrive together.
             $errorNumber = $e->errorInfo[1] ?? null;
             if ($errorNumber === 1062) {
                 return null;
@@ -39,6 +39,7 @@ class User
 
     public function findById(int $id): ?array
     {
+        // Reload permissions on each request so changes take effect during an active session.
         $stmt = $this->pdo->prepare(
             'SELECT id, name, email, role, can_list_properties, session_version FROM users WHERE id = ?'
         );
@@ -46,6 +47,7 @@ class User
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    // Only the password form needs the hash for an already signed-in user.
     public function findCredentialsById(int $id): ?array
     {
         $stmt = $this->pdo->prepare('SELECT password_hash, session_version FROM users WHERE id = ?');
@@ -55,7 +57,7 @@ class User
 
     public function updatePassword(int $id, int $version, string $password): bool
     {
-        // A concurrent password change makes this write stale.
+        // Only update the version we checked. Incrementing it invalidates older sessions.
         $stmt = $this->pdo->prepare(
             'UPDATE users SET password_hash = ?, session_version = session_version + 1 WHERE id = ? AND session_version = ?'
         );

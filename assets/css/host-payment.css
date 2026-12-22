@@ -1,5 +1,6 @@
 .host-payment-modal-open { overflow: hidden; }
 
+/* Share the same payment styles between the dialog and the full page. */
 .host-payment-dialog, .host-payment-page {
     --payment-surface: var(--surface);
     --payment-control: var(--surface);
@@ -134,6 +135,7 @@
     font: inherit;
     font-weight: 500;
 }
+/* Keep the native select arrow in forced colors mode. */
 @media (forced-colors: none) {
     .host-payment-entry label:has(> select) { position: relative; }
     .host-payment-entry label > select[name] { appearance: none; padding-inline-end: 36px; }
@@ -186,6 +188,7 @@
 .host-payment-entry .btn-primary:hover, .host-payment-buttons .btn-primary:hover, .host-payment-dialog-footer .btn-primary:hover { background: #a72c22; }
 .host-payment-secondary { background: var(--payment-secondary); }
 .host-payment-secondary:hover { background: var(--payment-secondary-hover); }
+/* Fit as many totals on each row as the panel allows. */
 .host-payment-summary {
     grid-template-columns: repeat(auto-fit, minmax(min(104px, 100%), 1fr));
     gap: 7px 12px;

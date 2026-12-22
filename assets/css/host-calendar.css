@@ -26,6 +26,7 @@
     color: var(--calendar-ink, var(--muted));
     font-weight: 700;
 }
+/* Underline today and outline the selected date. */
 .host-calendar-grid a[data-today] bdi { text-decoration: underline; text-underline-offset: 4px; }
 .host-calendar-grid a[aria-current] { outline: 2px solid var(--link); outline-offset: -2px; }
 .host-calendar-grid a:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
@@ -124,6 +125,7 @@
     font: 500 25px/1 sans-serif;
 }
 .host-booking-dialog-close:hover { background: var(--line); }
+/* Scroll the form while keeping the dialog title and actions in view. */
 .host-booking-dialog-body { overflow: auto; overscroll-behavior: contain; padding: 16px 20px 20px; min-height: 0; }
 .host-booking-dialog-body:empty { padding: 0; }
 .host-booking-dialog-body .host-actions { margin: 0; }
@@ -218,6 +220,7 @@
 .host-monthly [data-status="held"] { --month-signal: var(--month-held); }
 .host-monthly [data-status="blocked"] { --month-signal: var(--month-blocked); }
 .host-monthly [data-status="outside"], .host-monthly [data-status="past"] { --month-signal: var(--month-quiet); }
+/* Give each status a distinct shape as well as a color. */
 .host-monthly i[data-status] { display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--month-signal); }
 .host-monthly i[data-status="confirmed"] { border-radius: 1px; }
 .host-monthly i[data-status="ongoing"] { width: 9px; height: 4px; }
@@ -251,6 +254,7 @@
 .host-monthly .monthly-primary:enabled:hover { background: #a72c22; color: #fff; }
 .monthly-block { border-block-start: 1px solid var(--line); padding-block: 8px; font-size: 14px; }
 .monthly-block details summary { cursor: pointer; color: var(--link); }
+/* Stack the details based on the calendar's width, even inside a wide page. */
 @container (max-width: 710px) {
     .monthly-layout { grid-template-columns: minmax(0,1fr); gap: 15px; }
 }

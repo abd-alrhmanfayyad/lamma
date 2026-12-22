@@ -1,8 +1,10 @@
+# Track the upload rules without committing anyone's photos.
 /uploads/*
 !/uploads/.htaccess
 .env
 .env.*
 !.env.example
 *.log
+# Local database and sandbox credentials stay on this machine.
 /config/myfatoorah.local.php
 /config/database.local.php

@@ -12,6 +12,7 @@
 
 if (empty($reviewEntry)) return;
 $mine = $reviewEntry['review'];
+// Restore a draft only on the reservation it belongs to.
 $draft = ($reviewNotice['reservation_id'] ?? 0) == $id ? $reviewDraft : null;
 $selected = (int) ($draft['stars'] ?? $mine['stars'] ?? 0);
 $comment = $draft['comment'] ?? $mine['comment'] ?? '';
@@ -29,6 +30,7 @@ $label = $lang[$mine ? 'rv_edit' : 'rv_create'];
         <small><?= $lang['rv_help'] ?></small>
     <?php endif; ?>
     <?php if (!$mine || $reviewEntry['editable']): ?>
+<?php /* The 24-hour editing window starts when the review was first posted. */ ?>
         <?php $deadline = $mine ? reviewTime($mine['created_at'])->add(new DateInterval('PT24H')) : null; ?>
         <?php if ($deadline): ?>
             <small><?= sprintf($lang['rv_until'], '<bdi>' . $deadline->format('d/m/Y H:i') . '</bdi>') ?></small>
@@ -38,6 +40,7 @@ $label = $lang[$mine ? 'rv_edit' : 'rv_create'];
             <?php if (!$mine) icon('star'); ?> <?= $label ?>
         </button>
         <dialog class="rv-dialog" aria-labelledby="rv-title-<?= $id ?>" <?= $draft ? 'data-draft' : '' ?>>
+<?php /* Return to this review on the same filtered page after submission. */ ?>
             <form action="<?= escapeHtml($listUrl($filter, $page)) ?>#review-<?= $id ?>" method="post"
                 data-discard="<?= $lang['rv_discard'] ?>" data-busy="<?= $lang['rv_busy'] ?>" data-failed="<?= $lang['review_failed'] ?>"
                 data-missing="<?= $lang['review_invalid_stars'] ?>" data-long="<?= $lang['review_invalid_comment'] ?>">

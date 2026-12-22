@@ -12,6 +12,7 @@ $names = [
 ];
 
 $users = [];
+// Keep the order stable because listings and bookings refer to these numbered accounts.
 foreach ($names as $kind => $group) {
     foreach ($group as $index => $name) {
         $users[sprintf('%s%02d', $kind, $index + 1)] = compact('name', 'kind');

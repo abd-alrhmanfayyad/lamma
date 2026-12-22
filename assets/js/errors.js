@@ -19,6 +19,7 @@ function fieldErrorText(field) {
 
 function linkFieldError(field, message) {
     message.id ||= 'field-error-' + ++errorSequence;
+    // Keep existing field descriptions when adding the error message.
     const descriptions = (field.getAttribute('aria-describedby') || '').split(/\s+/).filter(Boolean);
     field.setAttribute('aria-describedby', [...new Set([...descriptions, message.id])].join(' '));
     field.setAttribute('aria-invalid', 'true');

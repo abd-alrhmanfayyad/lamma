@@ -32,4 +32,5 @@ JOIN properties p ON p.id = a.property_id AND p.approval_status = 'approved' AND
 JOIN booking_options o ON o.property_id = a.property_id AND o.booking_type = a.booking_type
     AND o.is_active = 1 AND o.price = a.new_price
 WHERE a.old_price > a.new_price
+-- A second run should leave read receipts alone.
 ON DUPLICATE KEY UPDATE read_at = notifications.read_at;

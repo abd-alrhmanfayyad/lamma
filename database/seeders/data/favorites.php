@@ -1,5 +1,6 @@
 <?php
 
+// The first list belongs to guest01, the second to guest02, and so on.
 $choices = [
     ['sukun', 'sindian', 'nakheel', 'tilal'], ['yasmin', 'wadi', 'reef'],
     ['dabab', 'sindian'], ['ghurub', 'marjan'], ['zaytoun', 'reef'],

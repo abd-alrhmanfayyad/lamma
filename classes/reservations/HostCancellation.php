@@ -68,10 +68,12 @@ class HostCancellation
             if (!$reservation || !self::canCancel($reservation, $clock)) {
                 return 'host_cancel_unavailable';
             }
+            // A payment may have arrived while the host was reviewing the cancellation.
             if ($review['snapshot'] !== $this->snapshot($reservation)) {
                 return 'host_cancel_changed';
             }
 
+            // Record the cancellation here. Any refund gets its own ledger entry.
             $stmt = $this->pdo->prepare(
                 "UPDATE reservations SET status = 'cancelled', cancelled_by_host_id = ?, cancelled_at = ?,
                                          cancellation_reason = ?, cancellation_note = ? WHERE id = ?"

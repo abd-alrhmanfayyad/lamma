@@ -29,6 +29,7 @@ class PropertyAvailability
         // Include the checkout day for overnight stays. Test each exact slot below.
         $start = $day->format('Y-m-d H:i:s');
         $end = $day->modify('+2 days')->format('Y-m-d H:i:s');
+        // Fetch conflicts per batch instead of querying each search result.
         foreach (array_chunk($places, self::SEARCH_BATCH_SIZE) as $batch) {
             $conflicts = $this->conflictsByProperty(array_column($batch, 'id'), $start, $end, $clock);
             foreach ($batch as $place) {
@@ -72,6 +73,7 @@ class PropertyAvailability
         $last = $month->modify('last day of this month');
         $firstInWindow = max($month, $clock->setTime(0, 0));
         $lastInWindow = min($last, self::lastBookingDay($clock, $windowDays));
+        // Skip the database when the whole month is outside the booking window.
         $conflicts = [];
         if ($firstInWindow <= $lastInWindow) {
             [$start] = $this->bookingPeriod($firstInWindow, $option);
@@ -141,6 +143,7 @@ class PropertyAvailability
         $held = false;
         $confirmed = false;
         foreach ($conflicts['ranges'] as $range) {
+            // Back-to-back stays are fine if one starts exactly when the other ends.
             if ($range['start_datetime'] < $end && $range['end_datetime'] > $start) {
                 if ($range['status'] === 'ongoing') {
                     return $hostView ? 'ongoing' : 'blocked';

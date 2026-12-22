@@ -108,6 +108,7 @@
 .host-bookings { gap: 12px; }
 .host-booking { padding: 16px; }
 .host-booking h3, .host-latest h3 { margin: 0; }
+/* Fit as many booking details on one row as the card allows. */
 .host-booking dl {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(128px, 100%), 1fr));
@@ -116,6 +117,7 @@
     padding-block-start: 12px;
     border-top: 1px solid var(--line);
 }
+/* Use the booking status to pick a badge color in each theme. */
 .host-booking-status { background: var(--soft); }
 .host-booking-status[data-status="confirmed"] { color: #237344; background: #e5f4eb; }
 .host-booking-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
@@ -156,6 +158,7 @@
     min-block-size: 44px;
     padding-inline: 6px;
 }
+/* Move the menu above the dashboard when space gets tight. */
 @media (max-width: 940px) {
     .host-layout { grid-template-columns: minmax(0, 1fr); }
     .host-sidebar { position: static; padding: 4px; }

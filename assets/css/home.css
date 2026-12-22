@@ -8,6 +8,7 @@
     color: white;
     --hero-shade-direction: 90deg;
 }
+/* Keep the darker side of the image behind the headline in either language. */
 [dir="ltr"] .hero { --hero-shade-direction: 270deg; }
 .hero.is-enhanced { touch-action: pan-y pinch-zoom; }
 .hero-slide, .hero::after {
@@ -125,6 +126,7 @@
 .search option { background: var(--surface); }
 .search label:focus-within { color: var(--link); }
 .search input::placeholder { color: var(--text); opacity: 1; }
+/* Show the date label until the field has focus or a value. */
 .date-field span { width: 100%; }
 .date-field input { position: absolute; inset: 0; opacity: 0; }
 .date-field.has-date input, .date-field:focus-within input { position: relative; opacity: 1; font-size: 16px; }
@@ -297,6 +299,7 @@
     .date-field.has-date .icon, .date-field:focus-within .icon { display: none; }
     .categories button { font-size: 15px; padding-inline: 10px; }
 }
+/* Skip the zoom and fade when the user prefers less motion. */
 @media (prefers-reduced-motion: reduce) {
     .hero-slide, .hero.is-enhanced .hero-slide img { transition: none; }
     .hero.is-enhanced .hero-slide.is-current img { transform: none; }

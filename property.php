@@ -52,6 +52,7 @@ if ($place) {
         $submittedQuote = is_array($quotes) ? ($quotes[$choices['type']] ?? '') : '';
         $submittedQuote = is_string($submittedQuote) && strlen($submittedQuote) === 64 ? $submittedQuote : '';
         if (!$user) {
+            // Keep the original quote with the draft so we can spot a price change after login.
             $_SESSION['booking_draft'] = ['filters' => $filters, 'choices' => $choices, 'quote' => $submittedQuote];
             header('Location: login.php?next=booking&lang=' . $locale, true, 303);
             exit;
@@ -83,6 +84,7 @@ if ($place) {
         Reservation::completeDue($pdo, $clock, (int) $user['id'], $reservationId ?: $rebookId);
     }
     if ($user && $rebookId && !$reservationId && $_SERVER['REQUEST_METHOD'] === 'GET') {
+        // Only reuse choices from this guest's stay at the same property.
         $previous = $guestBookings->findForUser($rebookId, (int) $user['id'], $id, $clock);
         if ($previous && in_array($previous['status'], ['completed', 'cancelled', 'expired'], true)) {
             $choices = [

@@ -7,6 +7,7 @@ return [
     'booking_total' => 'السعر الكلّي',
     'booking_submit' => 'احجز مبدئيًا',
     'booking_quote_changed' => 'تغيّرت تفاصيل الحجز أو الصفحة قديمة. راجع التفاصيل الحالية قبل ما تأكّد.',
+    // The booking type that disappeared replaces %s.
     'booking_quote_type_removed' => 'خيار %s ما عاد متاح. اختار نوع حجز ثاني إذا متاح.',
     'booking_quote_confirm' => 'أكّد التفاصيل المحدّثة واحجز مبدئيًا',
     'booking_login' => 'سجّل دخولك عشان تحجز',
@@ -29,6 +30,7 @@ return [
     'payment_gateway' => 'متابعة الدفع عبر MyFatoorah',
     'payment_setup' => 'الدفع التجريبي لسه مش مفعّل.',
     'payment_preparing' => 'جاري تجهيز الفاتورة. جرّب مرة ثانية بعد دقيقة وقبل انتهاء المهلة.',
+    // Late verification sends the payment to review and leaves the booking closed.
     'payment_review' => 'وصل تأكيد نجاح الدفعة التجريبية بعد إغلاق الحجز. سجّلناها للمراجعة وحالة الحجز ما تغيّرت.',
     'payment_pending' => 'لسه ما تأكد الدفع. بتقدر ترجع لنفس الفاتورة قبل ما تنتهي المهلة.',
     'payment_recheck' => 'تحقّق وتابع الدفع',

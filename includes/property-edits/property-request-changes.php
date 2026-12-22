@@ -15,6 +15,7 @@ $categories = array_column((new Category($pdo))->getAll(), 'name_' . $locale, 'i
 $amenities = array_column($host->getAmenities(), 'name_' . $locale, 'id');
 $publishedImages = array_column((new Property($pdo))->getPhotos($propertyId), 'image_path', 'id');
 $photoName = static fn(array $ref) => sprintf($lang[$ref['kind'] === 'existing' ? 'edit_photo_ref' : 'edit_photo_new'], $ref['id']);
+// Format both versions the same way before comparing the fields.
 $describe = static function (array $snapshot) use ($lang, $categories, $amenities, $photoName) {
     $place = $snapshot['place'];
     $values = [];
@@ -39,6 +40,7 @@ $describe = static function (array $snapshot) use ($lang, $categories, $amenitie
     $values[$lang['cover_photo']] = $snapshot['cover'] ? $photoName($snapshot['cover']) : $lang['edit_none'];
     return $values;
 };
+// Start from the listing as it was when the request was made.
 $before = $describe($detail['base_snapshot']);
 $after = $describe($detail['snapshot']);
 ?>
@@ -61,6 +63,7 @@ $after = $describe($detail['snapshot']);
             if ($ref['kind'] === 'existing') {
                 $url = isset($publishedImages[$id]) ? '../' . $publishedImages[$id] : null;
             } else {
+                // Only the current version of a pending request can preview new uploads.
                 $url = $detail['status'] === 'pending' && (int) $detail['version'] === (int) $detail['current_version']
                     ? 'edit-photo.php?id=' . $id : null;
             }

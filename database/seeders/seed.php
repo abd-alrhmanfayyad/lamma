@@ -1,5 +1,6 @@
 <?php
 
+// Keep demo operations out of web requests.
 if (PHP_SAPI !== 'cli') {
     http_response_code(404);
     exit;
@@ -31,10 +32,12 @@ try {
     $state = new SeedState($stateDirectory, $root, $action === 'apply');
     $write = in_array($action, ['apply', 'remove'], true);
     $stateLock = $state->lock($write);
+    // Read the password from the environment so it stays out of the command line.
     $password = getenv('LAMMA_SEED_DB_PASSWORD');
     $pdo = new PDO("mysql:host=$host;port=$port;dbname=$database;charset=utf8mb4", $user, $password === false ? '' : $password,
         [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION, PDO::ATTR_EMULATE_PREPARES => false]);
     $pdo->exec("SET time_zone = '+00:00'");
+    // Different state directories can still point to the same database.
     $lockName = hash('sha256', 'lamma:demo:' . $database);
     if ($write) {
         $lock = $pdo->prepare('SELECT GET_LOCK(?, 10)');

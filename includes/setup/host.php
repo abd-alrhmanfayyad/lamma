@@ -6,6 +6,7 @@ require_once __DIR__ . '/../../classes/properties/HostProperty.php';
 
 header('Cache-Control: no-store');
 $user = $accountUser;
+// Keep the host's destination so login can return to the right screen.
 if (!$user) {
     $returnQuery = accountAuthQuery(['next' => $hostDestination ?? 'host'] + $_GET);
     header('Location: ../login.php?' . http_build_query($returnQuery + ['lang' => $locale]));

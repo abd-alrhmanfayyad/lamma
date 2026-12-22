@@ -6,7 +6,7 @@ SET @review_property_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
 SET @review_user_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'id');
 
--- The application writes review timestamps in UTC.
+-- The app stores review times in UTC. Each booking gets one review.
 SET @review_ddl = CONCAT('CREATE TABLE IF NOT EXISTS property_reviews (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     reservation_id ', @review_reservation_type, ' NOT NULL,

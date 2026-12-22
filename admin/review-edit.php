@@ -26,6 +26,7 @@ $ownerId = (int) $detail['owner_id'];
 $status = $detail['status'];
 $version = (int) $detail['current_version'];
 $published = $edits->getPublishedForOwner($propertyId, $ownerId);
+// Check whether the comparison still starts from the live listing.
 $baseMatches = $published !== null && PropertyEditSnapshot::matches($published, $detail['base_snapshot']);
 $reason = '';
 $error = null;

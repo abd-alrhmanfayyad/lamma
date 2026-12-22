@@ -76,6 +76,7 @@ if (bookingForm) {
             display.append(label);
         }
 
+        // Shift the first day into a grid that starts on Monday.
         const offset = (utcDate(month + '-01').getUTCDay() + 6) % 7;
         for (const [date, status] of Object.entries(availability)) {
             const day = Number(date.slice(-2));
@@ -98,6 +99,7 @@ if (bookingForm) {
     }
 
     async function loadMonth(newMonth, focusSelection = false) {
+        // Cancel the previous request when the guest switches months.
         request?.abort();
         const current = new AbortController();
         request = current;
@@ -159,6 +161,7 @@ if (bookingForm) {
             if (request !== current) {
                 return;
             }
+            // Fall back to the browser's date field if the calendar fails to load.
             calendar.hidden = true;
             nativeDate.hidden = false;
             dateInput.required = true;
@@ -206,6 +209,7 @@ if (bookingForm) {
     });
 
     bookingForm.addEventListener('submit', (event) => {
+        // Only submit the date that the visible calendar has verified.
         if (!calendar.hidden && (loading || !validatedDate || validatedDate !== dateInput.value)) {
             event.preventDefault();
             say(loading ? calendar.dataset.loading : calendar.dataset.required);

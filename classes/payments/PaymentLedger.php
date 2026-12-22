@@ -6,6 +6,7 @@ class PaymentLedger
 {
     public static function withBalance(array $booking): array
     {
+        // A closed booking can have payment history without a balance due.
         $closed = in_array($booking['status'], ['cancelled', 'expired'], true);
         $remaining = $closed ? 0 : max(0, Payment::mills($booking['total_price']) - self::mills($booking['paid_amount']));
         $booking['remaining_amount'] = Payment::money($remaining);
@@ -15,6 +16,7 @@ class PaymentLedger
     public static function paidSql(string $reservationId): string
     {
         $payments = self::originalsSql($reservationId);
+        // Refunds are stored as positive amounts. Corrections already carry their sign.
         $adjustments = "COALESCE((SELECT SUM(CASE WHEN adj.adjustment_type = 'refund' THEN -adj.amount ELSE adj.amount END)
             FROM payment_adjustments adj WHERE adj.reservation_id = $reservationId), 0)";
         return "($payments + $adjustments)";

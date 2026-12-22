@@ -41,6 +41,7 @@ class PropertyEditPhotos
         }
         $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
         $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
+        // Check that the image header agrees with the detected file type.
         if (!isset($extensions[$mime]) || (@getimagesize($tmp)['mime'] ?? null) !== $mime) {
             return null;
         }

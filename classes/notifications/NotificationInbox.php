@@ -82,6 +82,7 @@ class NotificationInbox
         $this->query("UPDATE notifications n SET read_at = $value WHERE $scope AND n.id = ?", [$this->userId, $id]);
     }
 
+    // Leave anything that arrived after the user saw the count unread.
     public function markAll(int $snapshot): void
     {
         $scope = $this->scope();
@@ -111,6 +112,7 @@ class NotificationInbox
 
     private function scope(): string
     {
+        // A price alert is only useful while that rate is still live.
         $scope = "n.user_id = ? AND (n.type <> 'price_drop' OR EXISTS (
             SELECT 1 FROM favorite_price_alerts a
             JOIN properties p ON p.id = a.property_id AND p.approval_status = 'approved' AND p.is_active = 1
@@ -138,6 +140,7 @@ class NotificationInbox
                 LEFT JOIN favorite_price_alerts a ON a.id = n.favorite_alert_id AND a.user_id = n.user_id";
     }
 
+    // Ownership and visibility can change between sending and opening a notification.
     private function destination(array $row, string $locale): ?string
     {
         $propertyId = (int) $row['current_property'];

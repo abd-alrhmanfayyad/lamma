@@ -12,11 +12,13 @@ if (!isset($reviewSummary)) return; ?>
         <?php reviewScore([], $lang); ?>
     <?php else: ?>
         <div class="rv-summary d-grid align-items-center">
+<?php /* Keep one decimal in the score and round only the stars. */ ?>
             <div>
                 <strong><?= number_format($reviewSummary['average'], 1) ?></strong>
                 <?php reviewStars((int) round($reviewSummary['average']), $lang); ?>
                 <div><?= $lang['rv_total'] ?> <bdi>(<?= (int) $reviewSummary['count'] ?>)</bdi></div>
             </div>
+<?php /* Scale every bar against the total number of reviews. */ ?>
             <div class="rv-bars">
                 <?php foreach ([5, 4, 3, 2, 1] as $level): ?>
                     <?php $votes = (int) $reviewSummary['distribution'][$level]; ?>

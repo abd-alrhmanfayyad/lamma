@@ -10,6 +10,7 @@ class Payment
 
     public static function depositAvailable(array $reservation): bool
     {
+        // When the deposit covers the whole stay, show just one payment option.
         return $reservation['deposit_amount'] > 0 && $reservation['deposit_amount'] < $reservation['total_price'];
     }
 
@@ -20,6 +21,7 @@ class Payment
         if (!preg_match('/\A([0-9]{1,7})(?:\.([0-9]{1,3}))?\z/', $value, $parts)) {
             return null;
         }
+        // For example, 2.5 JOD is 2500 fils.
         return (int) $parts[1] * 1000 + (int) str_pad($parts[2] ?? '', 3, '0');
     }
 

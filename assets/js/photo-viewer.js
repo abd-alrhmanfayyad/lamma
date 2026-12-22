@@ -6,6 +6,7 @@ const isRtl = document.documentElement.dir === 'rtl';
 let photoIndex = 0;
 
 function showPhoto(index) {
+    // Wrap in both directions so Previous also works on the first photo.
     photoIndex = (index + photos.length) % photos.length;
     const photo = photos[photoIndex];
     fullPhoto.src = photo.href;

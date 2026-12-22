@@ -82,6 +82,7 @@ final class SandboxCheckout
             $amount = $hold[$type === 'deposit' ? 'deposit_amount' : 'total_price'];
             $this->pdo->prepare('INSERT INTO sandbox_checkouts (reservation_id, reference, payment_type, amount)
                 VALUES (?, ?, ?, ?)')->execute([$id, $reference, $type, $amount]);
+            // Release the locks before waiting for the gateway.
             $this->pdo->commit();
             try {
                 $invoice = $this->gateway->create($amount, $hold['until'], $reference, $locale);
@@ -115,6 +116,7 @@ final class SandboxCheckout
         $invoice = $data['Invoice'] ?? [];
         $transaction = $data['Transaction'] ?? [];
         $amount = $data['Amount'] ?? [];
+        // Match the gateway response to the invoice we issued for this hold.
         if ((string) ($invoice['Id'] ?? '') !== $checkout['invoice_id']
             || ($transaction['PaymentId'] ?? null) !== $paymentId
             || ($amount['DisplayCurrency'] ?? '') !== 'JOD'
@@ -135,6 +137,7 @@ final class SandboxCheckout
                 if (!$this->pdo->inTransaction()) {
                     return 'payment_unavailable';
                 }
+                // A second callback for the same receipt is safe to acknowledge.
                 if ($this->row("SELECT id FROM payments WHERE reservation_id = ? AND transaction_id = ?
                     AND payment_status = 'paid'", [$id, $key])) {
                     return 'payment_confirmed';

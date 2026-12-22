@@ -19,6 +19,7 @@ final class SeedFixtures
         $this->favorites = require $directory . '/favorites.php';
         $properties = require $directory . '/properties.php';
         $reservations = require $directory . '/reservations.php';
+        // Look up IDs by name because each installation can assign different IDs.
         $categories = $pdo->query('SELECT name_en, id FROM categories')->fetchAll(PDO::FETCH_KEY_PAIR);
         $amenities = $pdo->query('SELECT name_en, id FROM amenities')->fetchAll(PDO::FETCH_KEY_PAIR);
         $media = [];
@@ -58,6 +59,7 @@ final class SeedFixtures
                 }
             }
             unset($option);
+            // Check each photo and keep its hash for later cleanup.
             foreach ($place['photos'] as $index => $relative) {
                 $source = realpath($directory . '/' . $relative);
                 $name = sprintf('%s-%02d.webp', $key, $index + 1);
@@ -93,6 +95,7 @@ final class SeedFixtures
                 throw new RuntimeException("Invalid booking fixture $key.");
             }
             $status = $booking['status'];
+            // Count days from today in Amman so the demo stays current.
             $offset = $booking['day'] ?? match ($status) { 'pending' => 1, 'expired' => -2, default => 0 };
             $bookingDay = $day->modify(sprintf('%+d days', $offset));
             if ($status === 'ongoing') {
@@ -105,6 +108,7 @@ final class SeedFixtures
                 || (in_array($status, ['confirmed', 'pending'], true) && $start <= $nowText)) {
                 throw new RuntimeException("Booking fixture $key falls outside its intended status dates.");
             }
+            // Cancelled and expired bookings leave the slot free.
             if (in_array($status, ['confirmed', 'ongoing', 'pending', 'completed'], true)) {
                 foreach ($slots[$booking['property']] ?? [] as [$otherStart, $otherEnd]) {
                     if ($start < $otherEnd && $end > $otherStart) {
@@ -125,6 +129,7 @@ final class SeedFixtures
         }
         unset($booking);
         $this->bookings = $reservations;
+        // Reviews need a completed stay tied to a guest account.
         foreach ($this->reviews as $key => $review) {
             if (($reservations[$key]['status'] ?? '') !== 'completed' || $reservations[$key]['guest'] === null
                 || !is_int($review['stars']) || $review['stars'] < 1 || $review['stars'] > 5

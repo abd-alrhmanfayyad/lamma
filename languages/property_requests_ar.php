@@ -15,6 +15,7 @@ return [
     'edit_history' => 'سجل طلبات التعديل',
     'edit_empty' => 'ما في طلبات تعديل لهذا العقار لحد الآن.',
     'edit_withdraw' => 'سحب الطلب',
+    // Withdrawing drops the new uploads and keeps the published listing intact.
     'edit_confirm' => 'متأكد إنك بدك تسحب الطلب؟ رح تضل بيانات العقار الحالية زي ما هي، وتنحذف الصور الجديدة من الطلب.',
     'edit_confirm_button' => 'تأكيد السحب',
     'edit_reason' => 'سبب الرفض',
@@ -28,6 +29,7 @@ return [
     'edit_changes' => 'التغييرات المقترحة',
     'edit_off' => 'غير مفعّل',
     'edit_none' => 'بدون',
+    // Number original photos separately from new uploads.
     'edit_photo_ref' => 'صورة أصلية رقم %d',
     'edit_photo_new' => 'صورة جديدة رقم %d',
     'edit_photo_missing' => 'الصور المؤقتة المحذوفة بتظهر برقمها فقط.',

@@ -16,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] !== 'GET') {
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $type = $_GET['type'] ?? '';
 $monthInput = $_GET['month'] ?? '';
+// Validate the month using its first day.
 $month = is_string($monthInput) ? Property::bookingDate($monthInput . '-01') : null;
 if (!$id || !$month || !in_array($type, ['day_use', 'overnight'], true)) {
     http_response_code(400);
@@ -34,6 +35,7 @@ try {
         echo json_encode(['error' => 'unavailable']);
         exit;
     }
+    // Use one clock for the day labels and the booking cutoff.
     $clock = Property::bookingClock();
     $days = $availability->monthlyAvailability($id, $month, $option, $clock, $place['booking_window_days']);
     echo json_encode([

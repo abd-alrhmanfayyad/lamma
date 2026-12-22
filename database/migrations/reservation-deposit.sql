@@ -15,4 +15,5 @@ SET r.deposit_amount = COALESCE(
 )
 WHERE r.deposit_amount IS NULL;
 
+-- Require a deposit amount once all older bookings have one.
 ALTER TABLE reservations MODIFY COLUMN deposit_amount DECIMAL(10,3) NOT NULL;

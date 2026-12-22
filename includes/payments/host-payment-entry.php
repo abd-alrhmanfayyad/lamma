@@ -8,12 +8,14 @@ if (!isset($payment)) {
     http_response_code(404);
     exit;
 }
+// The transaction ID distinguishes a balance payment from the first payment.
 $balancePayment = HostPayment::isBalancePayment($payment['transaction_id']);
 $entryType = $payment['entry_type'];
 $adjusted = $entryType !== 'payment';
 $entryLabel = $adjusted ? 'payment_entry_' . $entryType
     : ($balancePayment ? 'host_collection_balance_entry' : 'host_collection_initial_entry');
 $entryAmount = $entryType === 'refund' ? ltrim($payment['amount'], '-') : $payment['amount'];
+// For corrections, label the difference separately from the revised amount.
 $amountLabel = match ($entryType) {
     'correction' => 'host_correction_delta',
     'refund' => 'host_refund_amount',

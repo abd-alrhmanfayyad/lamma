@@ -41,6 +41,7 @@ function readListingIds(string $field, array $rows, string $error, array &$error
         $errors[] = $error;
         return [];
     }
+    // Reject the selection if any ID falls outside the choices we offered.
     foreach ($ids as $id) {
         if (!is_string($id) || !ctype_digit($id) || !in_array((int) $id, $allowed, true)) {
             $errors[] = $error;

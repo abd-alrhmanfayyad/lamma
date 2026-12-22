@@ -9,6 +9,7 @@ header('Cache-Control: no-store');
 $propertyId = filter_input(INPUT_POST, 'property_id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $action = formField('action');
 $return = favoriteReturnUrl(formField('page'), $propertyId ?: 0, $_POST, $locale);
+// The same form works with fetch and with a regular page submission.
 $respond = static function (int $status, array $payload) use ($return): never {
     if (str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json')) {
         http_response_code($status);
@@ -40,6 +41,7 @@ if ($accountUser === null) {
         $respond(401, ['error' => 'favorite_failed']);
     }
     $token = bin2hex(random_bytes(16));
+    // Tie this save request to the login link we are about to send.
     $_SESSION['favorite_intent'] = [
         'property_id' => $propertyId,
         'return' => $return,

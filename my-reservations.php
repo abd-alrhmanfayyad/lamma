@@ -38,6 +38,7 @@ $booking = new GuestReservation($pdo);
 $reviews = new PropertyReview($pdo);
 $clock = Property::bookingClock();
 $userId = (int) $user['id'];
+// Finish past stays before checking which ones the guest can review.
 Reservation::completeDue($pdo, $clock, $userId);
 $listUrl = static fn (string $filter, int $page = 1): string => 'my-reservations.php?' .
     http_build_query(['filter' => $filter, 'page' => $page, 'lang' => $locale]);
@@ -82,6 +83,7 @@ unset($_SESSION['review_notice'], $_SESSION['review_draft']);
 $pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / 10));
 $page = min($page, $pageCount);
 $reservations = $booking->getByUser($userId, $filter, $clock, $page);
+// Look up review eligibility for this page only.
 $reviewEntries = $reviews->forReservations($userId, array_column($reservations, 'id'), $clock);
 $filters = ['filter' => $filter, 'page' => $page];
 $style = 'reservations';

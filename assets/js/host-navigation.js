@@ -4,6 +4,7 @@
 
     const mobile = window.matchMedia('(max-width: 940px)');
     const showMenu = () => {
+        // Move focus out of the links before the menu folds up.
         if (mobile.matches && menu.querySelector('nav').contains(document.activeElement)) {
             menu.querySelector('summary').focus();
         }

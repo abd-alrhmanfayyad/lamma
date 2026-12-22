@@ -35,8 +35,10 @@ return [
     'starRating' => 'Rating: {stars} / 5',
     'day_use' => 'Day use',
     'overnight' => 'Overnight',
+    // Keep {old} before {new} so the price change reads in the right direction.
     'priceChange' => '{option}: {old} → {new}',
     'events' => [
+        // Guests and hosts see different messages for the same confirmed booking.
         'booking_confirmed' => 'Your booking is confirmed',
         'booking_received' => 'A new booking is confirmed',
         'booking_cancelled' => 'The host cancelled your booking',

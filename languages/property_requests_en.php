@@ -18,6 +18,7 @@ return [
     'edit_confirm' => 'Withdraw this request? The listing stays as it is. New uploads for this request will be removed.',
     'edit_confirm_button' => 'Confirm withdrawal',
     'edit_reason' => 'Reason for rejection',
+    // One request can have several numbered versions.
     'edit_number' => 'Request #%d',
     'edit_version_label' => 'Version %d',
     'edit_sent_at' => 'Submitted',
@@ -30,6 +31,7 @@ return [
     'edit_none' => 'None',
     'edit_photo_ref' => 'Original photo #%d',
     'edit_photo_new' => 'New photo #%d',
+    // Removed temporary photos still have a number in the history.
     'edit_photo_missing' => 'Removed temporary photos are listed by number only.',
     'edit_filter' => 'Edits in review',
     'edit_no_pending' => 'No edits are in review.',

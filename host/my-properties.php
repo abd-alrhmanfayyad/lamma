@@ -34,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: my-properties.php?lang=' . $locale . '#property-' . (int) $id, true, 303);
         exit;
     }
+    // The booking window takes effect without waiting for an edit review.
     $days = Property::bookingWindowDays(formField('booking_window_days'));
     $notice = 'bad_booking_window';
     if ($id && $days !== null) {
@@ -50,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $places = $host->getByOwner($user['id'], status: $status === 'pending' ? 'pending' : null);
+// Fetch the latest request once for all the owner's cards.
 $latest = $editReady ? $editHistory->latestForOwner((int) $user['id']) : [];
 if ($status === 'edits') {
     $places = array_filter($places, fn($place) => ($latest[$place['id']]['status'] ?? '') === 'pending');

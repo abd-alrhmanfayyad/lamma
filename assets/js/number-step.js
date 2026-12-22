@@ -25,6 +25,7 @@ function setWholeStep(field) {
 
     syncStep();
     field.addEventListener('input', syncStep);
+    // Wait for the browser to restore the original value before recalculating the step.
     field.form?.addEventListener('reset', () => queueMicrotask(syncStep));
 }
 

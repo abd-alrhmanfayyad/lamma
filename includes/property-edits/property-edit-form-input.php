@@ -2,6 +2,7 @@
 
 function propertyEditPhotoKey(array $photo): string
 {
+    // Published photos and uploads can share the same numeric ID.
     return $photo['kind'] . ':' . $photo['id'];
 }
 
@@ -24,6 +25,7 @@ function propertyEditUploadCards(
         return [];
     }
     $markers = implode(', ', array_fill(0, count($ids), '?'));
+    // Allow unexpired drafts and uploads already attached to this request.
     $stmt = $pdo->prepare(
         "SELECT id FROM property_edit_uploads WHERE property_id = ? AND owner_id = ? AND id IN ($markers)
          AND ((request_id IS NULL AND expires_at > NOW()) OR (request_id = ? AND expires_at IS NULL))"
@@ -65,6 +67,7 @@ function stagePropertyEditFiles(
     $staged = [];
     foreach ($codes as $index => $code) {
         $key = 'new:' . $index;
+        // Skip removed files before counting how many slots are left.
         if ($code === UPLOAD_ERR_NO_FILE || in_array($key, $removed, true)) {
             continue;
         }
@@ -87,6 +90,7 @@ function stagePropertyEditFiles(
             $errors[] = 'bad_photos';
             continue;
         }
+        // Replace the file's position in the form with its saved upload ID.
         $staged[$key] = 'upload:' . $id;
         $slots--;
     }

@@ -43,6 +43,7 @@ try {
     }
 
     $action = formField('action');
+    // Stop at the last unread ID the client actually saw.
     if ($action === 'read_all') {
         $snapshot = $number(formField('snapshot'));
         if (!$snapshot) {

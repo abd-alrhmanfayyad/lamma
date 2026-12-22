@@ -4,6 +4,7 @@ SET @favorite_user_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
 SET @favorite_property_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'properties' AND COLUMN_NAME = 'id');
 
+-- The user and property together identify a saved listing.
 SET @favorite_ddl = CONCAT('CREATE TABLE IF NOT EXISTS favorites (
     user_id ', @favorite_user_type, ' NOT NULL,
     property_id ', @favorite_property_type, ' NOT NULL,

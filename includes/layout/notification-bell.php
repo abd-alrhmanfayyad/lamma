@@ -5,6 +5,7 @@
  * @var array $notificationText
  */
 
+// The bell links directly to the inbox until the preview is ready.
 $notificationUrl = $base . 'notifications.php?lang=' . $locale;
 ?>
 <div class="notification-bell" data-notification-bell data-base="<?= escapeHtml($base) ?>"

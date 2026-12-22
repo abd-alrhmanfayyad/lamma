@@ -30,6 +30,7 @@ PREPARE demo_reservation_statement FROM @demo_reservation_ddl;
 EXECUTE demo_reservation_statement;
 DEALLOCATE PREPARE demo_reservation_statement;
 
+-- Only bookings registered to the current demo run qualify for cleanup.
 DELIMITER //
 CREATE OR REPLACE TRIGGER reservation_property_no_delete BEFORE DELETE ON reservation_property_snapshots
 FOR EACH ROW

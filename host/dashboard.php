@@ -9,6 +9,7 @@ $listingCounts = $host->countByOwner($ownerId);
 $bookingTotals = $hostReservations->summary($ownerId, $clock);
 $upcoming = $hostReservations->upcoming($ownerId, $clock);
 $ongoing = $hostReservations->ongoing($ownerId, $clock);
+// Keep the full list on My Properties.
 $latest = $host->getByOwner($ownerId, 3);
 $dashboardUrl = static fn (string $path, array $query = []): string => escapeHtml(
     $path . '?' . http_build_query($query + ['lang' => $locale])

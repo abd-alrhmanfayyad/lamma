@@ -26,6 +26,7 @@ class FavoritePriceAlert
             if ($price !== null && $price == $old) {
                 continue;
             }
+            // A higher price or a removed option also ends the previous offer.
             $clear->execute([$propertyId, $type]);
             if ($price !== null && $price < $old) {
                 $notify->execute([$type, $old, $price, $propertyId]);

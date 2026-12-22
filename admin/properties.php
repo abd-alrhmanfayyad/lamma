@@ -4,6 +4,7 @@
 require_once __DIR__ . '/../includes/setup/admin.php';
 
 $places = $review->getPending();
+// Keep the listing queue available while the edit tables are being installed.
 $editReady = $editHistory->isReady();
 $pendingEdits = $editReady ? $editHistory->getPendingForAdmin((int) $user['id']) : [];
 $showEdits = $editReady && ($_GET['tab'] ?? null) === 'edits';

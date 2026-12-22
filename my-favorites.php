@@ -16,6 +16,7 @@ if ($accountUser === null) {
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $alertId = filter_input(INPUT_POST, 'dismiss', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
     if ($alertId) {
+        // Dismissing the price notice leaves the property in favorites.
         (new FavoritePriceAlert($pdo))->dismiss((int) $accountUser['id'], $alertId);
     }
     header('Location: my-favorites.php?lang=' . $locale, true, 303);

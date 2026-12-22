@@ -21,6 +21,7 @@
 .account input { display: inline-block; }
 .account button { margin-top: 22px; --bs-btn-padding-x: 12px; --bs-btn-padding-y: 10px; --bs-btn-border-radius: 10px; }
 .account small { display: block; margin-top: 5px; color: var(--muted); }
+/* Hide the password hint while the error explains what to fix. */
 .account #password[aria-invalid="true"] ~ #hint,
 .profile-password:has(#new_password[aria-invalid="true"]:invalid) #password-hint { display: none; }
 .account p:last-child { margin: 20px 0 0; text-align: center; }
@@ -66,6 +67,7 @@
 }
 .profile-logout { background: #c52230; border-color: transparent; color: white; }
 .profile-logout:hover { background: #a31724; }
+/* Leave room for the eye button at the end of the field. */
 [dir="rtl"] .profile-password input { padding-left: 48px; }
 [dir="ltr"] .profile-password input { padding-right: 48px; }
 .profile-password button:not([hidden]) {

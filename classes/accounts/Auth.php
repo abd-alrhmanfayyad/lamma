@@ -34,6 +34,7 @@ class Auth
     public function login(string $email, string $password): ?string
     {
         $user = $this->users->findByEmail($email);
+        // Show the same error for an unknown email and a wrong password.
         if ($user === null || !$this->passwordMatches($password, $user['password_hash'])) {
             return 'invalid';
         }
@@ -64,12 +65,13 @@ class Auth
             return 'same_password';
         }
 
-        // Rotate before saving so a failed rotation cannot strand a successful password change.
+        // If the session ID can't be renewed, leave the password unchanged.
         $this->rotateSession();
         if (!$this->users->updatePassword($id, $version, $password)) {
             $this->logout();
             return 'password_session_expired';
         }
+        // Only this session gets the new version saved by updatePassword().
         $_SESSION['session_version'] = $version + 1;
         return null;
     }
@@ -84,6 +86,7 @@ class Auth
 
     private function passwordMatches(string $password, string $hash): bool
     {
+        // Reject long inputs before verification to avoid matching only the first 72 bytes.
         return strlen($password) <= 72 && !str_contains($password, "\0") && password_verify($password, $hash);
     }
 
@@ -99,6 +102,7 @@ class Auth
         if (!session_regenerate_id(true)) {
             throw new RuntimeException('Unable to rotate the session.');
         }
+        // account.php generates a fresh token on the next request.
         unset($_SESSION['csrf']);
     }
 
@@ -109,6 +113,7 @@ class Auth
         }
         $version = $_SESSION['session_version'] ?? null;
         $user = $version === null ? null : $this->users->findById($_SESSION['user_id']);
+        // A password change on another device makes this session stale.
         if ($user === null || (int) $user['session_version'] !== $version) {
             $this->logout();
             return null;

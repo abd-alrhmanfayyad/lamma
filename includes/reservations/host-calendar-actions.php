@@ -21,15 +21,18 @@
 $csrf = escapeHtml($_SESSION['csrf']);
 $selected = static fn (string $actual, string $expected): string => $actual === $expected ? ' selected' : '';
 $kinds = ['none', 'deposit', 'full', 'custom'];
+// Restore the host's entries after a review or a failed booking attempt.
 $manualInput = $review['input'] ?? (in_array($flash['action'] ?? '', ['review', 'book'], true) ? $flash['input'] : []);
 $formValue = static fn (array $values, string $key, string $fallback = ''): string => escapeHtml($values[$key] ?? $fallback);
 $optionLabels = [];
 foreach ($options as $key => $option) {
     $labelKey = $key === 'overnight' ? 'host_action_option_overnight_hours' : 'host_action_option_hours';
+    // Keep the times left to right inside Arabic option labels.
     $optionLabels[$key] = sprintf($lang[$labelKey], $lang[$key],
         "\u{2066}" . substr($option['check_in'], 0, 5) . "\u{2069}",
         "\u{2066}" . substr($option['check_out'], 0, 5) . "\u{2069}");
 }
+// Default to today if the selected calendar day has passed.
 $firstFutureDay = max($today, $day);
 $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
 ?>
@@ -115,6 +118,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                         <input type="hidden" name="csrf" value="<?= $csrf ?>">
                         <input type="hidden" name="action" value="book">
                         <input type="hidden" name="review_token" value="<?= escapeHtml($review['token']) ?>">
+<?php /* Only ask the host to confirm receipt when a payment is included. */ ?>
                         <?php if ($quote['method']): ?>
                             <label class="host-action-checkbox"><input type="checkbox" name="payment_received" value="1" required> <?= $lang['host_action_payment_confirm'] ?></label>
                         <?php endif; ?>

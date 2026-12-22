@@ -21,6 +21,7 @@ function measure(PDO $pdo, string $label, callable $work, callable $verify): voi
             if (!$verify($result)) {
                 throw new RuntimeException("Unexpected result for $label");
             }
+            // The first run warms up the connection and is excluded from the median.
             if ($i > 0) {
                 $times[] = $ms;
                 $counts[] = $queries;

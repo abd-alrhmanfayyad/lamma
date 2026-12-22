@@ -13,9 +13,10 @@ $db = new Database();
 $pdo = $db->connect();
 $users = new User($pdo);
 $auth = new Auth($users);
+// Guests and users with an expired session both get null.
 $accountUser = $auth->currentUser();
 
-// Check the session token on every form submission.
+// Forms in other tabs can reuse this token until the session rotates.
 if (!isset($_SESSION['csrf'])) {
     $_SESSION['csrf'] = bin2hex(random_bytes(32));
 }
@@ -24,6 +25,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $token = formField('csrf');
     if (!hash_equals($_SESSION['csrf'], $token)) {
         http_response_code(403);
+        // Review forms expect a message, while favorites and notifications use an error key.
         if (!empty($reviewJson)) {
             header('Content-Type: application/json; charset=UTF-8');
             header('Cache-Control: no-store');
@@ -75,6 +77,7 @@ function escapeHtml(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+// Treat missing fields and array inputs like name[] as empty strings.
 function formField(string $key): string
 {
     $value = $_POST[$key] ?? '';
@@ -85,6 +88,7 @@ function formField(string $key): string
     return $value;
 }
 
+// Keep only the parameters needed to resume this page after sign-in.
 function accountAuthQuery(array $query): array
 {
     $next = $query['next'] ?? '';
@@ -107,6 +111,7 @@ function accountAuthQuery(array $query): array
     return ['next' => $next] + array_filter(array_intersect_key($query, array_flip($keys)), 'is_string');
 }
 
+// Match the sign-in link to the pending favorite saved in this session.
 function activeFavoriteIntent(array $query): ?array
 {
     $intent = $_SESSION['favorite_intent'] ?? null;
@@ -116,6 +121,7 @@ function activeFavoriteIntent(array $query): ?array
     return hash_equals($intent['token'], $query['intent'] ?? '') ? $intent : null;
 }
 
+// Resolve a known page name here so the form never supplies a redirect URL.
 function authDestination(array $query, string $locale): string
 {
     $next = $query['next'] ?? '';

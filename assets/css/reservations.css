@@ -28,12 +28,14 @@
     object-fit: cover;
     background: var(--soft);
 }
+/* Show the full logo when a property has no photo. */
 .reservation-photo[src$="lamma.svg"] { object-fit: contain; padding: 30px; }
 .reservation-body, .reservation-empty { padding: 16px; }
 .reservation-body header { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: 10px; }
 .reservation-body h2, .reservation-body header p { margin: 0; overflow-wrap: anywhere; }
 .reservation-body header p, .reservation-data dt { color: var(--muted); }
 .reservation-status { --bs-badge-border-radius: 8px; --bs-badge-padding-y: 3px; --bs-badge-padding-x: 9px; }
+/* Color each badge using the booking status. */
 .reservation-status[data-status="pending"] { color: #6d3700; background: #ffddb2; }
 .reservation-status[data-status="confirmed"] { color: #155631; background: #c4efd3; }
 .reservation-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }

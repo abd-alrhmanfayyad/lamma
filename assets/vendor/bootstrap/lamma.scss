@@ -53,6 +53,7 @@ $table-border-width: 0;
 $table-bg: transparent;
 $table-color: var(--text);
 
+// Load Bootstrap defaults after setting the site's overrides.
 @import "bootstrap/scss/variables";
 @import "bootstrap/scss/variables-dark";
 @import "bootstrap/scss/maps";

@@ -20,6 +20,7 @@ return [
         'choice' => 'Choose an option.',
         'confirm' => 'Check this box to continue.',
         'email' => 'Enter a valid email address.',
+        // Each field supplies its own limit for these messages.
         'min' => 'Enter a value of at least %s.',
         'max' => 'Enter a value no greater than %s.',
         'short' => 'Enter at least %s characters.',
@@ -73,6 +74,7 @@ return [
     'register' => 'Sign Up',
     'search' => 'Search',
     'properties' => 'Properties',
+    // Show the destination language in its own script.
     'switch_language' => 'العربية',
     'no_properties' => 'No properties available at the moment',
     'all' => 'All',

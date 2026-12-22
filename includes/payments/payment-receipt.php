@@ -5,6 +5,7 @@ if (!isset($summary)) {
     http_response_code(404);
     exit;
 }
+// Cancellation takes priority even when the booking has a payment history.
 if ($summary['status'] === 'cancelled') {
     $receiptStatus = 'payment_cancelled_no_balance';
 } elseif (!$summary['payments']) {

@@ -37,6 +37,7 @@ $month = match ($period) {
 };
 $page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
 $earnings = new HostEarnings($pdo);
+// Apply the same property and month to both the totals and the rows.
 $totals = $earnings->totals($ownerId, $propertyId, $month);
 $payments = $earnings->payments($ownerId, $propertyId, $month, $page);
 $hasNext = count($payments) > HostEarnings::PAGE_SIZE;

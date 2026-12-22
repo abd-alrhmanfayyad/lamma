@@ -34,6 +34,7 @@ foreach ([1, 2, 3, 4, 5] as $id) {
             $now->modify('+10 minutes')->format('Y-m-d H:i:s')]);
 }
 $api = new class extends MyFatoorahSandbox {
+    // Count invoice requests so a retry cannot quietly create a second one.
     public int $calls = 0;
     public array $data = [];
     public function configured(): bool { return true; }

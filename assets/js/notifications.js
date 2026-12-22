@@ -41,6 +41,7 @@
     const interpolate = (message, values) => message.replace(/\{(\w+)\}/g, (_, key) => values[key]);
 
     function showUnread({ unread, snapshot: boundary }, request) {
+        // Ignore a late response if a newer request already updated the badge.
         if (request < latestStatus) return;
         latestStatus = request;
         snapshot = boundary;
@@ -152,6 +153,7 @@
             groups.get(key).append(row(view, item));
         }
         view.list.replaceChildren(fragment);
+        // Restore keyboard focus after rebuilding the list.
         if (restore) {
             const matches = view.list.querySelectorAll('[data-notification-id]');
             const current = Array.from(matches).find(item => item.dataset.notificationId === restore && item.dataset.toggleItem === toggle);
@@ -176,6 +178,7 @@
             const result = await request(query);
             if (version !== view.version) return;
             const oldItems = append ? view.items : [];
+            // Skip notifications already shown when loading another page.
             const oldIds = new Set(oldItems.map(item => item.id));
             view.items = [...oldItems, ...result.items.filter(item => !oldIds.has(item.id))];
             view.next = result.next;
@@ -197,6 +200,7 @@
         if (busy || (action === 'read_all' && snapshot === '0')) return;
         busy = true;
         views.forEach(item => { item.markAll.disabled = true; });
+        // Mark only the notifications known at the time of the click as read.
         const boundary = snapshot;
         view.retry.hidden = true;
         try {
@@ -318,6 +322,7 @@
 
     function refresh() {
         if (document.hidden || busy) return;
+        // Avoid replacing a list while someone is using it or reading older pages.
         if (dialog.open && !preview.list.contains(document.activeElement)) load(preview, false, true);
         else if (inbox && !dialog.open && inbox.items.length <= 20 && !inbox.list.contains(document.activeElement)) {
             load(inbox, false, true);

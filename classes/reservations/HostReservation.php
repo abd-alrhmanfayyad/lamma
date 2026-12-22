@@ -46,6 +46,7 @@ class HostReservation
 
     public function overlapping(int $ownerId, int $propertyId, DateTimeImmutable $first, DateTimeImmutable $end, DateTimeImmutable $clock): array
     {
+        // Include overnight stays that began before the selected day.
         $sql = $this->rows() . ' AND p.id = ? AND r.start_datetime < ? AND r.end_datetime > ?';
         return $this->fetchBookings($sql, [$clock->format('Y-m-d H:i:s'), $ownerId, $propertyId,
             $end->format('Y-m-d H:i:s'), $first->format('Y-m-d H:i:s')]);
@@ -85,6 +86,7 @@ class HostReservation
     private function rows(): string
     {
         $ownerBookings = self::OWNER_BOOKINGS;
+        // Filter by the same status the host sees on each card.
         $status = Reservation::displayStatusSql();
         [$identity, $snapshotJoin] = ReservationProperty::displaySql($this->pdo);
         return "SELECT r.id, p.id AS property_id, r.start_datetime, r.end_datetime, r.guests_count, r.total_price, r.expires_at,

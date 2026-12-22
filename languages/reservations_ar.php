@@ -9,6 +9,7 @@ return [
     'reservation_filter_confirmed' => 'المؤكدة',
     'reservation_filter_ongoing' => 'الجارية',
     'reservation_filter_previous' => 'السابقة',
+    // One filter covers both cancelled bookings and expired holds.
     'reservation_filter_cancelled' => 'الملغاة والمنتهية',
     'reservation_empty' => 'ما في حجوزات ضمن هالقائمة.',
     'reservation_browse' => 'تصفّح الأماكن',

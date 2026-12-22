@@ -98,6 +98,7 @@
     padding: 0;
 }
 :is([data-mark-all], .notification-toggle) .icon { width: 24px; height: 24px; }
+/* Show the button label on hover or keyboard focus. */
 :is([data-mark-all], .notification-toggle):is(:hover, :focus-visible)::after {
     content: attr(aria-label);
     position: absolute;
@@ -143,6 +144,7 @@
     border-inline-start: 3px solid var(--link);
     background: color-mix(in srgb, var(--link) 6%, var(--surface));
 }
+/* Reserve the border space so text stays put when an item is read. */
 .notification-row[data-read="true"] { border-inline-start: 3px solid transparent; }
 .navbar .notification-entry, .notification-entry {
     display: flex;
@@ -218,6 +220,7 @@
 .notification-more { display: block; margin: 20px auto 0; }
 .notification-bell [hidden], .notifications-page [hidden] { display: none !important; }
 
+/* Dock the preview at the bottom and leave room for the phone's home indicator. */
 @media (max-width: 640px) {
     .notification-preview {
         position: fixed;

@@ -9,6 +9,7 @@
                     button.hidden = comment.scrollHeight <= comment.clientHeight;
                 }
             };
+            // Check again after resizing because the same comment may now fit.
             new ResizeObserver(checkOverflow).observe(comment);
             button.onclick = () => {
                 const collapsed = comment.classList.toggle('rv-short');
@@ -36,6 +37,7 @@
             const first = list.firstElementChild;
             shorten(list);
             document.querySelector('[data-review-list]').append(...list.children);
+            // Move focus to the first newly loaded review.
             first.focus();
             const next = page.querySelector('#reviews [data-more]');
             if (next) more.href = next.getAttribute('href');
@@ -76,6 +78,7 @@
             form.querySelector('output').textContent = stars[Number(value) - 1]?.dataset.label || '';
         }
         function count() {
+            // Count Unicode code points so a single emoji like a smiley counts once.
             const length = Array.from(comment.value).length;
             form.querySelector('.rv-counter span').textContent = length;
             error.textContent = length > 1000 ? form.dataset.long : '';
@@ -102,6 +105,7 @@
             const radio = event.target.closest('label')?.querySelector('input');
             if (event.pointerType === 'mouse' && radio) paint(radio.value);
         };
+        // Restore the chosen rating when the mouse leaves the stars.
         picker.onpointerleave = () => paint(stars.value);
         picker.onchange = () => {
             missing.textContent = '';
@@ -124,6 +128,7 @@
                 return;
             }
             const label = submit.textContent;
+            // Collect the rating before disabling the controls during submission.
             const data = new FormData(form);
             submit.disabled = true;
             submit.textContent = form.dataset.busy;

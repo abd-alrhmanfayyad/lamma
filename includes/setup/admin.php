@@ -17,6 +17,7 @@ $lang = array_merge(
     require __DIR__ . "/../../languages/host_$locale.php",
     require __DIR__ . "/../../languages/admin_$locale.php"
 );
+// A signed-in user without the admin role gets a translated error.
 if ($user['role'] !== 'admin') {
     http_response_code(403);
     showPageError($lang['admin_only']);

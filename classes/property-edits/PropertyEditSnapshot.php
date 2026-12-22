@@ -59,6 +59,7 @@ class PropertyEditSnapshot
         }
         ksort($amenityIds);
 
+        // The cover has to come from the photos kept in this revision.
         $photos = $input['photos'] ?? null;
         $cover = self::photo($input['cover'] ?? null);
         if (!is_array($photos) || !array_is_list($photos) || !array_key_exists('cover', $input)) {

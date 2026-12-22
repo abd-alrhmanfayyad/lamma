@@ -20,6 +20,7 @@ if (!isset($reservation, $pageUrl, $id)) {
 $total = displayAmount($reservation['total_price']);
 $paid = displayAmount($reservation['paid_amount']);
 $remaining = displayAmount($reservation['remaining_amount']);
+// Show how much of the paid total came from simulated payments.
 $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmount($reservation['simulated_amount']) : null;
 ?>
 <section class="host-payment-panel d-grid" data-host-payment-panel data-reservation="<?= $id ?>"
@@ -59,6 +60,7 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
                 <div><dt><?= $lang['host_collection_notes'] ?></dt><dd><bdi class="host-payment-notes"><?= escapeHtml($review['payment_notes']) ?></bdi></dd></div>
             <?php endif; ?>
         </dl>
+<?php /* Recording the payment requires the host to confirm receipt. */ ?>
         <form method="post" action="<?= escapeHtml($pageUrl) ?>" class="host-payment-review-form d-grid">
             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
             <input type="hidden" name="review_token" value="<?= escapeHtml($review['token']) ?>">
@@ -82,6 +84,7 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
         <form method="post" action="<?= escapeHtml($pageUrl) ?>" class="host-payment-entry d-grid" data-host-payment-entry>
             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
             <input type="hidden" name="action" value="review">
+<?php /* Send both values to catch changes made while the form was open. */ ?>
             <input type="hidden" name="expected_balance" value="<?= escapeHtml($reservation['remaining_amount']) ?>">
             <input type="hidden" name="expected_adjustment_version" value="<?= escapeHtml((string) $reservation['adjustment_version']) ?>">
             <div class="host-payment-field-pair d-grid align-items-end">
@@ -136,6 +139,7 @@ $simulated = Payment::mills($reservation['simulated_amount']) > 0 ? displayAmoun
         <?php else: ?>
             <section class="host-payment-history d-grid" aria-label="<?= escapeHtml($lang['host_collection_history']) ?>">
                 <p class="muted"><?= $lang['host_collection_clock'] ?></p>
+<?php /* Check correction eligibility separately for each payment. */ ?>
                 <?php foreach ($payments as $payment): ?>
                     <article class="host-booking card">
                         <?php require __DIR__ . '/host-payment-entry.php'; ?>

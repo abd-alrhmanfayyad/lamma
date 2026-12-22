@@ -61,6 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $notice = 'host_cancel_confirm_required';
             $review = $stored;
         } else {
+            // Use the details saved at review time, even if the form was edited since.
             $result = $cancellation->cancel($ownerId, (int) $reservation['property_id'], $id, $stored);
             if (in_array($result, ['host_cancel_done', 'host_cancel_already_done'], true)) {
                 $_SESSION['host_cancel_notice'] = ['scope' => $scope, 'message' => $result];
@@ -86,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $isCancelled = $reservation['status'] === 'cancelled';
 $canCancel = HostCancellation::canCancel($reservation, $clock);
+// Keep the cancellation details available when the owner opens the booking again.
 $audit = $isCancelled ? $cancellation->detailsForOwner($ownerId, $id) : null;
 $success = in_array($notice, ['host_cancel_done', 'host_cancel_already_done'], true);
 $pageTitle = $lang[$isCancelled ? 'host_cancel_details' : ($review ? 'host_cancel_review' : 'host_cancel_title')];

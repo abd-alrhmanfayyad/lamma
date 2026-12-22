@@ -60,6 +60,7 @@ class PropertyEditPublication
     private function checkBookings(int $id, array $before, array $next): ?string
     {
         $scope = 'FROM reservations r JOIN booking_options o ON o.id = r.booking_option_id WHERE o.property_id = ?';
+        // A smaller capacity still has to fit every upcoming stay and live hold.
         if ($next['capacity'] < $before['capacity']) {
             $now = Property::bookingClock()->format('Y-m-d H:i:s');
             $stmt = $this->pdo->prepare(
@@ -124,6 +125,7 @@ class PropertyEditPublication
             );
             $stmt->execute([$id, $requestId]);
             $file = $stmt->fetchColumn() ? $store->findForUser($id, $adminId) : null;
+            // Verify the private copy before making it public.
             if (!$file || filesize($file['path']) !== $file['size']
                 || (@getimagesize($file['path'])['mime'] ?? null) !== $file['mime']) {
                 return null;

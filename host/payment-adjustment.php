@@ -20,6 +20,7 @@ if (!$reservation || !in_array($type, ['refund', 'correction'], true) || ($refun
 }
 
 $adjustments = new HostPaymentAdjustment($pdo, $hostReservations);
+// Only a correction needs the original receipt.
 $source = $paymentId ? $adjustments->sourceForOwner($ownerId, $id, $paymentId) : null;
 if (!$refund && !$source) {
     http_response_code(404);
@@ -69,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $review = $stored;
             }
         } else {
+            // Record the adjustment that was reviewed, including its attempt ID.
             $result = $adjustments->record($ownerId, (int) $reservation['property_id'], $id, $type, $paymentId, $stored);
             if ($result === 'host_adjustment_saved') {
                 $_SESSION['host_adjustment_notice'] = ['reservation' => $id, 'message' => $refund ? 'host_refund_saved' : 'host_correction_saved'];

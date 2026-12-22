@@ -39,6 +39,7 @@ try {
         require __DIR__ . '/sandbox-checkout.php';
     })($server);
 } finally {
+    // Always drop the temporary database, even when a check fails.
     $server->exec("DROP DATABASE $database");
     echo "Removed $database\n";
 }

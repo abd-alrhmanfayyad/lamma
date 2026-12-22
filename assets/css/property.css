@@ -30,6 +30,7 @@
     gap: 6px;
 }
 .stay-photo-grid a { display: block; min-width: 0; min-height: 0; background: var(--soft); }
+/* Enlarge the cover and keep the wide gallery to five photos. */
 .stay-photo-grid a:first-child { grid-column: span 2; grid-row: span 2; }
 .stay-photo-grid a:nth-child(n+6) { display: none; }
 .stay-photo-grid img { display: block; width: 100%; height: 100%; object-fit: cover; }
@@ -69,6 +70,7 @@
     border-radius: 10px;
 }
 .stay-amenities .icon { width: 18px; height: 18px; color: var(--link); }
+/* Keep the booking options in view while the guest reads the description. */
 .stay-rates {
     --bs-card-border-radius: 18px;
     position: sticky;
@@ -172,6 +174,7 @@
 .stay-calendar-blocked { background: var(--calendar-blocked-bg); color: var(--calendar-blocked-text); }
 .stay-calendar-held { background: var(--calendar-held-bg); color: var(--calendar-held-text); }
 .stay-calendar-outside { background: var(--soft); color: var(--muted); }
+/* Distinguish the selected date from the other available days. */
 .stay-calendar-grid button[aria-pressed="true"] {
     background: var(--link);
     color: var(--background);
@@ -196,6 +199,7 @@
 }
 .stay-calendar-message { margin: 0; color: var(--muted); font-size: 14px; }
 .stay-calendar-message[role="alert"] { color: var(--link); font-weight: 700; }
+/* Put the booking form above the description on small screens. */
 @media (max-width: 720px) {
     .stay-layout { grid-template-columns: 1fr; gap: 8px; margin-top: 22px; }
     .stay-rates { position: static; grid-row: 1; margin-bottom: 16px; padding: 15px; }

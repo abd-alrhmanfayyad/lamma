@@ -15,6 +15,7 @@ if (!isset($ownerId)) {
             <button class="host-payment-dialog-close" aria-label="<?= $lang['host_collection_close'] ?>">×</button>
         </form>
     </header>
+<?php /* The script loads the selected reservation's payment form here. */ ?>
     <div class="host-payment-dialog-body" data-payment-dialog-body></div>
     <p class="host-payment-dialog-notice" data-payment-dialog-loading role="status" hidden><?= $lang['host_collection_loading'] ?></p>
     <p class="host-payment-dialog-notice" data-payment-dialog-error hidden role="alert">

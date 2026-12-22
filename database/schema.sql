@@ -9,6 +9,7 @@ CREATE TABLE `users` (
   `password_hash` varchar(255) NOT NULL,
   `phone` varchar(25) DEFAULT NULL,
   `role` enum('admin','user') NOT NULL DEFAULT 'user',
+  -- Controls whether this account can add new listings.
   `can_list_properties` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `session_version` int(10) unsigned NOT NULL DEFAULT 1,
@@ -83,6 +84,7 @@ CREATE TABLE `property_images` (
   CONSTRAINT `property_images_ibfk_1` FOREIGN KEY (`property_id`) REFERENCES `properties` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Day use and overnight stays can have different rates and hours.
 CREATE TABLE `booking_options` (
   `id` int(11) NOT NULL AUTO_INCREMENT,
   `property_id` int(11) NOT NULL,
@@ -110,6 +112,7 @@ CREATE TABLE `blocked_dates` (
   CONSTRAINT `CONSTRAINT_1` CHECK (`end_datetime` > `start_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Store weekly closures once per weekday.
 CREATE TABLE `property_weekly_closures` (
   `property_id` int(11) NOT NULL,
   `day_of_week` tinyint(4) NOT NULL,
@@ -125,6 +128,7 @@ CREATE TABLE `reservations` (
   `start_datetime` datetime NOT NULL,
   `end_datetime` datetime NOT NULL,
   `guests_count` int(11) NOT NULL,
+  -- Keep the agreed price and deposit even if the host changes rates.
   `total_price` decimal(10,3) NOT NULL,
   `deposit_amount` decimal(10,3) NOT NULL,
   `payment_type` enum('full','deposit','none','custom') NOT NULL,
@@ -183,6 +187,7 @@ CREATE TABLE `payments` (
   CONSTRAINT `CONSTRAINT_1` CHECK (`amount` > 0)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- A correction records the difference and points to the original payment.
 CREATE TABLE `payment_adjustments` (
   `id` bigint(20) unsigned NOT NULL AUTO_INCREMENT,
   `reservation_id` int(11) NOT NULL,
@@ -219,6 +224,7 @@ CREATE TABLE `sandbox_checkouts` (
   CONSTRAINT `sandbox_checkouts_ibfk_1` FOREIGN KEY (`reservation_id`) REFERENCES `reservations` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- A late sandbox payment goes to review after the hold closes.
 CREATE TABLE `sandbox_payment_reviews` (
   `payment_id` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `reservation_id` int(11) NOT NULL,
@@ -238,6 +244,7 @@ CREATE TABLE `property_reviews` (
   `created_at` datetime(6) NOT NULL,
   `updated_at` datetime(6) NOT NULL,
   PRIMARY KEY (`id`),
+  -- Guests can edit a review but can only leave one per stay.
   UNIQUE KEY `property_reviews_reservation` (`reservation_id`),
   KEY `property_reviews_recent` (`property_id`,`created_at`,`id`),
   KEY `property_reviews_user` (`user_id`),
@@ -265,6 +272,7 @@ CREATE TABLE `favorite_price_alerts` (
   `old_price` decimal(10,3) NOT NULL,
   `new_price` decimal(10,3) NOT NULL,
   PRIMARY KEY (`id`),
+  -- Track day and overnight price drops separately.
   UNIQUE KEY `saved_rate` (`user_id`,`property_id`,`booking_type`),
   KEY `changed_rate` (`property_id`,`booking_type`),
   CONSTRAINT `favorite_price_alerts_ibfk_1` FOREIGN KEY (`user_id`, `property_id`) REFERENCES `favorites` (`user_id`, `property_id`) ON DELETE CASCADE
@@ -281,6 +289,7 @@ CREATE TABLE `notifications` (
   `created_at` datetime(6) NOT NULL,
   `read_at` datetime(6) DEFAULT NULL,
   PRIMARY KEY (`id`),
+  -- Each recipient gets the event only once.
   UNIQUE KEY `notifications_recipient_event` (`user_id`,`event_key`),
   UNIQUE KEY `notifications_favorite_alert` (`favorite_alert_id`),
   KEY `notifications_inbox` (`user_id`,`id`),
@@ -299,6 +308,7 @@ CREATE TABLE `property_edit_requests` (
   `base_snapshot` longtext CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL CHECK (json_valid(`base_snapshot`)),
   `created_at` datetime NOT NULL DEFAULT current_timestamp(),
   `updated_at` datetime NOT NULL DEFAULT current_timestamp(),
+  -- Only pending requests get a property ID here, so past requests never block a new one.
   `pending_property_id` int(11) GENERATED ALWAYS AS (case when `status` = 'pending' then `property_id` end) STORED,
   PRIMARY KEY (`id`),
   UNIQUE KEY `property_edit_request_scope` (`id`,`property_id`,`owner_id`),
@@ -385,6 +395,7 @@ SELECT adj.reservation_id, adj.payment_id, adj.id,
        CONVERT(adj.private_reason USING utf8mb4) COLLATE utf8mb4_unicode_ci, adj.corrected_amount
 FROM payment_adjustments adj LEFT JOIN payments pay ON pay.id = adj.payment_id;
 
+-- Save the listing details when the guest books, before any later edits.
 CREATE TRIGGER reservation_property_capture AFTER INSERT ON reservations
 FOR EACH ROW INSERT INTO reservation_property_snapshots
     (reservation_id, name_ar, name_en, city_ar, city_en, address_ar, address_en)
@@ -398,6 +409,7 @@ FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Reservation property sn
 CREATE TRIGGER reservation_property_no_delete BEFORE DELETE ON reservation_property_snapshots
 FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Reservation property snapshots are immutable';
 
+-- Keep each revision and final decision intact for future reference.
 CREATE TRIGGER property_edit_revision_no_update BEFORE UPDATE ON property_edit_revisions
 FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Property edit revisions are immutable';
 

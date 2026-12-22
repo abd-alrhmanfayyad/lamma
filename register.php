@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/favorites/favorite-intent.php';
 
 $authQuery = accountAuthQuery($_GET);
 $destination = authDestination($authQuery, $locale);
+// Keep the return destination when the user switches languages.
 $filters = $authQuery;
 
 if ($accountUser !== null) {
@@ -26,6 +27,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $error = $auth->register($name, $email, $password, $confirm);
 
     if ($error === null) {
+        // Registration starts a session, so the pending favorite now has an owner.
         finishFavoriteIntent($pdo, $authQuery, (int) $_SESSION['user_id']);
         header('Location: ' . $destination, true, 303);
         exit;
@@ -33,6 +35,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = $lang['register'];
+// Show the name and password confirmation fields on the shared form.
 $isRegister = true;
 require __DIR__ . '/includes/layout/account-header.php';
 require __DIR__ . '/includes/forms/auth-form.php';

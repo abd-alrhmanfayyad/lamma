@@ -17,6 +17,7 @@
     stroke-width: 1.8;
     stroke-linejoin: round;
 }
+/* Fill the heart when the property is saved. */
 .favorite-button[aria-pressed="true"] svg { fill: currentColor; }
 .favorite-button:hover { background: var(--soft); }
 .favorite-button:disabled { cursor: wait; }
@@ -33,6 +34,7 @@
     vertical-align: middle;
 }
 [data-favorite-undo][aria-busy]::before { margin-inline-end: 6px; }
+/* Keep the loading indicator still if the user prefers less motion. */
 @media (prefers-reduced-motion: no-preference) {
     button[aria-busy].favorite-button::before,
     [data-favorite-undo][aria-busy]::before { animation: favorite-spin .8s linear infinite; }
@@ -86,6 +88,7 @@
 .favorites-empty p { margin: 12px 0 20px; font-size: 1.1rem; }
 .favorites-empty a { display: inline-block; }
 .favorite-feedback { position: fixed; z-index: 20; inset-inline: 16px; inset-block-end: 18px; margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); }
+/* Only show the feedback box while it has a message. */
 .favorite-feedback:has(p:not(:empty)) {
     display: flex;
     align-items: center;

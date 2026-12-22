@@ -70,6 +70,7 @@
     padding: 14px;
 }
 .amenities label, .rate > label { min-height: 44px; cursor: pointer; }
+/* Highlight the whole option when its checkbox is selected. */
 .amenities label:has(:checked), .rate:has(:checked) { border-color: var(--coral); }
 .rate { margin-bottom: 15px; }
 .rate-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -85,6 +86,7 @@
     color: var(--link);
 }
 .upload:focus-within { outline: 2px solid var(--link); }
+/* Stretch the file input over the entire upload area. */
 .upload input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 #thumbnails { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
 #thumbnails img { width: 90px; height: 74px; object-fit: cover; border-radius: 10px; }

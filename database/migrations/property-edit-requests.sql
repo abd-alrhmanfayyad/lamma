@@ -4,6 +4,7 @@ SET @lamma_edit_property_type = (SELECT COLUMN_TYPE FROM information_schema.COLU
 SET @lamma_edit_user_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'users' AND COLUMN_NAME = 'id');
 
+-- Only pending requests compete for the same property ID.
 SET @lamma_edit_ddl = CONCAT('CREATE TABLE IF NOT EXISTS property_edit_requests (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     property_id ', @lamma_edit_property_type, ' NOT NULL,
@@ -29,6 +30,7 @@ PREPARE lamma_edit_statement FROM @lamma_edit_ddl;
 EXECUTE lamma_edit_statement;
 DEALLOCATE PREPARE lamma_edit_statement;
 
+-- Save each revision separately so earlier edits stay available.
 CREATE TABLE IF NOT EXISTS property_edit_revisions (
     request_id BIGINT UNSIGNED NOT NULL,
     version INT UNSIGNED NOT NULL,
@@ -40,6 +42,7 @@ CREATE TABLE IF NOT EXISTS property_edit_revisions (
     CHECK (JSON_TYPE(snapshot) = 'OBJECT')
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4;
 
+-- Tie the decision to the exact version the reviewer saw.
 SET @lamma_edit_ddl = CONCAT('CREATE TABLE IF NOT EXISTS property_edit_decisions (
     request_id BIGINT UNSIGNED NOT NULL,
     version INT UNSIGNED NOT NULL,
@@ -57,6 +60,7 @@ PREPARE lamma_edit_statement FROM @lamma_edit_ddl;
 EXECUTE lamma_edit_statement;
 DEALLOCATE PREPARE lamma_edit_statement;
 
+-- Uploads need an expiry until a request claims them.
 SET @lamma_edit_ddl = CONCAT('CREATE TABLE IF NOT EXISTS property_edit_uploads (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     property_id ', @lamma_edit_property_type, ' NOT NULL,

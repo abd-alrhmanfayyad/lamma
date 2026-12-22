@@ -27,6 +27,7 @@ class MyFatoorahSandbox
             && !strpbrk($url, '?#@') ? $url : null;
     }
 
+    // Only send guests to the hosted demo checkout.
     public static function validUrl(string $url): bool
     {
         return strlen($url) <= 2048 && filter_var($url, FILTER_VALIDATE_URL)
@@ -56,6 +57,7 @@ class MyFatoorahSandbox
         return $this->request('payments/' . rawurlencode($paymentId));
     }
 
+    // An invoice can have failed attempts before the successful one.
     public function successfulPayment(string $invoiceId): ?string
     {
         $data = $this->request('invoices/' . rawurlencode($invoiceId));

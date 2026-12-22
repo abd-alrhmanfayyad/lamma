@@ -30,6 +30,7 @@ return [
     'payment_setup' => 'Sandbox payment is not configured yet.',
     'payment_preparing' => 'Your invoice is being prepared. Try again in a minute before the hold expires.',
     'payment_review' => 'The sandbox payment was verified after the hold closed. It was recorded for review. Your booking status has not changed.',
+    // Guests can reopen the same invoice while the hold is active.
     'payment_pending' => 'Payment has not been confirmed. You can reopen the same invoice before the hold expires.',
     'payment_recheck' => 'Check status and resume payment',
     'payment_invalid' => 'This payment option or attempt is invalid. Please try again.',
@@ -69,5 +70,6 @@ return [
     'calendar_required' => 'Choose an available check-in date.',
     'calendar_lost' => 'Your selected check-in date is no longer available. Choose another date.',
     'calendar_return' => 'Return to selected date',
+    // The date field still works if the calendar fails to load.
     'calendar_error' => 'We couldn’t load availability. Choose a check-in date using the date field.',
 ];

@@ -18,6 +18,7 @@ if (!$user) {
 $userId = (int) $user['id'];
 $booking = new GuestReservation($pdo);
 if ($reservationId) {
+    // The guest may come back to this page after the stay has ended.
     Reservation::completeDue($pdo, Property::bookingClock(), $userId, $reservationId);
 }
 $clock = Property::bookingClock();
@@ -37,6 +38,7 @@ if (!$summary) {
         error_log('Sandbox checkout failed: ' . get_class($error));
         $result = 'payment_error';
     }
+    // Only a hosted checkout URL should take the guest off the site.
     if (MyFatoorahSandbox::validUrl($result)) {
         header('Location: ' . $result, true, 303);
         exit;

@@ -24,6 +24,7 @@ return [
     'mismatch' => 'The passwords do not match.',
     'existing' => 'Unable to register with this email. Try logging in.',
     'invalid' => 'Incorrect email or password.',
+    // An expired form needs a reload. An expired session needs a new sign-in.
     'expired' => 'This form has expired. Reload the page and try again.',
     'welcome' => 'Welcome',
     'new_here' => 'New here?',

@@ -66,9 +66,11 @@
     cursor: pointer;
 }
 .admin-changes-only input { width: 19px; height: 19px; margin: 0; accent-color: var(--link); }
+/* Hide unchanged fields and photos when the reviewer asks to see only differences. */
 .admin-changes-only:has(:checked) ~ .admin-edit-values tbody:not(.admin-edit-changed),
 .admin-changes-only:has(:checked) ~ .admin-edit-values:not(:has(.admin-edit-changed)),
 .admin-changes-only:has(:checked) ~ .admin-photos-unchanged { display: none; }
+/* Use the language of each value, even when the page uses the other language. */
 .admin-edit-review .admin-edit-values td[lang="en"] { direction: ltr; }
 .admin-edit-review .admin-edit-values td[lang="ar"] { direction: rtl; }
 .admin-edit-review .review-layout:not(:has(.review-actions)) { grid-template-columns: minmax(0, 1fr); }
@@ -122,6 +124,7 @@
     border-radius: 10px;
     background: var(--surface);
 }
+/* Highlight the cover photo in each version. */
 .admin-edit-photos .admin-edit-cover { border-color: var(--link); }
 .admin-edit-photos figure { margin: 0; }
 .admin-edit-photos img {

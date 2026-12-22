@@ -48,6 +48,7 @@ function setupListingPhotos() {
     function updatePhotos() {
         const kept = existingPhotos.filter(photo => !photo.querySelector('input').checked);
         const files = Array.from(photos.files);
+        // Allow older listings to keep extra photos without increasing the total.
         const tooMany = kept.length + files.length > Math.max(6, existingPhotos.length);
         let error = '';
 
@@ -64,6 +65,7 @@ function setupListingPhotos() {
     }
 
     photos.onchange = function () {
+        // Release the previous preview URLs before creating new ones.
         for (const image of thumbnails.querySelectorAll('img')) {
             URL.revokeObjectURL(image.src);
         }

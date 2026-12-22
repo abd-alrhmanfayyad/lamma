@@ -11,6 +11,7 @@ if (empty($canEdit)) {
     http_response_code(404);
     exit;
 }
+// Pending requests can be resumed or withdrawn. Rejected ones can be retried.
 $pending = ($request['status'] ?? '') === 'pending';
 $rejected = ($request['status'] ?? '') === 'rejected';
 $query = 'id=' . $propertyId . '&lang=' . $locale;
@@ -38,6 +39,7 @@ $query = 'id=' . $propertyId . '&lang=' . $locale;
             <input type="hidden" name="action" value="withdraw">
             <input type="hidden" name="property_id" value="<?= $propertyId ?>">
             <input type="hidden" name="request_id" value="<?= (int) $request['id'] ?>">
+<?php /* Include the version so a stale form cannot withdraw a newer edit. */ ?>
             <input type="hidden" name="version" value="<?= (int) $request['current_version'] ?>">
             <p><?= $lang['edit_confirm'] ?></p>
             <button class="btn btn-primary" type="submit"><?= $lang['edit_confirm_button'] ?></button>

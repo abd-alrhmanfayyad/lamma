@@ -22,6 +22,7 @@ if (!$checkout) {
 $id = (int) $checkout['reservation_id'];
 $paymentId = filter_input(INPUT_GET, 'paymentId');
 try {
+    // The redirect gives us a payment ID. The gateway confirms the outcome.
     $message = $paymentId
         ? (new SandboxCheckout($pdo, new MyFatoorahSandbox()))->verify($checkout, $paymentId)
         : 'payment_pending';

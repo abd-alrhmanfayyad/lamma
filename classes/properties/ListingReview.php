@@ -56,6 +56,7 @@ class ListingReview
         if ($decision !== 'approved' && $decision !== 'rejected') {
             return 'invalid_decision';
         }
+        // The owner sees this reason alongside the rejected listing.
         if ($decision === 'rejected' && ($reason === '' || mb_strlen($reason, 'UTF-8') > 500)) {
             return 'invalid_reason';
         }
@@ -68,6 +69,7 @@ class ListingReview
             );
             $stmt->execute([$id]);
             $pending = $stmt->fetchColumn();
+            // Check the role again in case access changed while the review was open.
             $role = $this->pdo->prepare('SELECT role FROM users WHERE id = ? LOCK IN SHARE MODE');
             $role->execute([$adminId]);
             if ($role->fetchColumn() !== 'admin') {

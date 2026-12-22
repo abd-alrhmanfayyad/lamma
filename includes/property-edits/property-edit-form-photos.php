@@ -11,6 +11,7 @@ if (empty($propertyEditForm)) { return; } ?>
 <div class="edit-photo-grid" id="edit-photo-grid">
     <?php foreach ($editPhotoCards as $key => $card): ?>
         <div class="edit-photo-card" data-edit-photo>
+<?php /* Send the photo reference even when the host marks it for removal. */ ?>
             <input type="hidden" name="photo_refs[]" value="<?= escapeHtml($key) ?>">
             <img src="<?= escapeHtml($card['src']) ?>" alt="" loading="lazy">
             <div class="edit-photo-controls">
@@ -45,6 +46,7 @@ if (empty($propertyEditForm)) { return; } ?>
            data-file-error="<?= escapeHtml($lang['bad_photos']) ?>">
     <span><?= $lang['pick_photos'] ?></span>
 </label>
+<?php /* Let the host add photos before filling out the rest of the form. */ ?>
 <button class="edit-stage-photos" type="submit" name="edit_action" value="photos" formnovalidate>
     <?= $lang['edit_add_photos'] ?>
 </button>

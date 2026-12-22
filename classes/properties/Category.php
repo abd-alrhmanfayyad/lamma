@@ -8,6 +8,7 @@ class Category
 
     public function getAll(): array
     {
+        // Keep the category order the same when the language changes.
         $stmt = $this->pdo->query(
             "SELECT id, name_ar, name_en
              FROM categories

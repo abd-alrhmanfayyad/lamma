@@ -18,6 +18,7 @@ if (!isset($isRegister)) {
 
 <?php if ($error !== null): ?>
     <?php
+    // Match the error to the field the user needs to fix.
     $invalidField = match ($error) {
         'bad_name' => 'name',
         'bad_email', 'existing' => 'email',
@@ -57,6 +58,7 @@ if (!isset($isRegister)) {
 
     <button class="btn btn-primary w-100" type="submit"><?= escapeHtml($pageTitle) ?></button>
 </form>
+<?php /* Keep the return destination when switching between login and registration. */ ?>
 <p>
     <?php if ($isRegister): ?>
         <?= escapeHtml($lang['returning']) ?>

@@ -42,6 +42,7 @@ final class DemoSeeder
         $manifest = $this->manifest();
         if ($manifest !== null) {
             $presence = $this->presence($manifest);
+            // The database may have committed just before the previous run stopped.
             if ($manifest['phase'] !== 'removing' && $presence === 'present') {
                 if ($manifest['phase'] === 'applying') {
                     $manifest['phase'] = 'ready';
@@ -76,6 +77,7 @@ final class DemoSeeder
             $this->copyMedia($manifest, $fixtures->media);
             $this->pdo->beginTransaction();
             $manifest['rows'] = $this->seed($fixtures, $accounts, $manifest['run']);
+            // Save the new IDs before committing so a retry can identify these rows.
             $this->state->write($manifest);
             $commitStarted = true;
             $this->pdo->commit();
@@ -85,6 +87,7 @@ final class DemoSeeder
             if ($this->pdo->inTransaction()) {
                 $this->pdo->rollBack();
             }
+            // Once commit starts, keep the files until we know what reached the database.
             if (!$commitStarted) {
                 $this->clearRun($manifest);
             }
@@ -118,6 +121,7 @@ final class DemoSeeder
             $this->assertRemovalScope($manifest);
             $manifest['phase'] = 'removing';
             $this->state->write($manifest);
+            // Let the snapshot trigger recognize bookings from this run only.
             $this->execute('SET @lamma_demo_cleanup_run = ?', [$manifest['run']]);
             $this->deleteIds('property_reviews', 'id', $rows['property_reviews']);
             $this->deleteIds('payments', 'id', $rows['payments']);
@@ -181,6 +185,7 @@ final class DemoSeeder
                 [$price, $place['deposit_percentage']])->fetchColumn();
             $guest = $booking['guest'] === null ? null : $rows['users'][$booking['guest']];
             $host = $rows['users'][$place['host']];
+            // Ongoing stays are confirmed bookings already in progress.
             $status = $booking['status'] === 'ongoing' ? 'confirmed' : $booking['status'];
             $cancelled = $status === 'cancelled';
             $payment = $booking['payment'];
@@ -206,6 +211,7 @@ final class DemoSeeder
             }
             if (isset($fixtures->reviews[$key])) {
                 $review = $fixtures->reviews[$key];
+                // Never date a review in the future, even if the stay just ended.
                 $reviewTime = min((new DateTimeImmutable($booking['end'], $now->getTimezone()))->modify('+2 hours'), $now)
                     ->setTimezone($utc)->format('Y-m-d H:i:s.u');
                 $rows['property_reviews'][] = $this->insert('property_reviews', [
@@ -243,6 +249,7 @@ final class DemoSeeder
         if ($manifest === null) {
             return null;
         }
+        // A manifest belongs to one database and one project directory.
         if (($manifest['target'] ?? null) !== $this->target) {
             throw new RuntimeException('This state directory belongs to a different database or checkout.');
         }
@@ -283,7 +290,7 @@ final class DemoSeeder
         if ($remaining === 0) {
             return 'absent';
         }
-        // Sessions may remove their own favorites. Ownership of the original users and registry identifies the run.
+        // Guests can remove favorites, so identify the run by its users and registered bookings.
         $users = $this->matchingUsers($manifest['rows']['users']);
         $registrations = (int) $this->execute('SELECT COUNT(*) FROM demo_seed_reservations WHERE run_id = ?', [$manifest['run']])->fetchColumn();
         return $users === count($manifest['rows']['users']) && $registrations === count($manifest['rows']['reservations']) ? 'present' : 'partial';
@@ -302,6 +309,7 @@ final class DemoSeeder
     private function assertRemovalScope(array $manifest): void
     {
         $rows = $manifest['rows'];
+        // Lock the rows while checking what depends on them.
         foreach (['users', 'properties', 'booking_options', 'reservations', 'payments'] as $table) {
             $ids = array_values($rows[$table]);
             if ($ids) {
@@ -331,6 +339,7 @@ final class DemoSeeder
             'demo_seed_reservations' => ['reservation_id' => 'reservations'],
         ];
         $trackedTables = [...self::OWNED_ID_TABLES, 'favorites', 'property_amenities', 'reservation_property_snapshots', 'demo_seed_reservations'];
+        // Stop if a new foreign key could affect data outside this run.
         $references = $this->rows('SELECT DISTINCT TABLE_SCHEMA, TABLE_NAME, COLUMN_NAME, REFERENCED_TABLE_NAME FROM information_schema.KEY_COLUMN_USAGE
             WHERE REFERENCED_TABLE_SCHEMA = DATABASE() AND REFERENCED_TABLE_NAME IN (' . $this->marks($trackedTables) . ')', $trackedTables);
         foreach ($references as $reference) {
@@ -365,6 +374,7 @@ final class DemoSeeder
             || array_diff(array_values($rows['reservations']), array_column($registrations, 'reservation_id'))) {
             throw new RuntimeException('The reservation registry no longer matches the demo manifest.');
         }
+        // A tracked row may now belong to someone outside the demo.
         foreach (['properties' => ['owner_id' => 'users'], 'booking_options' => ['property_id' => 'properties'],
             'property_images' => ['property_id' => 'properties'], 'reservations' => ['booking_option_id' => 'booking_options', 'user_id' => 'users'],
             'payments' => ['reservation_id' => 'reservations'], 'property_reviews' => ['reservation_id' => 'reservations',
@@ -412,6 +422,7 @@ final class DemoSeeder
 
     private function requireRegistry(): void
     {
+        // Check the trigger body before relying on its deletion rules.
         $guard = $this->execute("SELECT REGEXP_REPLACE(TRIM(ACTION_STATEMENT), '[[:space:]]+', ' ')
             FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = DATABASE() AND TRIGGER_NAME = 'reservation_property_no_delete'
             AND EVENT_OBJECT_TABLE = 'reservation_property_snapshots' AND ACTION_TIMING = 'BEFORE' AND EVENT_MANIPULATION = 'DELETE'")->fetchColumn();
@@ -446,6 +457,7 @@ final class DemoSeeder
             throw new RuntimeException('Could not create a new demo-only upload directory.');
         }
         foreach ($media as $name => $file) {
+            // Verify the copy before publishing the image under its final name.
             $stage = "$directory/$name.part";
             if (!@copy($file['source'], $stage) || hash_file('sha256', $stage) !== $file['hash'] || !@rename($stage, "$directory/$name")) {
                 throw new RuntimeException('A seed image could not be published.');
@@ -462,6 +474,7 @@ final class DemoSeeder
         $paths = [];
         foreach (new FilesystemIterator($directory, FilesystemIterator::SKIP_DOTS) as $file) {
             $name = $file->getFilename();
+            // An interrupted import can leave a partial copy in the upload directory.
             $staging = $manifest['phase'] === 'applying' && str_ends_with($name, '.part');
             $hash = $manifest['files'][$staging ? substr($name, 0, -5) : $name] ?? null;
             if (!$hash || !$file->isFile() || $file->isLink() || (!$staging && hash_file('sha256', $file->getPathname()) !== $hash)) {

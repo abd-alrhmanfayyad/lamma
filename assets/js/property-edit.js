@@ -22,6 +22,7 @@
             if (!removed) kept.push(card);
         }
         const available = kept.filter(card => !card.hasAttribute('data-invalid-file'));
+        // Pick the first valid photo if the previous cover was removed.
         const selected = available.find(card => card.querySelector('input[type="radio"]').checked) || available[0];
         if (selected) selected.querySelector('input[type="radio"]').checked = true;
         preview.src = selected ? selected.querySelector('img').src : preview.dataset.sample;
@@ -38,6 +39,7 @@
     }
 
     picker.addEventListener('change', () => {
+        // Replace only the new previews and leave existing photos in place.
         for (const card of grid.querySelectorAll('[data-new-photo]')) {
             const image = card.querySelector('img');
             if (image.hasAttribute('src')) URL.revokeObjectURL(image.src);
@@ -50,6 +52,7 @@
             if (invalidFile(file)) card.setAttribute('data-invalid-file', '');
             else image.src = URL.createObjectURL(file);
             for (const control of card.querySelectorAll('input')) {
+                // Use the file's position to match each new photo to its form controls.
                 control.value = 'new:' + index;
             }
             grid.append(card);

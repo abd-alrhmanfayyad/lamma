@@ -24,6 +24,7 @@ $password = bin2hex(random_bytes(16));
 $owner = $users->create('Owner', 'owner@example.test', $password);
 $guest = $users->create('Guest', 'guest@example.test', $password);
 $admin = $users->create('Admin', 'admin@example.test', $password);
+// An ordinary sign-up should never grant admin access.
 check($users->findById($guest)['role'] === 'user', 'ordinary role by default');
 check($users->create('Duplicate', 'guest@example.test', $password) === null, 'unique email');
 $pdo->exec("UPDATE users SET role = 'admin' WHERE id = $admin");
@@ -125,6 +126,7 @@ check($edits->saveRevision($id, $requestId, $owner, 1, $proposal)['version'] ===
     'previous revision preserved');
 check($edits->approve($id, $requestId, $owner, 2) === 'admin_only'
     && $edits->approve($id, $requestId, $admin, 1) === 'review_changed', 'reject unauthorized or outdated decisions');
+// Check what actually gets published after the second revision.
 check($edits->approve($id, $requestId, $admin, 2) === null
     && $properties->findVisible($id)['description_en'] === 'Second revision'
     && $editHistory->latestForOwner($owner)[$id]['status'] === 'approved', 'admin publishes current revision');

@@ -29,6 +29,7 @@ return [
     'admin_edit_number' => 'Request #%d',
     'admin_edit_version' => 'Version %d',
     'admin_edits_unavailable' => 'Edit requests are currently unavailable.',
+    // The live listing may have changed since the host submitted the request.
     'admin_edit_current' => 'Currently published',
     'admin_edit_at_submission' => 'Published when submitted',
     'admin_edit_proposed' => 'Proposed version',
@@ -53,6 +54,7 @@ return [
     'admin_edit_invalid_decision' => 'Choose to approve or reject the edit request.',
     'admin_edit_missing' => 'This edit request is unavailable.',
     'admin_edit_closed' => 'This edit request has already been closed.',
+    // A revised request and a changed live listing need different next steps.
     'admin_edit_revision_changed' => 'The host updated the request. Review the latest version shown here before deciding.',
     'admin_edit_base_changed' => 'The published listing changed after the host submitted this request. The host needs to withdraw this request and submit a new one.',
     'admin_edit_approved_notice' => 'The listing changes were approved and published.',

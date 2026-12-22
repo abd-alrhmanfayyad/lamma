@@ -10,6 +10,7 @@
     const positionKey = empty ? 'lamma-favorites-position' : 'lamma-results-position';
     const cards = document.querySelector('.stay-cards');
 
+    // Remember the card's position so the guest can return to the same spot.
     function rememberPosition(card) {
         if (!card) return;
         try {
@@ -47,6 +48,7 @@
     let syncNeeded = false;
     async function syncFavorites() {
         if (!feedback.dataset.syncToken) return;
+        // Wait for local changes to finish before syncing with other tabs.
         if (pending) {
             syncNeeded = true;
             return;
@@ -93,6 +95,7 @@
 
     function scheduleDismissal() {
         clearTimeout(timer);
+        // Keep the message visible while the guest hovers or focuses Undo.
         if (!message.textContent || feedback.matches(':hover') || undo.matches(':focus-visible')) return;
         timer = setTimeout(() => {
             message.textContent = '';
@@ -122,6 +125,7 @@
         }
         pending++;
         const indicator = removed === form && empty ? undo : button;
+        // Delay the spinner to avoid a flash on quick requests.
         const loading = setTimeout(() => indicator.setAttribute('aria-busy', 'true'), 300);
         button.disabled = true;
         if (undo) undo.disabled = true;
@@ -154,6 +158,7 @@
             removed = result.saved ? null : form;
             undo.hidden = result.saved;
             if (empty) {
+                // Hide the card so Undo can restore it without rebuilding it.
                 card.hidden = !result.saved;
                 const count = cards.querySelectorAll('.stay-card:not([hidden])').length;
                 empty.hidden = count > 0;

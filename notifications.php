@@ -12,6 +12,7 @@ if (!$accountUser) {
 $notificationText = require __DIR__ . "/languages/notifications_$locale.php";
 $pageTitle = $notificationText['title'];
 $isHome = false;
+// The inbox and the header bell share the same notification feed.
 require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="container notifications-page" data-notification-view="page">

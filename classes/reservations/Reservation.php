@@ -58,6 +58,7 @@ class Reservation
                 return 'booking_unavailable';
             }
             [$start, $end] = $period;
+            // A last-minute hold must end by check-in, even if 15 minutes have not passed.
             $expires = min($start, $now->modify('+' . self::HOLD_MINUTES . ' minutes')->format('Y-m-d H:i:s'));
 
             // The schema requires a payment type for a hold.
@@ -90,6 +91,7 @@ class Reservation
         return max(0, $deadline->getTimestamp() - $clock->getTimestamp());
     }
 
+    // The page can show an ongoing or expired stay without a separate timer job.
     public static function displayStatusSql(): string
     {
         return "CASE
@@ -106,6 +108,7 @@ class Reservation
     {
         $cutoff = $clock->format('Y-m-d H:i:s');
         $limit = self::COMPLETION_BATCH_SIZE;
+        // Only finish stays relevant to the account opening this page.
         $scope = $asHost
             ? 'JOIN booking_options o ON o.id = r.booking_option_id
                JOIN properties p ON p.id = o.property_id WHERE p.owner_id = ?'

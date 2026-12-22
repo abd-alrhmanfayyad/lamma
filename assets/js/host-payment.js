@@ -5,6 +5,7 @@ function initializeHostPaymentEntry(root) {
     const partial = form.querySelector('[data-partial-payment]');
     const reference = form.querySelector('[data-payment-reference]');
     function updateFields() {
+        // Disable hidden fields so their old values stay out of the request.
         partial.hidden = form.elements.mode.value !== 'partial';
         form.elements.amount.disabled = partial.hidden;
         form.elements.amount.required = !partial.hidden;
@@ -36,6 +37,7 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
             paid_amount: panel.dataset.paidAmount,
             remaining_amount: panel.dataset.remainingAmount,
         };
+        // Update every card for this reservation with the totals from the server.
         document.querySelectorAll(cardSelector).forEach((card) => {
             for (const [field, value] of Object.entries(totals)) {
                 const target = card.querySelector(`[data-payment-total="${field}"]`);
@@ -84,6 +86,7 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
         opener = link;
         heading.textContent = link.dataset.hostPaymentOpen === 'record'
             ? heading.dataset.paymentEntryTitle : link.textContent.trim();
+        // Keep a direct link to the payment page if the dialog fails to load.
         fallback.href = link.href;
         const url = new URL(link.href);
         url.searchParams.set('view', 'fragment');
@@ -114,6 +117,7 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
         body.replaceChildren();
         error.hidden = true;
         footer.hidden = true;
+        // A final payment can hide the original button, so focus the history link instead.
         const focus = opener.hidden ? opener.parentElement.querySelector('[data-host-payment-open="history"]') : opener;
         focus?.focus();
     });

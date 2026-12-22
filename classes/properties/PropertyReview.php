@@ -124,6 +124,7 @@ class PropertyReview
                 if ($createdAt === false) {
                     return 'review_unavailable';
                 }
+                // Editing a review never extends the original 24-hour window.
                 if ($createdAt <= self::editCutoff($now)) {
                     return 'review_edit_closed';
                 }
@@ -195,6 +196,7 @@ class PropertyReview
                 if ($reviewId !== null) {
                     // Resolve the target page under the same snapshot as the public list.
                     $stmt = $this->pdo->prepare(
+                        // Count newer reviews to find the target even after another guest posts.
                         'SELECT (SELECT COUNT(*) FROM property_reviews newer WHERE newer.property_id = target.property_id
                             AND (newer.created_at, newer.id) > (target.created_at, target.id))
                          FROM property_reviews target WHERE target.id = ? AND target.property_id = ?'

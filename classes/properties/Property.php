@@ -17,6 +17,7 @@ class Property
         $favoritesJoin = '';
         $order = 'p.id DESC';
         $optionJoin = '';
+        // Without a selected type, the card shows the lowest active rate.
         $price = '(SELECT MIN(o.price) FROM booking_options o WHERE o.property_id = p.id AND o.is_active = 1) AS price';
         $day = isset($filters['date']) ? self::bookingDate($filters['date']) : null;
         if (isset($filters['date']) && (!$day || !isset($filters['type']))) {
@@ -79,6 +80,7 @@ class Property
         if (!$clock || !$places) {
             return $places;
         }
+        // Check exact times only for the listings that passed the search filters.
         return (new PropertyAvailability($this->pdo))->filterAvailable($places, $day, $clock);
     }
 
@@ -182,6 +184,7 @@ class Property
             return null;
         }
         $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date, new DateTimeZone('Asia/Amman'));
+        // PHP can roll February 30 into March, so compare with the input.
         return $parsed && $parsed->format('Y-m-d') === $date ? $parsed : null;
     }
 

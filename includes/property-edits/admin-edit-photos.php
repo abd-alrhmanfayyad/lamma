@@ -18,6 +18,7 @@ if (!isset($before, $after, $adminId)) {
 $publishedImages = array_column((new Property($pdo))->getPhotos($propertyId), 'image_path', 'id');
 $photoUrl = static function (array $photo) use ($publishedImages, $status): ?string {
     $id = (int) $photo['id'];
+    // New uploads are available for preview while the request is pending.
     if ($photo['kind'] === 'upload') {
         return $status === 'pending' ? '../host/edit-photo.php?id=' . $id : null;
     }
@@ -38,6 +39,7 @@ $photoUrl = static function (array $photo) use ($publishedImages, $status): ?str
                             <?php
                             $url = $photoUrl($photo);
                             $cover = $photo === $side['cover'];
+                            // A photo that only moved keeps its reference on both sides.
                             $onlyOnThisSide = !in_array($photo, $other['photos'], true);
                             $caption = sprintf($lang['admin_edit_photo_position'], $index + 1);
                             ?>

@@ -13,6 +13,7 @@ if (!isset($properties)) {
 ?>
 <div class="stay-cards d-grid">
     <?php foreach ($properties as $row): ?>
+<?php /* Pass the source page and filters along so the back link can restore the search. */ ?>
         <?php $detailsLink = http_build_query(['id' => $row['id'], 'from' => $favoritePage, 'lang' => $locale] + $filters); ?>
         <article class="stay-card" id="stay-<?= (int) $row['id'] ?>">
             <a class="card" href="property.php?<?= escapeHtml($detailsLink) ?>">
@@ -45,6 +46,7 @@ if (!isset($properties)) {
                     </div>
                 </div>
             </a>
+<?php /* Only the favorites page shows price drops beside each listing. */ ?>
             <?php if ($favoritePage === 'favorites'): ?>
                 <?php foreach ($priceAlerts[$row['id']] ?? [] as $alert): ?>
                     <form class="price-alert d-flex flex-wrap align-items-center justify-content-between" method="post" action="my-favorites.php?lang=<?= $locale ?>#stay-<?= (int) $row['id'] ?>">

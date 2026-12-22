@@ -44,6 +44,7 @@ class GuestReservation
         $bookings = [];
         while ($row = $stmt->fetch(PDO::FETCH_ASSOC)) {
             $id = $row['id'];
+            // A booking appears once per ledger entry in the joined result.
             if (!isset($bookings[$id])) {
                 $booking = $row;
                 unset($booking['payment_amount'], $booking['payment_method'], $booking['currency'], $booking['paid_at'],
@@ -108,6 +109,7 @@ class GuestReservation
         return (int) $stmt->fetchColumn();
     }
 
+    // Limit bookings before joining payments so one busy booking cannot fill a page.
     public function getByUser(int $userId, string $filter, DateTimeImmutable $clock, int $page): array
     {
         $offset = ($page - 1) * 10;

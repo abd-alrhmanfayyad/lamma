@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/favorites/favorite-intent.php';
 
 $authQuery = accountAuthQuery($_GET);
 $destination = authDestination($authQuery, $locale);
+// Keep the return destination when the user switches languages.
 $filters = $authQuery;
 
 if ($accountUser !== null) {
@@ -17,13 +18,16 @@ $email = '';
 $error = null;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    // Trim the email only. Spaces are part of the submitted password.
     $email = trim(formField('email'));
     $password = formField('password');
 
     $error = $auth->login($email, $password);
 
     if ($error === null) {
+        // Save any pending favorite now that we have a user ID.
         finishFavoriteIntent($pdo, $authQuery, (int) $_SESSION['user_id']);
+        // Follow the redirect with GET so a refresh won't resubmit the form.
         header('Location: ' . $destination, true, 303);
         exit;
     }

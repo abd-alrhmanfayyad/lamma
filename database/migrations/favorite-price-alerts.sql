@@ -3,6 +3,7 @@ SET @alert_user_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'favorites' AND COLUMN_NAME = 'user_id');
 SET @alert_property_type = (SELECT COLUMN_TYPE FROM information_schema.COLUMNS
     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'favorites' AND COLUMN_NAME = 'property_id');
+-- Each saved listing can have separate alerts for day use and overnight stays.
 SET @alert_ddl = CONCAT('CREATE TABLE IF NOT EXISTS favorite_price_alerts (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
     user_id ', @alert_user_type, ' NOT NULL,

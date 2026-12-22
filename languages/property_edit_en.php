@@ -2,6 +2,7 @@
 return [
     'edit_request_title' => 'Edit property',
     'edit_revision_title' => 'Revise edit request',
+    // Guests keep booking at the published rates during review.
     'edit_request_hint' => 'Your changes go live after approval. While they’re in review, guests can still book your published listing at its current rates.',
     'edit_request_history' => 'Edit request history',
     'edit_reload' => 'Open the latest edit form',
@@ -9,6 +10,7 @@ return [
     'edit_photo_hint' => 'Choose a cover from the photos you keep. You can have up to %d JPG, PNG or WebP photos, up to 5 MB each.',
     'edit_photo_cover' => 'Use as cover',
     'edit_add_photos' => 'Add selected photos to this form',
+    // Staged photos still need to be submitted with the form.
     'edit_photos_staged' => 'Your new photos are ready to include when you submit the form.',
     'edit_photos_unavailable' => 'Some selected photos are no longer available. Check the photos below and upload any missing images again.',
     'edit_photo_save_failed' => 'Could not access private photo storage. Please try again.',

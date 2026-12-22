@@ -6,6 +6,7 @@ document.querySelectorAll('[data-hold-seconds]').forEach((hold) => {
     const responseStart = performance.getEntriesByType('navigation')[0]?.responseStart || 0;
     const monotonicDeadline = responseStart + duration;
     const wallDeadline = performance.timeOrigin + monotonicDeadline;
+    // Use the shorter time left so sleep or a clock change cannot extend the hold.
     const remainingSeconds = () => Math.max(0, Math.ceil(Math.min(
         monotonicDeadline - performance.now(), wallDeadline - Date.now()
     ) / 1000));
@@ -39,6 +40,7 @@ document.querySelectorAll('[data-hold-seconds]').forEach((hold) => {
     const timer = setInterval(updateCountdown, 250);
     updateCountdown();
     window.addEventListener('pageshow', (event) => {
+        // Refresh a restored page before allowing payment on an old hold.
         if (event.persisted) {
             action.hidden = true;
             window.location.reload();

@@ -31,6 +31,7 @@ final class SeedState
     public function lock(bool $write): mixed
     {
         $path = $this->path . '/seeder.lock';
+        // Preview and status should leave an unused directory untouched.
         if ((!$write && !file_exists($path)) || !is_dir($this->path)) {
             return null;
         }
@@ -55,6 +56,7 @@ final class SeedState
         }
         $json = @file_get_contents($path);
         $manifest = $json === false ? null : json_decode($json, true, 512, JSON_THROW_ON_ERROR);
+        // Check the saved run and its phase before resuming work.
         if (!is_array($manifest) || ($manifest['version'] ?? null) !== 1
             || !in_array($manifest['phase'] ?? null, ['applying', 'ready', 'removing'], true)
             || !is_string($manifest['run'] ?? null) || !preg_match('/\A[a-f0-9]{32}\z/', $manifest['run'])
@@ -112,6 +114,7 @@ final class SeedState
             $path = strtolower($path);
             $root = strtolower($root);
         }
+        // Keep demo credentials outside the web directory and Git checkouts.
         if ($path === $root || str_starts_with($path, rtrim($root, '/') . '/')) {
             throw new RuntimeException('The state directory must be outside the project and its parent web directory.');
         }
@@ -138,6 +141,7 @@ final class SeedState
             throw new RuntimeException('Could not open a temporary private state file.');
         }
         try {
+            // Restrict access before writing any credentials.
             $this->restrictFile($temp);
             if (fwrite($file, $json) !== strlen($json) || !fflush($file) || !fsync($file)) {
                 throw new RuntimeException('Could not durably write private demo state.');
@@ -145,6 +149,7 @@ final class SeedState
         } finally {
             fclose($file);
         }
+        // Replace the old file only after the full copy is on disk.
         if (!@rename($temp, $path)) {
             throw new RuntimeException('Could not replace private demo state.');
         }
@@ -159,6 +164,7 @@ final class SeedState
             return;
         }
 
+        // Use the Windows account ID so permissions work with localized account names.
         $system = getenv('SystemRoot') . '\\System32\\';
         $user = $this->runSystem([$system . 'whoami.exe', '/user', '/fo', 'csv', '/nh']);
         if (!preg_match('/"(S-[0-9]+(?:-[0-9]+)+)"/', $user, $match)) {

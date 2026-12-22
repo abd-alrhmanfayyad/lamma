@@ -17,6 +17,7 @@ class HostEarnings
         $paid = PaymentLedger::paidSql('r.id');
         $simulated = PaymentLedger::originalsSql('r.id', true);
         $refunded = PaymentLedger::refundedSql('r.id');
+        // Cancelled stays can still have cash to account for.
         $stmt = $this->pdo->prepare("SELECT COALESCE(SUM(CASE WHEN bookings.status <> 'cancelled'
                         THEN bookings.total_price ELSE 0 END), 0) AS total,
                     COALESCE(SUM(bookings.paid - bookings.simulated), 0) AS received,
@@ -82,6 +83,7 @@ class HostEarnings
             $sql .= ' AND p.id = ?';
             $parameters[] = $propertyId;
         }
+        // Group by arrival month, even if the payment came in earlier.
         if ($month !== null) {
             $sql .= ' AND r.start_datetime >= ? AND r.start_datetime < ?';
             $parameters[] = $month->format('Y-m-d H:i:s');

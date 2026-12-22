@@ -80,6 +80,7 @@ $properties = [];
 foreach ($listings as $key => $listing) {
     [$host, $category, $name_ar, $name_en, $city_ar, $city_en, $address_ar, $address_en,
         $capacity, $price, $deposit_percentage, $description_ar, $description_en, $extras] = $listing;
+    // All demo listings include a kitchen and parking.
     $amenities = ['Kitchen', 'Parking', ...$extras];
     $options = [];
     if ($category !== 'Cabins') {
@@ -89,6 +90,7 @@ foreach ($listings as $key => $listing) {
         'price' => $category === 'Cabins' ? $price : $price + 45,
         'check_in' => '15:00:00', 'check_out' => '11:00:00',
     ];
+    // Each listing key doubles as the prefix for its five photos.
     $photos = array_map(static fn (int $n) => "images/$key-$n.webp", range(1, 5));
     $properties[$key] = compact('host', 'category', 'name_ar', 'name_en', 'city_ar', 'city_en',
         'address_ar', 'address_en', 'capacity', 'deposit_percentage', 'description_ar', 'description_en',

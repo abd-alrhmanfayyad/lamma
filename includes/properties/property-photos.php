@@ -8,6 +8,7 @@ if (empty($photos)) { return; } ?>
 <div class="<?= $galleryClass ?>" id="property-photos">
     <?php foreach ($photos as $index => $photo): ?>
         <?php $image = $base . $photo['image_path']; ?>
+<?php /* Each photo still opens in a new tab if the viewer script fails. */ ?>
         <a href="<?= escapeHtml($image) ?>" target="_blank" rel="noopener">
             <img src="<?= escapeHtml($image) ?>"
                  alt="<?= escapeHtml($index === 0 ? $lang['cover_photo'] : $lang['photos'] . ' ' . ($index + 1)) ?>"
@@ -23,6 +24,7 @@ if (empty($photos)) { return; } ?>
         </form>
     </div>
     <div class="photo-stage d-grid align-items-center gap-2">
+<?php /* Match the direction of the arrows to the page language. */ ?>
         <button class="photo-previous" type="button" aria-label="<?= escapeHtml($lang['previous']) ?>"
                 <?= count($photos) === 1 ? 'hidden' : '' ?>>
             <?php icon($dir === 'rtl' ? 'right' : 'left'); ?>

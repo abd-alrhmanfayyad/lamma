@@ -112,6 +112,7 @@ class HostCalendarActions
             return 'host_action_bad_range';
         }
 
+        // Keep the closed intervals on either side of the reopened hours.
         $this->pdo->prepare('DELETE FROM blocked_dates WHERE id = ? AND property_id = ?')
             ->execute([$closureId, $propertyId]);
         if ($first < $start) {
@@ -128,6 +129,7 @@ class HostCalendarActions
         if (!$changes || !array_is_list($changes) || count($changes) > 100) {
             return 'host_monthly_invalid';
         }
+        // Apply the whole batch under one lock so a conflict rolls it all back.
         return $this->change($ownerId, $propertyId, function (DateTimeImmutable $clock) use ($propertyId, $changes) {
             foreach ($changes as $change) {
                 if (!is_array($change)) {
@@ -198,6 +200,7 @@ class HostCalendarActions
             if (is_string($quote)) {
                 return $quote;
             }
+            // Show the host a fresh quote if anything changed since review.
             if ($quote !== $review) {
                 return 'host_action_quote_changed';
             }
@@ -243,6 +246,7 @@ class HostCalendarActions
         if (!$day || !$option || $day->format('Y-m-d') >= '9999-12-31') {
             return 'host_action_bad_range';
         }
+        // Manual bookings can go beyond the guest window. Conflicts still apply.
         $period = $this->availability->availablePeriod($propertyId, $day, $option, $clock, null);
         if (!$period) {
             return 'booking_unavailable';

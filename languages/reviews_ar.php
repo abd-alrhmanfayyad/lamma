@@ -14,6 +14,7 @@ return [
     'rv_create' => 'قيّم تجربتك',
     'rv_own' => 'تقييمك',
     'rv_edit' => 'تعديل التقييم',
+    // The deadline replaces %s and is already in Amman time.
     'rv_until' => 'يمكنك التعديل حتى %s بتوقيت عمّان',
     'rv_comment' => 'تعليقك (اختياري)',
     'rv_hint' => 'احكيلنا عن تجربتك…',
@@ -33,6 +34,7 @@ return [
     'review_edit_closed' => 'انتهت مهلة تعديل التقييم.',
     'review_failed' => 'تعذّر حفظ التقييم. حاول مرة ثانية.',
     'review_sign_in' => 'سجّل الدخول لإرسال التقييم.',
+    // Start at one so each label matches its star count.
     'rv_scale' => [1 => 'سيئ جداً', 'سيئ', 'مقبول', 'جيد جداً', 'ممتاز'],
     'rv_months' => [1 => 'يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'],
 ];

@@ -50,6 +50,7 @@ class NotificationWriter
 
     public function add(string $type, string $event, int $propertyId, ?int $subjectId, int $userId): void
     {
+        // Manual bookings have no guest account to notify.
         if ($userId <= 0) {
             return;
         }

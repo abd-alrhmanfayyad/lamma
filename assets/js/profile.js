@@ -1,4 +1,5 @@
 for (const button of document.querySelectorAll('[data-password-toggle]')) {
+    // Each button controls only the password field named in its aria-controls attribute.
     const field = document.getElementById(button.getAttribute('aria-controls'));
     const label = button.querySelector('span');
 

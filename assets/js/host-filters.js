@@ -6,6 +6,7 @@ if (hostFilters) {
             if (!month.validity.valid) return;
             period.value = month.value ? 'custom' : 'all';
         } else if (target === period) {
+            // Wait for a month before submitting a custom period.
             if (period.value === 'custom' && !month.value) {
                 month.focus();
                 return;

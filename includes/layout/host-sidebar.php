@@ -18,6 +18,7 @@ $hostLinks = [
 if ($user['can_list_properties']) {
     $hostLinks['add-property.php'] = ['host_add_property', 'plus'];
 }
+// Keep cancellations under the section the host came from.
 $hostNavSection = match ($hostSection) {
     'payment.php', 'payment-adjustment.php' => 'reservations.php',
     'cancellation.php' => $fromCalendar ? 'calendar.php' : 'reservations.php',

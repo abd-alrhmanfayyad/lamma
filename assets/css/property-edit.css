@@ -13,6 +13,7 @@
     overflow: hidden;
 }
 
+/* Outline the selected cover photo. */
 .property-edit .edit-photo-card:has(input[type="radio"]:checked) {
     border-color: var(--link);
 }
@@ -25,6 +26,7 @@
     background: var(--soft);
 }
 
+/* Keep photos marked for removal visible but dimmed. */
 .property-edit .edit-photo-card:has(input[type="checkbox"]:checked) img {
     opacity: .45;
 }

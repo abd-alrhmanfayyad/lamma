@@ -77,6 +77,7 @@ if ($requestId) {
 }
 
 $version = $requestId ? (int) ($details['current_version'] ?? 0) : 0;
+// Remember which published details the host started editing.
 $baseFingerprint = PropertyEditSnapshot::fingerprint($published);
 if ($posting && !$editLocked && (formField('edit_version') !== (string) $version
     || !hash_equals($baseFingerprint, formField('edit_base')))) {
@@ -193,6 +194,7 @@ if (!$editLocked) {
             'cover' => $availableCards[$coverKey]['ref'] ?? null,
         ];
         try {
+            // A revision keeps the same request ID and adds a new version.
             $result = $requestId
                 ? $edits->saveRevision($propertyId, $requestId, $ownerId, $version, $proposal, $baseFingerprint)
                 : $edits->submit($propertyId, $ownerId, $proposal, $baseFingerprint);

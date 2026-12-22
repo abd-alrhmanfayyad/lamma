@@ -18,6 +18,7 @@ function initializeCalendarForms(root) {
     if (!placeForm) return;
 
     const bookingForm = placeForm.closest('#host-manual-booking').querySelector('[data-manual-booking-form]');
+    // Carry the selected day and booking type over when switching properties.
     placeForm.addEventListener('submit', () => {
         if (!bookingForm) return;
         const date = bookingForm.elements.booking_day.value;
@@ -147,6 +148,7 @@ if (monthly) {
     const savedRanges = () => data.blocks.map((block) => ({
         ...block, start: block.start_datetime, end: block.end_datetime
     }));
+    // Two periods can meet at the same time without overlapping.
     const overlaps = (range, candidate) => range.start < candidate.end && range.end > candidate.start;
     const dbTime = (value) => value.replace('T', ' ').padEnd(19, ':00');
     const inputTime = (value) => value.replace(' ', 'T');
@@ -166,6 +168,7 @@ if (monthly) {
             }
             ranges = ranges.flatMap((block) => {
                 if (String(block.id) !== fields.closure) return [block];
+                // Keep the closed parts on either side of the reopened period.
                 const kept = [];
                 if (block.start < range.start) kept.push({...block, id: null, end: range.start});
                 if (range.end < block.end) kept.push({...block, id: null, start: range.end});
@@ -340,6 +343,7 @@ if (monthly) {
             if (!replacement || replacement.dataset.property !== property || (saving && !result)) {
                 throw new Error('Incorrect calendar response');
             }
+            // Keep drafts across months until a save succeeds or the property changes.
             if (result?.dataset.monthlyResult === 'saved' || property !== monthly.dataset.property) drafts = [];
             monthly.replaceWith(replacement);
             setMonth(replacement);
@@ -431,6 +435,7 @@ if (monthly) {
                 partial ? dbTime(fields.open_end) : block.end);
         } else {
             const mode = form.dataset.stageClosure;
+            // End a full-day closure at midnight after the last selected day.
             const range = mode === 'days'
                 ? {start: fields.first_day + ' 00:00:00', end: dayAfter(fields.last_day) + ' 00:00:00'}
                 : {start: dbTime(fields.range_start), end: dbTime(fields.range_end)};

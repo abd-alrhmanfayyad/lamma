@@ -8,6 +8,7 @@
     --error-text: #ffccd0;
     --error-bg: #421f26;
 }
+/* Only draw the alert box when it has a visible message. */
 body [role="alert"]:not([hidden]):not(:empty) {
     display: block;
     position: relative;
@@ -47,6 +48,7 @@ body [role="alert"]:focus { outline: 2px solid var(--error-border); outline-offs
 body [role="alert"] a { color: inherit; text-decoration: underline; }
 body [role="alert"][hidden], body [role="alert"]:empty { display: none; }
 body [data-payment-dialog-error] { margin: 0 var(--payment-inset) 16px; }
+/* Let the error span the full row even when fields sit side by side. */
 body [role="alert"].field-error { margin: 6px 0; grid-column: 1 / -1; }
 .upload:has(input[aria-invalid="true"]) { outline: 2px solid var(--error-border); }
 .error-page { width: min(92%, 580px); margin: 12vh auto; }

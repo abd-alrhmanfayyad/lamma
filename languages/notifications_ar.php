@@ -1,6 +1,7 @@
 <?php
 return [
     'title' => 'الإشعارات',
+    // Keep {count} in the label so the unread total can update.
     'unreadCount' => 'غير مقروءة: {count}',
     'all' => 'الكل',
     'unread' => 'غير مقروء',
@@ -35,6 +36,7 @@ return [
     'starRating' => 'التقييم: {stars} من ٥',
     'day_use' => 'استخدام نهاري',
     'overnight' => 'مبيت',
+    // The option and both prices are filled in when the alert is shown.
     'priceChange' => '{option}: من {old} إلى {new}',
     'events' => [
         'booking_confirmed' => 'تم تأكيد حجزك',

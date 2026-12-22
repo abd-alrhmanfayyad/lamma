@@ -1,1 +1,2 @@
+# PHP loads these settings from disk. Browsers should never fetch them.
 Require all denied

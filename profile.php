@@ -1,6 +1,7 @@
 <?php
 require_once __DIR__ . '/includes/setup/account.php';
 
+// Keep personal details out of the browser cache.
 header('Cache-Control: no-store');
 $user = $accountUser;
 if ($user === null) {
@@ -16,14 +17,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: profile.php#password-change-status', true, 303);
         exit;
     }
+    // Another session may have changed the password during this request.
     if ($error === 'password_session_expired') {
         http_response_code(409);
         showPageError($lang[$error]);
     }
 }
 
+// Show the success message once, on the first request after the redirect.
 $passwordChanged = $_SESSION['password_changed'] ?? false;
 unset($_SESSION['password_changed']);
+// Highlight the field that needs fixing after the server checks the password.
 $invalidField = match ($error) {
     'incorrect_current_password' => 'current_password',
     'bad_password', 'same_password' => 'new_password',

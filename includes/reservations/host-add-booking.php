@@ -9,6 +9,7 @@
 <div class="host-add-booking d-flex flex-wrap align-items-center">
     <?php if ($manualPlaces): ?>
         <?php
+        // Keep the selected place and calendar filters when opening the manual booking form.
         $addBookingQuery = ['property' => $addBookingPropertyId, 'lang' => $locale, 'open' => 'manual']
             + ($addBookingFilters ?? []);
         ?>

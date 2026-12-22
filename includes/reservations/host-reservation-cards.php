@@ -13,6 +13,7 @@
         <?php
         $reservationId = (int) $row['id'];
         $paymentLink = 'payment.php?' . http_build_query(['reservation' => $reservationId, 'lang' => $locale]);
+        // Keep the selected day when opening cancellation from the calendar.
         $cancellationLink = 'cancellation.php?' . http_build_query([
             'reservation' => $reservationId, 'lang' => $locale,
             'day' => $hostSection === 'calendar.php' ? $day : null,
@@ -42,6 +43,7 @@
                 <?php endif; ?>
                 <div><dt><?= $lang['check_in'] ?></dt><dd><bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi></dd></div>
                 <div><dt><?= $lang['check_out'] ?></dt><dd><bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi></dd></div>
+<?php /* A hold ends at check-in if its expiry would fall later. */ ?>
                 <?php if (!empty($showHoldExpiry) && $row['status'] === 'pending' && $row['expires_at'] !== null): ?>
                     <div><dt><?= $lang['host_hold_expiry'] ?></dt><dd><bdi><?= escapeHtml(substr(min($row['expires_at'], $row['start_datetime']), 0, 16)) ?></bdi></dd></div>
                 <?php endif; ?>
@@ -62,6 +64,7 @@
                 <?php endif; ?>
                 <a class="host-payment-link" data-host-payment-open="history" aria-haspopup="dialog"
                     href="<?= escapeHtml($paymentLink . '&mode=history') ?>"><?= $lang['host_collection_history'] ?></a>
+<?php /* For a cancelled booking, the same link opens the cancellation details. */ ?>
                 <?php if ($row['status'] === 'cancelled' || HostCancellation::canCancel($row, $clock)): ?>
                     <a class="host-payment-link" href="<?= escapeHtml($cancellationLink) ?>"><?= $lang[
                         $row['status'] === 'cancelled' ? 'host_cancel_details' : 'host_cancel_title'

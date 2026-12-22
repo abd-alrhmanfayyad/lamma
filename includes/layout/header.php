@@ -17,6 +17,7 @@ $currentUser = $user ?? $accountUser;
 $lang = array_merge($lang, require __DIR__ . "/../../languages/dashboard_$locale.php");
 $hostPanel = $hostPanel ?? false;
 $ownsPlace = false;
+// Inside the host panel, the menu only needs a link back to browsing.
 if ($currentUser && !$hostPanel) {
     require_once __DIR__ . '/../../classes/properties/HostProperty.php';
     $ownsPlace = (new HostProperty($pdo))->hasListings((int) $currentUser['id']);
@@ -49,10 +50,12 @@ $style = $style ?? ($isHome ? 'home' : 'account');
 if (!empty($listingPage)) {
     $style = 'host';
 }
+// Keep the current filters when switching languages.
 $languageLink = $filters ?? [];
 $otherLocale = $locale === 'ar' ? 'en' : 'ar';
 $languageLink['lang'] = $otherLocale;
 $authSuffix = '?' . http_build_query(['lang' => $locale] + ($authQuery ?? []));
+// Changing a file gives it a new URL so browsers pick up the update.
 $hostAsset = static fn (string $path): string => $base . $path . '?v=' . filemtime(dirname(__DIR__, 2) . '/' . $path);
 if ($currentUser && !isset($notificationText)) {
     $notificationText = require __DIR__ . "/../../languages/notifications_$locale.php";
@@ -168,6 +171,7 @@ function icon(string $name): void
                 <?php endif; ?>
             </summary>
             <div class="dropdown">
+<?php /* Reuse the desktop links in the mobile menu. */ ?>
                 <?php if ($primaryLinks): ?>
                     <div class="mobile-menu d-xl-none">
                         <?php foreach ($primaryLinks as $label => $path): ?>

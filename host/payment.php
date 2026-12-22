@@ -34,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && !$historyOnly) {
             header('Location: ' . $pageUrl, true, 303);
             exit;
         }
+        // Reload the balance after the write, including when another tab got there first.
         $reservation = $hostReservations->findForOwner($ownerId, $id, $clock);
         if (!$reservation) {
             http_response_code(404);

@@ -35,6 +35,7 @@ JOIN properties p ON p.id = o.property_id
 LEFT JOIN reservation_property_snapshots s ON s.reservation_id = r.id
 WHERE s.reservation_id IS NULL;
 
+-- Keep saved listing details intact even if someone edits the table directly.
 CREATE TRIGGER IF NOT EXISTS reservation_property_no_update BEFORE UPDATE ON reservation_property_snapshots
 FOR EACH ROW SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Reservation property snapshots are immutable';
 

@@ -24,6 +24,7 @@ if (menu) {
         if (event.key === 'Escape' && menu.open) {
             event.preventDefault();
             menu.open = false;
+            // Return focus to the menu button after Escape.
             summary.focus();
         }
     });

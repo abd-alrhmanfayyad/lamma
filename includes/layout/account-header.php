@@ -4,6 +4,7 @@ if (!isset($pageTitle)) {
     exit;
 }
 
+// Use the account layout when loading the shared header.
 $isHome = false;
 require __DIR__ . '/header.php';
 ?>

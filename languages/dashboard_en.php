@@ -17,6 +17,7 @@ return [
     'host_monthly_conflict' => 'This period overlaps a booking or another closure.',
     'host_monthly_refresh' => 'This closure has already been edited in this draft.',
     'host_monthly_open_details' => 'Select the closure to reopen',
+    // Calendar edits stay in the draft until the host saves them.
     'host_monthly_review_draft' => 'Save to apply these changes.',
     'host_dashboard' => 'Host dashboard',
     'admin_panel' => 'Admin panel',
@@ -55,6 +56,7 @@ return [
     'host_calendar_refresh' => 'Refresh calendar',
     'host_action_manage' => 'Manage availability',
     'host_action_timezone' => 'All times are in Amman time.',
+    // Reopening a temporary closure leaves the weekly schedule in place.
     'host_action_weekly' => 'This is a weekly closure. It stays in effect after reopening a date range.',
     'host_action_closure' => 'Temporary closure',
     'host_action_reopen' => 'Reopen a closure',
@@ -136,6 +138,7 @@ return [
     'host_collection_initial_entry' => 'At booking',
     'host_collection_balance_entry' => 'Payment toward balance',
     'host_collection_recorded' => 'Payment recorded.',
+    // The host needs to review the new balance before recording the payment.
     'host_collection_changed' => 'The balance changed. Review the updated amount before recording a payment.',
     'host_collection_unavailable' => 'This reservation or payment action is unavailable.',
     'host_collection_bad_amount' => 'Enter an amount greater than zero and within the remaining balance, with up to three decimal places.',

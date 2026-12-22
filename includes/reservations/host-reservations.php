@@ -17,4 +17,5 @@ $lang = array_merge($lang, require __DIR__ . "/../../languages/booking_$locale.p
 $hostReservations = new HostReservation($pdo);
 $clock = Property::bookingClock();
 $ownerId = (int) $user['id'];
+// Mark finished stays for this host before loading the booking list.
 Reservation::completeDue($pdo, $clock, $ownerId, asHost: true);

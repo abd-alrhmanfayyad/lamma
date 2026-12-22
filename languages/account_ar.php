@@ -13,6 +13,7 @@ return [
     'save_password' => 'حفظ كلمة المرور الجديدة',
     'show_password' => 'إظهار',
     'hide_password' => 'إخفاء',
+    // Changing the password ends the other sessions but keeps this one open.
     'password_session_note' => 'تغيير كلمة المرور بسجّل خروجك من الحساب على الأجهزة والمتصفحات الثانية.',
     'password_changed' => 'تم تحديث كلمة المرور. لسه حسابك مفتوح هون.',
     'incorrect_current_password' => 'كلمة المرور الحالية غير صحيحة.',

@@ -56,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         http_response_code(400);
         exit;
     }
+    // The monthly calendar submits all its pending changes together.
     if ($action === 'save_calendar') {
         $payload = formField('changes');
         $changes = strlen($payload) <= 100000 ? json_decode($payload, true, 8) : null;
@@ -78,6 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $input[$field] = substr(formField($field), 0, 4001);
     }
     $message = 'host_action_inactive';
+    // Only the quote kept in the session can confirm this manual booking.
     $review = $_SESSION['host_calendar_review'] ?? null;
     unset($_SESSION['host_calendar_review']);
     if ($activePlace) {

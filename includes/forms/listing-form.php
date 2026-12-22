@@ -30,6 +30,7 @@ $hasCover = false;
 if ($propertyEditForm) {
     $hasCover = isset($editCoverPath);
 } else {
+    // Preview the first photo the host plans to keep.
     foreach ($existingPhotos as $photo) {
         if (!in_array((int) $photo['id'], $removePhotos, true)) {
             $coverPath = '../' . $photo['image_path'];
@@ -82,6 +83,7 @@ if ($propertyEditForm) {
           <?= $propertyEditForm ? 'action="' . escapeHtml($editActionUrl) . '"' : '' ?>>
         <input type="hidden" name="csrf" value="<?= $_SESSION['csrf'] ?>">
         <?php if ($propertyEditForm): ?>
+<?php /* Send the request version and original listing fingerprint to detect stale edits. */ ?>
             <input type="hidden" name="edit_version" value="<?= $version ?>">
             <input type="hidden" name="edit_base" value="<?= escapeHtml($baseFingerprint) ?>">
             <button type="submit" name="edit_action" value="save" hidden><?= $lang['submit'] ?></button>
@@ -112,6 +114,7 @@ if ($propertyEditForm) {
                         </label>
                     <?php endif; ?>
                 </div>
+<?php /* Show the current language first in each pair. */ ?>
                 <?php foreach (LISTING_FIELDS as $field => $limit): ?>
                     <div class="pair grid">
                         <?php foreach ([$locale, $locale === 'ar' ? 'en' : 'ar'] as $language): ?>
@@ -173,6 +176,7 @@ if ($propertyEditForm) {
             </section>
             <section>
                 <h2><?= $lang['photos'] ?></h2>
+<?php /* Edit requests let the host choose a cover from saved and newly uploaded photos. */ ?>
                 <?php if ($propertyEditForm): ?>
                     <?php require __DIR__ . '/../property-edits/property-edit-form-photos.php'; ?>
                 <?php else: ?>

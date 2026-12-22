@@ -10,6 +10,7 @@ $editing = isset($_GET['edit']);
 $existingPhotos = [];
 $property = new Property($pdo);
 
+// Published properties go through the separate edit request form.
 $place = $editing && $editId ? $host->findPending($editId, $user['id']) : null;
 if ($editing) {
     if (!$place) {
@@ -67,6 +68,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 } elseif ($place) {
     $form = $place;
     $form['deposit'] = $place['deposit_percentage'];
+    // Restore the saved choices when opening a pending listing.
     $selected = $host->getSelectedAmenities($editId);
     foreach ($property->getOptions($editId) as $option) {
         $type = $option['booking_type'];

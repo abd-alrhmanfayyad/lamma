@@ -15,6 +15,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $decision = formField('decision');
     $reason = trim(formField('reason'));
     try {
+        // Submit the version the admin saw in the form.
         $error = $review->decide($id, (int) $user['id'], $decision, $reason, formField('version'));
         if ($error === 'admin_only') {
             http_response_code(403);
@@ -32,6 +33,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     http_response_code($error === 'review_changed' ? 409 : 422);
 }
 
+// A host may have resubmitted the listing while this page was open.
 $details = $review->getDetails($id);
 if (!$details) {
     http_response_code(404);

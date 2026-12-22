@@ -9,5 +9,6 @@ SET @lamma_completion_cutoff = COALESCE(CONVERT_TZ(UTC_TIMESTAMP(), '+00:00', 'A
 UPDATE reservations SET status = 'completed', completed_at = end_datetime
 WHERE status = 'confirmed' AND end_datetime <= @lamma_completion_cutoff;
 
+-- Fill in missing completion times without changing recorded ones.
 UPDATE reservations SET completed_at = end_datetime
 WHERE status = 'completed' AND completed_at IS NULL AND end_datetime <= @lamma_completion_cutoff;

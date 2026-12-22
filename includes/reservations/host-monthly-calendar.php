@@ -29,6 +29,7 @@ $nextMonth = $month->modify('+1 month');
 $previousMonth = $month->modify('-1 month');
 $canEdit = (bool) $activePlace;
 $fromDay = max($today, $day);
+// Suggest a start at least five minutes ahead, or midnight on a later day.
 $customStart = max($clock->modify('+5 minutes')->format('Y-m-d\TH:i'), $fromDay . 'T00:00');
 $temporaryLabels = [
     'blocked' => $statusLabels['blocked'], 'close' => $lang['host_monthly_close'], 'open' => $lang['host_monthly_open'],
@@ -42,6 +43,7 @@ $temporaryLabels = [
 ?>
 <section class="host-monthly" data-host-monthly data-property="<?= (int) $propertyId ?>" data-day="<?= $day ?>"
     data-month="<?= $monthValue ?>" data-save-url="<?= escapeHtml($actionUrl) ?>" data-csrf="<?= escapeHtml($_SESSION['csrf']) ?>">
+<?php /* Pass closures and busy periods to the calendar so it can flag conflicts. */ ?>
     <script type="application/json" data-monthly-data><?= json_encode(
         ['days' => $calendar['days'], 'blocks' => $calendar['blocks'], 'busy' => $calendar['busy'],
          'now' => $calendar['now'], 'today' => $today, 'labels' => $temporaryLabels + $statusLabels,
@@ -129,6 +131,7 @@ $temporaryLabels = [
             <?php endforeach; ?>
             <?php if ($calendar['weeklyClosed']): ?><p class="muted"><?= $lang['host_action_weekly'] ?></p><?php endif; ?>
             <?php if (!$calendarOptions): ?><p class="muted"><?= $lang['host_no_booking_options'] ?></p><?php endif; ?>
+<?php /* Keep past days visible for reference and hide their editing controls. */ ?>
             <?php if ($canEdit && $day >= $today): ?>
                 <div class="monthly-choices d-grid">
                     <?php if ($day > $today): ?>
@@ -156,6 +159,7 @@ $temporaryLabels = [
             <div data-monthly-closures data-can-edit="<?= $canEdit ? '1' : '0' ?>"></div>
             <p class="monthly-error" data-monthly-error role="alert"></p>
             <?php if ($canEdit): ?>
+<?php /* The host can undo draft changes before saving them. */ ?>
                 <footer>
                     <p data-monthly-draft role="status" hidden></p>
                     <div class="monthly-buttons">

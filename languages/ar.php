@@ -28,6 +28,7 @@ return [
     'site_title' => 'لَمّة',
     'hero' => 'وين لمّتنا الجايّة؟',
     'hero_photo_controls' => 'أزرار عرض الصور',
+    // The slideshow supplies the photo number, total count and property type in that order.
     'hero_photo_number' => 'الصورة %d من %d، %s',
     'hero_photo_chalet' => 'شاليه',
     'hero_photo_farm' => 'مزرعة',
@@ -73,6 +74,7 @@ return [
     'register' => 'إنشاء حساب',
     'search' => 'بحث',
     'properties' => 'أماكن الإقامة',
+    // The language switch shows the language the visitor can switch to.
     'switch_language' => 'English',
     'no_properties' => 'لا توجد أماكن متاحة حالياً',
     'all' => 'الكل',

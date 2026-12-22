@@ -32,6 +32,7 @@ if ($guests > 0) {
 if ($date !== '' && $date >= $today && date('Y-m-d', strtotime($date)) === $date) {
     $filters['date'] = $date;
 }
+// A date needs a booking type to determine the actual hours.
 if (isset($_GET['type']) || isset($filters['date'])) {
     $filters['type'] = $type;
 }
@@ -39,6 +40,7 @@ if (isset($_GET['type']) || isset($filters['date'])) {
 $property = new Property($pdo);
 $properties = $property->getVisible($categoryId, $filters);
 $lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
+// Load the ratings together before rendering the cards.
 $reviewRatings = (new PropertyReview($pdo))->ratingsForProperties(array_column($properties, 'id'));
 $category = new Category($pdo);
 $categories = $category->getAll();
