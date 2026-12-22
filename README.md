@@ -2,6 +2,27 @@
 
 Lamma is a property reservation system with Arabic and English interfaces. Guests can search for properties and book stays, hosts can manage listings and reservations, and administrators can review listings and proposed changes.
 
+## Features added in the final phase
+
+### Admin
+
+| Page | What the admin can do |
+| --- | --- |
+| `admin/dashboard.php` | See total reservations, customers, revenue, and this month's occupancy rate |
+| `admin/property-list.php` and `admin/property-form.php` | List, add, edit, activate, and deactivate properties. A new property still goes through listing review |
+| `admin/categories.php` | Add and rename categories, and delete those that no property uses |
+| `admin/reservations.php` | Filter all reservations by status and cancel an upcoming one |
+| `admin/calendar.php` | Close a date range for a property and reopen it. A range with a reservation is refused |
+| `admin/users.php` | List users and change their roles. Admins cannot change their own role |
+
+### Guest
+
+| Page | What the guest can do |
+| --- | --- |
+| `index.php` | Browse a slider of up to five featured properties, best rated first |
+| `my-reservations.php` | Cancel an upcoming reservation, or change the date of a confirmed one. The booking type and price stay the same |
+| `profile.php` | Edit their name and phone number |
+
 ## Local setup
 
 These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
@@ -21,7 +42,7 @@ These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
    ```
 
 5. Open [Lamma locally](http://localhost/reservation-system/) and register an account. A fresh installation includes four categories and eight amenities. It starts with no users or listings.
-6. To test the admin pages, register a separate local account. In phpMyAdmin, set the `role` field to `admin` for that account only. New listings appear in search after approval.
+6. To test the admin pages, register a separate local account. In phpMyAdmin, set the `role` field to `admin` for that account only. After that, change other roles on the admin users page. New listings appear in search after approval.
 
 ## Bootstrap layout
 
@@ -58,24 +79,126 @@ node "$tools/node_modules/sass/sass.js" --quiet --no-source-map --style=compress
 
 See the [Bootstrap MIT license](assets/vendor/bootstrap/LICENSE).
 
+## System overview
+
+```mermaid
+flowchart LR
+    Browser["Browser<br/>HTML, CSS, JavaScript"]
+    subgraph Pages["PHP pages"]
+        Guest["Guest pages<br/>project root"]
+        Host["Host pages<br/>host/"]
+        Admin["Admin pages<br/>admin/"]
+    end
+    Classes["Classes<br/>classes/<br/>rules and SQL"]
+    DB[("MySQL<br/>MariaDB")]
+
+    Browser <-->|"request and response"| Pages
+    Pages <-->|"method calls"| Classes
+    Classes <-->|"SQL through PDO"| DB
+```
+
+A page reads the request, calls a class, and prints the result. The classes hold the rules and almost all of the SQL. Most pages first load `includes/setup/`, which starts the session, selects the language, checks the CSRF token on POST requests, and controls access to host and admin pages.
+
+## Main tables
+
+```mermaid
+erDiagram
+    users |o--o{ properties : "owns"
+    categories ||--o{ properties : "groups"
+    properties ||--o{ booking_options : "offers"
+    properties ||--o{ blocked_dates : "is closed on"
+    users |o--o{ reservations : "makes"
+    booking_options ||--o{ reservations : "is booked as"
+    reservations ||--o{ payments : "is paid by"
+
+    users {
+        int id PK
+        varchar email UK
+        enum role "admin or user"
+    }
+    categories {
+        int id PK
+        varchar name_ar UK
+        varchar name_en UK
+    }
+    properties {
+        int id PK
+        int owner_id FK
+        int category_id FK
+        enum approval_status "pending, approved, rejected"
+        tinyint is_active
+    }
+    booking_options {
+        int id PK
+        int property_id FK
+        enum booking_type "day_use or overnight"
+        decimal price
+    }
+    blocked_dates {
+        int id PK
+        int property_id FK
+        datetime start_datetime
+        datetime end_datetime
+    }
+    reservations {
+        int id PK
+        int user_id FK "empty for manual bookings"
+        int booking_option_id FK
+        datetime start_datetime
+        datetime end_datetime
+        decimal total_price
+        enum status
+    }
+    payments {
+        int id PK
+        int reservation_id FK
+        decimal amount
+        enum payment_status
+    }
+```
+
+A reservation reaches its property through `booking_options`. The [schema](database/schema.sql) also has tables for photos, amenities, reviews, favorites, notifications, and property edit requests.
+
 ## Project structure
 
-Guest pages are in the project root. Host pages are in `host/`, and admin pages are in `admin/`.
+| Folder | Role |
+| --- | --- |
+| Project root | Guest pages, sign-in, and small endpoints such as `availability.php` |
+| `admin/` | Admin pages |
+| `host/` | Host pages |
+| `classes/` | Application rules and database queries, grouped by feature |
+| `includes/setup/` | Language selection, sessions, and page access checks |
+| `includes/` (other folders) | Shared layout, forms, and page sections, grouped by feature |
+| `languages/` | Arabic and English texts, one file per language for each area |
+| `assets/` | CSS, JavaScript, images, fonts, and the local Bootstrap build |
+| `config/` | Database settings. Git ignores `database.local.php` |
+| `database/` | Schema, migrations, and demo seeder |
+| `uploads/` | Published property photos |
+| `tests/` | Tests that run on a temporary database |
+
+### Classes
 
 | Path | Purpose |
 | --- | --- |
-| `config/database.local.php` | Local database settings, excluded from Git |
 | `classes/Database.php` | Opens the PDO connection using the local settings |
 | `classes/accounts/` | User accounts and authentication |
+| `classes/admin/` | Admin statistics, properties, reservations, and calendar |
 | `classes/properties/` | Properties, categories, availability, and reviews |
 | `classes/property-edits/` | Edit requests, revision history, photos, and publication |
 | `classes/reservations/` | Guest and host reservations, calendars, and cancellations |
 | `classes/payments/` | Payments, host earnings, and sandbox checkout |
 | `classes/favorites/` and `classes/notifications/` | Favorites, price alerts, and notifications |
-| `includes/setup/` | Language selection, sessions, and page access checks |
-| `includes/layout/` and `includes/forms/` | Shared page elements and forms |
 
-The remaining files in `includes/` are grouped by feature. For example, `my-reservations.php` uses `classes/reservations/GuestReservation.php` to retrieve bookings and `includes/payments/guest-payment-history.php` to display payment history.
+The final phase added four classes in `classes/admin/`.
+
+| New class | Role |
+| --- | --- |
+| `AdminStats` | Calculates the dashboard numbers |
+| `AdminReservation` | Lists, filters, and cancels reservations |
+| `AdminProperty` | Lists, updates, activates, and deactivates properties |
+| `AdminCalendar` | Lists, closes, and reopens dates in `blocked_dates` |
+
+It also extended existing classes. `Category` and `User` gained the admin actions, `Property` selects the featured properties, and `GuestReservation` cancels a reservation or changes its date.
 
 ## Database updates and optional features
 
