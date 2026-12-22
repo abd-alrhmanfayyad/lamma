@@ -38,6 +38,17 @@ button { border: none; background: none; padding: 0; }
 a { color: inherit; text-decoration: none; }
 .btn, .badge { vertical-align: baseline; }
 .btn:disabled { pointer-events: auto; }
+/* White text is easier to read on this red than on the lighter brand red. */
+.btn-primary {
+    --bs-btn-bg: #c23428;
+    --bs-btn-border-color: #c23428;
+    --bs-btn-hover-bg: #a72c22;
+    --bs-btn-hover-border-color: #a72c22;
+    --bs-btn-active-bg: #a72c22;
+    --bs-btn-active-border-color: #a72c22;
+    --bs-btn-disabled-bg: #c23428;
+    --bs-btn-disabled-border-color: #c23428;
+}
 .btn-primary:focus-visible:where(:not(:hover)) { background-color: var(--bs-btn-bg); }
 .card {
     display: block;
