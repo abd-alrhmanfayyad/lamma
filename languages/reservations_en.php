@@ -23,4 +23,9 @@ return [
     'reservation_created' => 'Booked on',
     'reservation_payment_history' => 'Payment history',
     'reservation_payment_clock' => 'Amman time',
+    'reservation_cancel_button' => 'Cancel reservation',
+    'reservation_cancel_confirm' => 'Cancel this reservation? This cannot be undone.',
+    'reservation_cancel_confirm_paid' => 'Returning the amount you paid is arranged with the host.',
+    'reservation_cancel_done' => 'Your reservation was cancelled.',
+    'reservation_cancel_unavailable' => 'This reservation cannot be cancelled.',
 ];

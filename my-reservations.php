@@ -80,6 +80,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $reviewNotice = $_SESSION['review_notice'] ?? null;
 $reviewDraft = $_SESSION['review_draft'] ?? null;
 unset($_SESSION['review_notice'], $_SESSION['review_draft']);
+$cancelNotice = $_SESSION['cancel_notice'] ?? null;
+unset($_SESSION['cancel_notice']);
 $pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / 10));
 $page = min($page, $pageCount);
 $reservations = $booking->getByUser($userId, $filter, $clock, $page);
@@ -92,6 +94,9 @@ require __DIR__ . '/includes/layout/header.php';
 ?>
 <main class="reservations-page container">
     <h1><?= $pageTitle ?></h1>
+    <?php if ($cancelNotice): ?>
+        <p class="alert" role="<?= $cancelNotice === 'reservation_cancel_done' ? 'status' : 'alert' ?>"><?= $lang[$cancelNotice] ?></p>
+    <?php endif; ?>
     <?php require __DIR__ . '/includes/reviews/review-feedback.php'; ?>
     <nav class="reservation-filters d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_filters'] ?>">
         <?php foreach (GuestReservation::listFilters() as $tab): ?>
@@ -164,6 +169,22 @@ require __DIR__ . '/includes/layout/header.php';
                                 <a href="<?= $place ?>&amp;rebook=<?= $id ?>#booking"><?= $lang['reservation_rebook'] ?></a>
                             <?php endif; ?>
                             <a href="<?= $place ?>"><?= $lang['reservation_place'] ?></a>
+                        <?php endif; ?>
+                        <?php if (in_array($status, ['pending', 'confirmed'], true)): ?>
+                            <?php
+                            $confirmText = $lang['reservation_cancel_confirm'];
+                            if (Payment::mills($row['paid_amount']) > 0) {
+                                $confirmText .= ' ' . $lang['reservation_cancel_confirm_paid'];
+                            }
+                            ?>
+                            <form method="post" action="cancel-reservation.php?lang=<?= $locale ?>"
+                                  data-confirm="<?= escapeHtml($confirmText) ?>" onsubmit="return confirm(this.dataset.confirm)">
+                                <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                                <input type="hidden" name="reservation_id" value="<?= $id ?>">
+                                <input type="hidden" name="filter" value="<?= escapeHtml($filter) ?>">
+                                <input type="hidden" name="page" value="<?= $page ?>">
+                                <button type="submit"><?= $lang['reservation_cancel_button'] ?></button>
+                            </form>
                         <?php endif; ?>
                     </div>
                 </div>

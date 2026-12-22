@@ -139,4 +139,19 @@ class GuestReservation
         $stmt->execute($parameters);
         return $this->readWithPayments($stmt)[0] ?? null;
     }
+
+    public function cancel(int $id, int $userId, DateTimeImmutable $clock): bool
+    {
+        // Every rule sits in this one UPDATE, so nothing can change between checking and writing.
+        // A second cancel changes no row because a cancelled status is no longer cancellable.
+        // Despite its name, cancelled_by_host_id holds whoever cancelled, here the guest.
+        $stmt = $this->pdo->prepare(
+            "UPDATE reservations SET status = 'cancelled', cancelled_at = ?, cancelled_by_host_id = ?,
+                                     cancellation_reason = 'guest_request'
+             WHERE id = ? AND user_id = ? AND " . Reservation::CANCELLABLE_SQL
+        );
+        $now = $clock->format('Y-m-d H:i:s');
+        $stmt->execute([$now, $userId, $id, $userId, $now, $now]);
+        return $stmt->rowCount() === 1;
+    }
 }

@@ -6,6 +6,8 @@ class Reservation
 {
     private const HOLD_MINUTES = 15;
     private const COMPLETION_BATCH_SIZE = 100;
+    // Upcoming stays only: confirmed, or pending while the payment hold is still open. Both ? are the current time.
+    public const CANCELLABLE_SQL = "start_datetime > ? AND (status = 'confirmed' OR (status = 'pending' AND expires_at > ?))";
 
     public function __construct(private PDO $pdo)
     {

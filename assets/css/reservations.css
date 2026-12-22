@@ -1,19 +1,20 @@
 .reservations-page { max-width: 1060px; padding-block: 24px 60px; }
 .reservations-page h1 { margin-block: 0 18px; }
 .reservation-filters { margin-block-end: 18px; }
-.reservation-filters a, .reservation-actions a, .reservation-pages a {
+.reservation-filters a, .reservation-actions a, .reservation-actions button, .reservation-pages a {
     border: 1px solid var(--line);
     border-radius: 10px;
     padding: 7px 12px;
 }
 .reservation-actions [hidden] { display: none; }
+.reservation-actions button { color: var(--link); }
 .reservation-filters a[aria-current], .reservation-actions .reservation-primary {
     color: var(--link);
     background: var(--soft);
     border-color: currentColor;
     font-weight: 700;
 }
-.reservation-actions a:hover, .reservation-filters a:hover, .reservation-pages a:hover {
+.reservation-actions a:hover, .reservation-actions button:hover, .reservation-filters a:hover, .reservation-pages a:hover {
     text-decoration: underline;
 }
 .reservation-card {

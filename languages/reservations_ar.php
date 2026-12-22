@@ -23,4 +23,9 @@ return [
     'reservation_created' => 'تاريخ إنشاء الحجز',
     'reservation_payment_history' => 'سجل الدفعات',
     'reservation_payment_clock' => 'بتوقيت عمّان',
+    'reservation_cancel_button' => 'إلغاء الحجز',
+    'reservation_cancel_confirm' => 'بدك تلغي هالحجز؟ ما بتقدر تتراجع بعد الإلغاء.',
+    'reservation_cancel_confirm_paid' => 'إرجاع المبلغ اللي دفعته بيترتب مع المضيف.',
+    'reservation_cancel_done' => 'تم إلغاء حجزك.',
+    'reservation_cancel_unavailable' => 'ما بصير تلغي هالحجز.',
 ];
