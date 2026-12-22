@@ -3,7 +3,6 @@
 
 require_once __DIR__ . '/../includes/setup/admin.php';
 require_once __DIR__ . '/../classes/admin/AdminProperty.php';
-require_once __DIR__ . '/../includes/properties/property-display.php';
 
 $properties = new AdminProperty($pdo);
 

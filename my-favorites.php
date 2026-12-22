@@ -5,7 +5,6 @@ require_once __DIR__ . '/includes/setup/account.php';
 require_once __DIR__ . '/classes/properties/Property.php';
 require_once __DIR__ . '/classes/properties/PropertyReview.php';
 require_once __DIR__ . '/classes/favorites/FavoritePriceAlert.php';
-require_once __DIR__ . '/includes/properties/property-display.php';
 
 header('Cache-Control: private, no-store');
 if ($accountUser === null) {

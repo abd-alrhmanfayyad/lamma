@@ -9,7 +9,6 @@ require_once __DIR__ . '/classes/properties/Property.php';
 require_once __DIR__ . '/classes/properties/PropertyReview.php';
 require_once __DIR__ . '/classes/favorites/Favorite.php';
 require_once __DIR__ . '/classes/properties/Category.php';
-require_once __DIR__ . '/includes/properties/property-display.php';
 
 date_default_timezone_set('Asia/Amman');
 $today = date('Y-m-d');

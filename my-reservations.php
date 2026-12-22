@@ -4,7 +4,6 @@
 $reviewJson = $_SERVER['REQUEST_METHOD'] === 'POST'
     && str_contains($_SERVER['HTTP_ACCEPT'] ?? '', 'application/json');
 require_once __DIR__ . '/includes/setup/account.php';
-require_once __DIR__ . '/includes/properties/property-display.php';
 require_once __DIR__ . '/classes/reservations/GuestReservation.php';
 require_once __DIR__ . '/classes/properties/PropertyReview.php';
 

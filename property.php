@@ -9,7 +9,6 @@ require_once __DIR__ . '/classes/properties/Property.php';
 require_once __DIR__ . '/classes/properties/PropertyReview.php';
 require_once __DIR__ . '/classes/favorites/Favorite.php';
 require_once __DIR__ . '/classes/reservations/GuestReservation.php';
-require_once __DIR__ . '/includes/properties/property-display.php';
 
 $searchKeys = array_flip(['category', 'city', 'date', 'type', 'guests']);
 $search = array_filter(array_intersect_key($_GET, $searchKeys), 'is_string');

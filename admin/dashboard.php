@@ -2,7 +2,6 @@
 /** @var string $locale */
 
 require_once __DIR__ . '/../includes/setup/admin.php';
-require_once __DIR__ . '/../includes/properties/property-display.php';
 require_once __DIR__ . '/../classes/admin/AdminStats.php';
 
 $stats = new AdminStats($pdo);

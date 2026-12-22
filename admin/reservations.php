@@ -2,7 +2,6 @@
 /** @var string $locale */
 
 require_once __DIR__ . '/../includes/setup/admin.php';
-require_once __DIR__ . '/../includes/properties/property-display.php';
 require_once __DIR__ . '/../classes/admin/AdminReservation.php';
 
 $lang = array_merge($lang, require __DIR__ . "/../languages/booking_$locale.php",

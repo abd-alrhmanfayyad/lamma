@@ -168,7 +168,7 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `host/` | Host pages |
 | `classes/` | Application rules and database queries, grouped by feature |
 | `includes/setup/` | Language selection, sessions, and page access checks. `account.php` checks the signed-in user and the CSRF token, and `login-redirect.php` returns users to their page after sign-in |
-| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, and `showPageError` |
+| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, `displayAmount`, and `showPageError` |
 | `includes/reservations/host-setup.php` | Prepares the shared data for the host dashboard, reservation, calendar, and payment pages |
 | `includes/` (other folders) | Shared layout, forms, and page sections, grouped by feature |
 | `languages/` | Arabic and English texts, one file per language for each area |

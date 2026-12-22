@@ -6,7 +6,6 @@
  * @var array $user
  */
 
-require_once __DIR__ . '/../properties/property-display.php';
 require_once __DIR__ . '/../../classes/reservations/HostReservation.php';
 require_once __DIR__ . '/../../classes/payments/HostPayment.php';
 require_once __DIR__ . '/../../classes/reservations/HostCancellation.php';
