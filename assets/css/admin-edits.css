@@ -147,3 +147,31 @@
     .admin-edit-values thead th, .admin-edit-values tbody th, .admin-edit-values td { padding-inline: 6px; }
     .admin-edit-photo-columns { gap: 8px; }
 }
+
+/* Form and table shared by the admin management pages. */
+.admin-form {
+    --bs-card-bg: var(--surface);
+    --bs-card-color: var(--text);
+    --bs-card-border-color: var(--line);
+    padding: 16px;
+    margin-block-end: 20px;
+}
+.admin-form form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.admin-form label { flex: 1 1 220px; min-width: 0; font-weight: 700; }
+.admin-form .form-control, .admin-form .form-select {
+    min-height: 44px;
+    background: var(--surface);
+    color: var(--text);
+    border-color: var(--line);
+}
+.admin-table { overflow-x: auto; }
+.admin-table table { --bs-table-bg: transparent; --bs-table-color: var(--text); }
+.admin-table :is(th, td) {
+    text-align: start;
+    vertical-align: middle;
+    border-top: 1px solid var(--line);
+    white-space: normal;
+    overflow-wrap: normal;
+}
+.admin-table td:last-child > * { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.admin-delete { color: var(--link); min-height: 44px; }

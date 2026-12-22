@@ -5,6 +5,7 @@ if (PHP_SAPI !== 'cli' || !isset($pdo)) {
 }
 
 require_once __DIR__ . '/../classes/admin/AdminStats.php';
+require_once __DIR__ . '/../classes/properties/Category.php';
 
 $stats = new AdminStats($pdo);
 // February 2027 has 28 days.
@@ -76,6 +77,21 @@ try {
         ($returned, 'refund', 5.250, 'cash', NOW(), $owner, REPEAT('a', 32)),
         ($paid, 'refund', 4.000, 'mock', NOW(), $owner, REPEAT('b', 32))");
     check($stats->revenue() === ['total' => '71.250', 'simulated' => '26.000'], 'refunds reduce revenue');
+
+    $categories = new Category($pdo);
+    check($categories->create('خيم', 'Tents') === null, 'admin adds a category');
+    check($categories->create('خيم', 'Camps') === 'category_exists', 'duplicate Arabic category name refused');
+    check($categories->create('مخيمات', 'Tents') === 'category_exists', 'duplicate English category name refused');
+    check($categories->create('', 'Camps') === 'category_bad_name'
+        && $categories->create('مخيمات', str_repeat('a', 81)) === 'category_bad_name',
+        'empty and too long category names refused');
+    $tents = (int) $pdo->query("SELECT id FROM categories WHERE name_en = 'Tents'")->fetchColumn();
+    check($categories->update($tents, 'مخيمات', 'Camps') === null
+        && $categories->update($tents, 'مخيمات', 'Camps') === null
+        && $categories->find($tents)['name_en'] === 'Camps', 'category update, also with the same names');
+    check($categories->delete(1) === 'category_in_use' && $categories->find(1) !== null,
+        'a category in use cannot be deleted');
+    check($categories->delete($tents) === null && $categories->find($tents) === null, 'unused category is deleted');
 } finally {
     $pdo->rollBack();
 }

@@ -9,7 +9,7 @@ if (!isset($locale)) {
     exit;
 }
 
-$adminPages = ['dashboard.php' => 'admin_nav_dashboard', 'properties.php' => 'admin_nav_review'];
+$adminPages = ['dashboard.php' => 'admin_nav_dashboard', 'properties.php' => 'admin_nav_review', 'categories.php' => 'admin_nav_categories'];
 $adminScript = basename($_SERVER['SCRIPT_NAME']);
 ?>
 <nav class="admin-edit-tabs d-flex flex-wrap" aria-label="<?= $lang['admin_nav_label'] ?>">
