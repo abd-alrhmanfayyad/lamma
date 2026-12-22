@@ -1,0 +1,46 @@
+<?php
+
+// Keep the original HTTP status when a request ends before the layout is available.
+function showPageError(string $message): never
+{
+    global $lang, $locale, $dir;
+    $base = in_array(basename(dirname($_SERVER['SCRIPT_NAME'])), ['host', 'admin'], true) ? '../' : '';
+    ?>
+    <!doctype html>
+    <html lang="<?= $locale ?>" dir="<?= $dir ?>">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <title><?= escapeHtml($lang['site_title']) ?></title>
+        <script src="<?= $base ?>assets/js/theme.js"></script>
+        <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
+        <link rel="stylesheet" href="<?= $base ?>assets/css/errors.css">
+        <script src="<?= $base ?>assets/js/errors.js" defer
+                data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
+    </head>
+    <body>
+        <main class="error-page">
+            <p role="alert"><?= escapeHtml($message) ?></p>
+            <a href="<?= $base ?>index.php?lang=<?= $locale ?>"><?= escapeHtml($lang['home']) ?></a>
+        </main>
+    </body>
+    </html>
+    <?php
+    exit;
+}
+
+function escapeHtml(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+// Treat missing fields and array inputs like name[] as empty strings.
+function formField(string $key): string
+{
+    $value = $_POST[$key] ?? '';
+    if (!is_string($value)) {
+        return '';
+    }
+
+    return $value;
+}
