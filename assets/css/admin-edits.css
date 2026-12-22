@@ -176,6 +176,7 @@
 .admin-table .admin-nowrap { white-space: nowrap; }
 .admin-table td:last-child > * { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .admin-delete { color: var(--link); min-height: 44px; }
+.admin-table .form-select { width: auto; min-height: 44px; }
 
 /* Reservation status badges, same color pairs as the host pages. */
 .admin-status { color: var(--text); background: var(--soft); }

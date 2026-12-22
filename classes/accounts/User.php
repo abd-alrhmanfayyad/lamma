@@ -47,6 +47,33 @@ class User
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
+    public function getAll(): array
+    {
+        return $this->pdo->query(
+            'SELECT id, name, email, phone, role, created_at,
+                (SELECT COUNT(*) FROM reservations WHERE user_id = users.id) AS reservation_count
+             FROM users ORDER BY id'
+        )->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // The role is read again on every request (findById), so a change applies without a new login.
+    public function changeRole(int $adminId, int $userId, string $role): ?string
+    {
+        if (!in_array($role, ['admin', 'user'], true)) {
+            return 'user_bad_role';
+        }
+        // Refusing your own account also means at least one admin always remains.
+        if ($userId === $adminId) {
+            return 'user_own_role';
+        }
+        if (!$this->findById($userId)) {
+            return 'user_missing';
+        }
+        $stmt = $this->pdo->prepare('UPDATE users SET role = ? WHERE id = ?');
+        $stmt->execute([$role, $userId]);
+        return null;
+    }
+
     public function updateProfile(int $id, string $name, ?string $phone): void
     {
         $stmt = $this->pdo->prepare('UPDATE users SET name = ?, phone = ? WHERE id = ?');

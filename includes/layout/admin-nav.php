@@ -14,6 +14,7 @@ $adminPages = [
     'properties.php' => 'admin_nav_review',
     'categories.php' => 'admin_nav_categories',
     'reservations.php' => 'admin_nav_reservations',
+    'users.php' => 'admin_nav_users',
 ];
 $adminScript = basename($_SERVER['SCRIPT_NAME']);
 ?>

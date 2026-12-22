@@ -6,6 +6,7 @@ if (PHP_SAPI !== 'cli' || !isset($pdo)) {
 
 require_once __DIR__ . '/../classes/admin/AdminReservation.php';
 require_once __DIR__ . '/../classes/admin/AdminStats.php';
+require_once __DIR__ . '/../classes/accounts/User.php';
 require_once __DIR__ . '/../classes/properties/Category.php';
 
 $stats = new AdminStats($pdo);
@@ -127,6 +128,24 @@ try {
     check($bookings->cancel($manual, $admin, $clock)
         && $column("SELECT id FROM notifications WHERE subject_id = $manual AND type = 'booking_cancelled'") === [],
         'a booking without a guest account is cancelled without a notification');
+
+    $users = new User($pdo);
+    $listed = array_column($users->getAll(), null, 'id');
+    check(isset($listed[$owner], $listed[$admin], $listed[$guest]) && !isset($listed[$guest]['password_hash']),
+        'user list contains the users without password hashes');
+    check((int) $listed[$guest]['reservation_count'] === 1 && (int) $listed[$owner]['reservation_count'] === 0,
+        'user list counts reservations per user');
+    check($users->changeRole($admin, $guest, 'admin') === null && $users->findById($guest)['role'] === 'admin',
+        'admin promotes a user');
+    check($users->changeRole($admin, $guest, 'admin') === null, 'saving the same role again succeeds');
+    check($users->changeRole($admin, $guest, 'user') === null && $users->findById($guest)['role'] === 'user',
+        'admin removes the admin role');
+    check($users->changeRole($admin, $admin, 'user') === 'user_own_role' && $users->findById($admin)['role'] === 'admin',
+        'an admin cannot change their own role');
+    check($users->changeRole($admin, $guest, 'owner') === 'user_bad_role'
+        && $users->changeRole($admin, $guest, '') === 'user_bad_role'
+        && $users->findById($guest)['role'] === 'user', 'an unknown role is refused');
+    check($users->changeRole($admin, 999999999, 'admin') === 'user_missing', 'a missing user is refused');
 } finally {
     $pdo->rollBack();
 }
