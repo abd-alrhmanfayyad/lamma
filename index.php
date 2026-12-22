@@ -45,12 +45,25 @@ $reviewRatings = (new PropertyReview($pdo))->ratingsForProperties(array_column($
 $category = new Category($pdo);
 $categories = $category->getAll();
 
-$heroSlides = [
-    ['image' => 'assets/images/chalet.jpg', 'label' => $lang['hero_photo_chalet']],
-    ['image' => 'assets/images/farm.jpg', 'label' => $lang['hero_photo_farm']],
-    ['image' => 'assets/images/cabin.jpg', 'label' => $lang['hero_photo_cabin']],
-    ['image' => 'assets/images/villa.jpg', 'label' => $lang['hero_photo_villa']],
-];
+$heroSlides = [];
+foreach ($property->getFeatured() as $row) {
+    $heroSlides[] = [
+        'image' => $row['image_path'],
+        'label' => $row["name_$locale"],
+        'id' => (int) $row['id'],
+        'city' => $row["city_$locale"],
+        'price' => $row['price'],
+    ];
+}
+// A new installation has nothing to feature yet, so show the stock photos.
+if (!$heroSlides) {
+    $heroSlides = [
+        ['image' => 'assets/images/chalet.jpg', 'label' => $lang['hero_photo_chalet']],
+        ['image' => 'assets/images/farm.jpg', 'label' => $lang['hero_photo_farm']],
+        ['image' => 'assets/images/cabin.jpg', 'label' => $lang['hero_photo_cabin']],
+        ['image' => 'assets/images/villa.jpg', 'label' => $lang['hero_photo_villa']],
+    ];
+}
 $slideCount = count($heroSlides);
 $rotationIcon = 'assets/images/icons.svg?v=' . filemtime(__DIR__ . '/assets/images/icons.svg');
 $photoLabel = static fn (int $index): string => sprintf(
@@ -75,6 +88,20 @@ require __DIR__ . '/includes/layout/header.php';
                     <template><img src="<?= escapeHtml($slide['image']) ?>" alt=""></template>
                 <?php endif; ?>
             </div>
+        <?php endforeach; ?>
+        <?php foreach ($heroSlides as $index => $slide): ?>
+            <?php if (isset($slide['id'])): ?>
+                <a class="hero-caption" data-hero-caption href="property.php?id=<?= $slide['id'] ?>&amp;lang=<?= $locale ?>"<?= $index === 0 ? '' : ' hidden' ?>>
+                    <span class="hero-caption-tag"><?= $lang['hero_featured'] ?></span>
+                    <bdi class="hero-caption-name"><?= escapeHtml($slide['label']) ?></bdi>
+                    <span class="hero-caption-meta">
+                        <bdi class="hero-caption-city"><?= escapeHtml($slide['city']) ?></bdi>
+                        <?php if ($slide['price'] !== null): ?>
+                            <span class="hero-caption-price"><?= $lang['starting_at'] ?> <bdi><?= displayAmount($slide['price']) ?></bdi> <?= $lang['jod'] ?></span>
+                        <?php endif; ?>
+                    </span>
+                </a>
+            <?php endif; ?>
         <?php endforeach; ?>
         <div class="headline">
             <h1><?= $lang['hero'] ?></h1>

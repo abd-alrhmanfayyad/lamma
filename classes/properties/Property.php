@@ -84,6 +84,26 @@ class Property
         return (new PropertyAvailability($this->pdo))->filterAvailable($places, $day, $clock);
     }
 
+    // Featured = best rated first, then newest; properties without reviews have a NULL rating and MariaDB sorts them last.
+    public function getFeatured(int $limit = 5): array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en,
+                    (SELECT image_path FROM property_images WHERE property_id = p.id
+                     ORDER BY is_main DESC, id LIMIT 1) AS image_path,
+                    (SELECT MIN(o.price) FROM booking_options o WHERE o.property_id = p.id AND o.is_active = 1) AS price,
+                    (SELECT AVG(r.stars) FROM property_reviews r WHERE r.property_id = p.id) AS rating
+             FROM properties p
+             WHERE p.approval_status = 'approved' AND p.is_active = 1
+                   AND EXISTS (SELECT 1 FROM property_images WHERE property_id = p.id)
+             ORDER BY rating DESC, p.id DESC
+             LIMIT ?"
+        );
+        $stmt->bindValue(1, $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
     public function destinations(): array
     {
         $stmt = $this->pdo->query(

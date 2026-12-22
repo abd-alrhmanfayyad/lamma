@@ -8,6 +8,7 @@ function initializeHero(carousel) {
     const icon = toggle.querySelector('use');
     const iconUrl = icon.getAttribute('href').split('#')[0];
     const announcement = carousel.querySelector('[data-hero-announcement]');
+    const captions = carousel.querySelectorAll('[data-hero-caption]');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const direction = getComputedStyle(carousel).direction === 'rtl' ? -1 : 1;
     const interval = 6000;
@@ -89,6 +90,7 @@ function initializeHero(carousel) {
                 slides[current].classList.add('is-current');
                 indicators[current].setAttribute('aria-current', 'true');
                 announcement.textContent = indicators[current].getAttribute('aria-label');
+                captions.forEach((caption, i) => { caption.hidden = i !== current; });
             }
         }
         pending = null;
@@ -106,6 +108,8 @@ function initializeHero(carousel) {
     controls.addEventListener('focusin', (event) => {
         if (event.target.matches(':focus-visible')) setPlaying(false);
     });
+    // Keep a caption in place while it has keyboard focus.
+    captions.forEach((caption) => caption.addEventListener('focus', () => setPlaying(false)));
     controls.addEventListener('keydown', (event) => {
         if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey ||
             !['ArrowLeft', 'ArrowRight'].includes(event.key)) return;

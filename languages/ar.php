@@ -34,6 +34,7 @@ return [
     'hero_photo_farm' => 'مزرعة',
     'hero_photo_cabin' => 'كوخ',
     'hero_photo_villa' => 'فيلا',
+    'hero_featured' => 'عقار مميّز',
     'hero_play' => 'تشغيل عرض الصور',
     'hero_pause' => 'إيقاف عرض الصور مؤقتًا',
     'subtitle' => 'احجز شاليه، مزرعة، كوخ أو فيلا في الأردن',

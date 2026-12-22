@@ -87,6 +87,37 @@
     clip-path: inset(50%);
     white-space: nowrap;
 }
+/* Featured property caption, on the side opposite to the controls. */
+.hero-caption {
+    position: absolute;
+    z-index: 3;
+    inset-block-end: max(65px, 16%);
+    inset-inline-end: 5%;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    max-inline-size: min(340px, 40%);
+    min-block-size: 44px;
+    padding: 8px 18px;
+    border: 1px solid #fff9;
+    border-radius: 18px;
+    background: #191412cc;
+    color: white;
+    line-height: 1.5;
+}
+.hero-caption[hidden] { display: none; }
+.hero-caption:hover { background: #191412; color: white; }
+.hero-caption:focus-visible { outline-color: white; outline-offset: 2px; }
+.hero-caption-tag { color: #ffd98a; font-size: 13px; font-weight: 700; }
+.hero-caption-name, .hero-caption-city {
+    min-inline-size: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+.hero-caption-name { font-size: 18px; font-weight: 700; }
+.hero-caption-meta { display: flex; justify-content: space-between; gap: 12px; font-size: 14px; }
+.hero-caption-price { flex-shrink: 0; }
 
 /* Search bar */
 .search {
@@ -276,6 +307,21 @@
     .headline h1 { font-size: clamp(30px, 7.5vw, 46px); }
     .headline p { font-size: clamp(17px, 3.7vw, 22px); }
     .hero-controls { inset-block-end: 69px; }
+    /* One line at the top: the headline, controls and search bar fill the rest. */
+    .hero-caption {
+        inset-block: 10px auto;
+        flex-direction: row;
+        align-items: center;
+        justify-content: flex-start;
+        gap: 8px;
+        max-inline-size: 90%;
+        padding: 0 14px;
+        border-radius: 24px;
+        white-space: nowrap;
+    }
+    .hero-caption-name { font-size: 15px; }
+    .hero-caption-meta { flex-shrink: 0; }
+    .hero-caption-city { display: none; }
     .search {
         margin-top: -55px;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -294,6 +340,7 @@
 @media (max-width: 480px) {
     .hero { height: 320px; }
     .headline { padding-bottom: 62px; }
+    .hero-caption-tag { display: none; }
     .search { padding: 10px; gap: 7px; font-size: 16px; }
     .search label { padding-inline: 7px; }
     .date-field.has-date .icon, .date-field:focus-within .icon { display: none; }

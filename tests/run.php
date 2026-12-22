@@ -42,6 +42,9 @@ try {
         require __DIR__ . '/guest-cancel.php';
     })($server);
     (static function (PDO $pdo): void {
+        require __DIR__ . '/featured.php';
+    })($server);
+    (static function (PDO $pdo): void {
         require __DIR__ . '/reservations.php';
     })($server);
     (static function (PDO $testConnection): void {

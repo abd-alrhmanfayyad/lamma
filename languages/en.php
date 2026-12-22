@@ -35,6 +35,7 @@ return [
     'hero_photo_farm' => 'Farm',
     'hero_photo_cabin' => 'Cabin',
     'hero_photo_villa' => 'Villa',
+    'hero_featured' => 'Featured property',
     'hero_play' => 'Play slideshow',
     'hero_pause' => 'Pause slideshow',
     'host' => 'List your place',
