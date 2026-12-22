@@ -7,7 +7,7 @@
 $hostDestination = 'host-calendar';
 $hostSection = 'calendar.php';
 require_once __DIR__ . '/../includes/setup/host.php';
-require_once __DIR__ . '/../includes/reservations/host-reservations.php';
+require_once __DIR__ . '/../includes/reservations/host-setup.php';
 require_once __DIR__ . '/../classes/reservations/HostCalendar.php';
 require_once __DIR__ . '/../classes/reservations/HostCalendarActions.php';
 

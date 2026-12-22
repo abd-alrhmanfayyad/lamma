@@ -3,7 +3,7 @@
 
 $hostDestination = 'host-dashboard';
 require_once __DIR__ . '/../includes/setup/host.php';
-require_once __DIR__ . '/../includes/reservations/host-reservations.php';
+require_once __DIR__ . '/../includes/reservations/host-setup.php';
 
 $listingCounts = $host->countByOwner($ownerId);
 $bookingTotals = $hostReservations->summary($ownerId, $clock);
