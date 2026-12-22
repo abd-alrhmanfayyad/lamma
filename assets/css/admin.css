@@ -257,4 +257,28 @@
     }
     .dash-latest td { padding: 0; border: 0; }
     .dash-latest [data-label]::before { content: attr(data-label); display: block; color: var(--muted); }
+
+    /* Turn each admin table row into a list, with the column name beside its value. */
+    .admin-table thead { display: none; }
+    .admin-table :is(table, tbody, tr) { display: block; }
+    .admin-table tr { padding-block: 12px; border-top: 1px solid var(--line); }
+    .admin-table td {
+        display: flow-root;
+        padding: 4px 0;
+        padding-inline-start: 7em;
+        border: 0;
+        overflow-wrap: anywhere;
+    }
+    .admin-table td::before {
+        content: attr(data-label);
+        float: inline-start;
+        width: 6.5em;
+        margin-inline-start: -7em;
+        color: var(--muted);
+    }
+    .admin-table .admin-nowrap { white-space: normal; }
+    .admin-table .admin-nowrap bdi { white-space: nowrap; }
+    .admin-table .badge { overflow-wrap: normal; }
+    /* Skip the actions line when a row has no action. */
+    .admin-table td:last-child:not(:has(*)) { display: none; }
 }

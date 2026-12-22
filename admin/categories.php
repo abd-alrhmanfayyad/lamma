@@ -94,10 +94,10 @@ require __DIR__ . '/../includes/layout/header.php';
             <tbody>
                 <?php foreach ($rows as $row): ?>
                     <tr>
-                        <td><bdi><?= escapeHtml($row['name_ar']) ?></bdi></td>
-                        <td><bdi><?= escapeHtml($row['name_en']) ?></bdi></td>
-                        <td><?= (int) $row['property_count'] ?></td>
-                        <td>
+                        <td data-label="<?= escapeHtml($lang['category_name_ar']) ?>"><bdi><?= escapeHtml($row['name_ar']) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['category_name_en']) ?>"><bdi><?= escapeHtml($row['name_en']) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['category_count']) ?>"><?= (int) $row['property_count'] ?></td>
+                        <td data-label="<?= escapeHtml($lang['category_actions']) ?>">
                             <div>
                                 <a class="edit-link" href="categories.php?edit=<?= (int) $row['id'] ?>&amp;lang=<?= $locale ?>"
                                    aria-label="<?= escapeHtml($lang['category_edit'] . ' ' . $row["name_$locale"]) ?>"><?= $lang['category_edit'] ?></a>

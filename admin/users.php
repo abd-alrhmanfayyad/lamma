@@ -46,13 +46,13 @@ require __DIR__ . '/../includes/layout/header.php';
                 <?php foreach ($rows as $row): ?>
                     <?php $id = (int) $row['id']; ?>
                     <tr>
-                        <td><bdi>#<?= $id ?></bdi></td>
-                        <td><bdi><?= escapeHtml($row['name']) ?></bdi></td>
-                        <td><bdi><?= escapeHtml($row['email']) ?></bdi></td>
-                        <td class="admin-nowrap"><bdi dir="ltr"><?= escapeHtml($row['phone'] ?: '—') ?></bdi></td>
-                        <td><?= (int) $row['reservation_count'] ?></td>
-                        <td class="admin-nowrap"><bdi><?= escapeHtml(substr((string) $row['created_at'], 0, 10)) ?></bdi></td>
-                        <td>
+                        <td data-label="<?= escapeHtml($lang['admin_user_number']) ?>"><bdi>#<?= $id ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_user_name']) ?>"><bdi><?= escapeHtml($row['name']) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_user_email']) ?>"><bdi><?= escapeHtml($row['email']) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_user_phone']) ?>" class="admin-nowrap"><bdi dir="ltr"><?= escapeHtml($row['phone'] ?: '—') ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_user_reservations']) ?>"><?= (int) $row['reservation_count'] ?></td>
+                        <td data-label="<?= escapeHtml($lang['admin_user_joined']) ?>" class="admin-nowrap"><bdi><?= escapeHtml(substr((string) $row['created_at'], 0, 10)) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_user_role']) ?>">
                             <?php if ($id === $adminId): ?>
                                 <div>
                                     <?= $lang['admin_user_role_' . $row['role']] ?>

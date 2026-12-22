@@ -75,20 +75,20 @@ require __DIR__ . '/../includes/layout/header.php';
                     <?php foreach ($rows as $row): ?>
                         <?php $id = (int) $row['id']; ?>
                         <tr>
-                            <td><bdi>#<?= $id ?></bdi></td>
-                            <td><bdi><?= escapeHtml((string) $row['guest_name']) ?></bdi></td>
-                            <td><bdi><?= escapeHtml($row["name_$locale"]) ?></bdi></td>
-                            <td class="admin-nowrap">
+                            <td data-label="<?= escapeHtml($lang['admin_booking_number']) ?>"><bdi>#<?= $id ?></bdi></td>
+                            <td data-label="<?= escapeHtml($lang['admin_booking_guest']) ?>"><bdi><?= escapeHtml((string) $row['guest_name']) ?></bdi></td>
+                            <td data-label="<?= escapeHtml($lang['admin_booking_property']) ?>"><bdi><?= escapeHtml($row["name_$locale"]) ?></bdi></td>
+                            <td data-label="<?= escapeHtml($lang['admin_booking_dates']) ?>" class="admin-nowrap">
                                 <?= $lang[$row['booking_type']] ?><br>
                                 <?= $lang['check_in'] ?>: <bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi><br>
                                 <?= $lang['check_out'] ?>: <bdi><?= escapeHtml(substr($row['end_datetime'], 0, 16)) ?></bdi>
                             </td>
-                            <td class="admin-nowrap">
+                            <td data-label="<?= escapeHtml($lang['admin_booking_amounts']) ?>" class="admin-nowrap">
                                 <?= $lang['booking_total'] ?>: <bdi><?= displayAmount($row['total_price']) ?></bdi> <?= $lang['jod'] ?><br>
                                 <?= $lang['payment_net_amount'] ?>: <bdi><?= displayAmount($row['paid_amount']) ?></bdi> <?= $lang['jod'] ?>
                             </td>
-                            <td><span class="badge admin-status" data-status="<?= $row['status'] ?>"><?= $lang['booking_status_' . $row['status']] ?></span></td>
-                            <td>
+                            <td data-label="<?= escapeHtml($lang['admin_booking_status']) ?>"><span class="badge admin-status" data-status="<?= $row['status'] ?>"><?= $lang['booking_status_' . $row['status']] ?></span></td>
+                            <td data-label="<?= escapeHtml($lang['admin_booking_actions']) ?>">
                                 <?php if (in_array($row['status'], ['pending', 'confirmed'], true)): ?>
                                     <form method="post" action="<?= escapeHtml($listUrl($filter, $page)) ?>"
                                           data-confirm="<?= escapeHtml(sprintf($lang['admin_booking_confirm_cancel'], $id)) ?>"

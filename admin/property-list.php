@@ -55,25 +55,25 @@ require __DIR__ . '/../includes/layout/header.php';
                     $name = $row["name_$locale"];
                     ?>
                     <tr>
-                        <td><bdi>#<?= $id ?></bdi></td>
-                        <td><bdi><?= escapeHtml($name) ?></bdi></td>
-                        <td><bdi><?= escapeHtml($row['owner_name'] ?? $lang['no_owner']) ?></bdi></td>
-                        <td><?= escapeHtml($row["category_$locale"]) ?></td>
-                        <td><bdi><?= escapeHtml($row["city_$locale"]) ?></bdi></td>
-                        <td class="admin-nowrap">
+                        <td data-label="<?= escapeHtml($lang['admin_property_number']) ?>"><bdi>#<?= $id ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_property_name']) ?>"><bdi><?= escapeHtml($name) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_property_owner']) ?>"><bdi><?= escapeHtml($row['owner_name'] ?? $lang['no_owner']) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_property_category']) ?>"><?= escapeHtml($row["category_$locale"]) ?></td>
+                        <td data-label="<?= escapeHtml($lang['admin_property_city']) ?>"><bdi><?= escapeHtml($row["city_$locale"]) ?></bdi></td>
+                        <td data-label="<?= escapeHtml($lang['admin_property_price']) ?>" class="admin-nowrap">
                             <?php if ($row['price'] !== null): ?>
                                 <?= $lang['from'] ?> <bdi><?= displayAmount($row['price']) ?></bdi> <?= $lang['currency'] ?>
                             <?php else: ?>
                                 —
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="<?= escapeHtml($lang['admin_property_status']) ?>">
                             <span class="badge status <?= $row['approval_status'] ?>"><?= $lang[$row['approval_status']] ?></span>
                             <?php if (!$row['is_active']): ?>
                                 <span class="badge status"><?= $lang['inactive'] ?></span>
                             <?php endif; ?>
                         </td>
-                        <td>
+                        <td data-label="<?= escapeHtml($lang['admin_property_actions']) ?>">
                             <div>
                                 <a class="edit-link" href="property-form.php?id=<?= $id ?>&amp;lang=<?= $locale ?>"
                                    aria-label="<?= escapeHtml($lang['admin_property_edit'] . ' ' . $name) ?>"><?= $lang['admin_property_edit'] ?></a>

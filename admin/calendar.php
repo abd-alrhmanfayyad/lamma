@@ -117,10 +117,10 @@ require __DIR__ . '/../includes/layout/header.php';
                         <?php foreach ($closures as $closure): ?>
                             <?php $from = substr($closure['start_datetime'], 0, 16); ?>
                             <tr>
-                                <td class="admin-nowrap"><bdi><?= escapeHtml($from) ?></bdi></td>
-                                <td class="admin-nowrap"><bdi><?= escapeHtml(substr($closure['end_datetime'], 0, 16)) ?></bdi></td>
-                                <td><bdi><?= escapeHtml($closure['reason'] ?: '—') ?></bdi></td>
-                                <td>
+                                <td data-label="<?= escapeHtml($lang['admin_calendar_from']) ?>" class="admin-nowrap"><bdi><?= escapeHtml($from) ?></bdi></td>
+                                <td data-label="<?= escapeHtml($lang['admin_calendar_until']) ?>" class="admin-nowrap"><bdi><?= escapeHtml(substr($closure['end_datetime'], 0, 16)) ?></bdi></td>
+                                <td data-label="<?= escapeHtml($lang['admin_calendar_reason']) ?>"><bdi><?= escapeHtml($closure['reason'] ?: '—') ?></bdi></td>
+                                <td data-label="<?= escapeHtml($lang['admin_calendar_actions']) ?>">
                                     <form method="post" action="calendar.php?property=<?= $propertyId ?>&amp;lang=<?= $locale ?>"
                                           data-confirm="<?= escapeHtml(sprintf($lang['admin_calendar_confirm_reopen'], $from)) ?>"
                                           onsubmit="return confirm(this.dataset.confirm)">
