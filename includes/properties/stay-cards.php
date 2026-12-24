@@ -47,19 +47,21 @@ if (!isset($properties)) {
                 </div>
             </a>
 <?php /* Only the favorites page shows price drops beside each listing. */ ?>
-            <?php if ($favoritePage === 'favorites'): ?>
-                <?php foreach ($priceAlerts[$row['id']] ?? [] as $alert): ?>
-                    <form class="price-alert d-flex flex-wrap align-items-center justify-content-between" method="post" action="my-favorites.php?lang=<?= $locale ?>#stay-<?= (int) $row['id'] ?>">
-                        <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
-                        <div>
-                            <strong><?= sprintf($lang['price_drop'], $lang[$alert['booking_type']]) ?></strong>
-                            <div><s><bdi><?= displayAmount($alert['old_price']) ?></bdi> <?= $lang['jod'] ?></s>
-                                <b><bdi><?= displayAmount($alert['new_price']) ?></bdi> <?= $lang['jod'] ?></b>
+            <?php if ($favoritePage === 'favorites' && !empty($priceAlerts[$row['id']])): ?>
+                <div class="price-alerts">
+                    <?php foreach ($priceAlerts[$row['id']] as $alert): ?>
+                        <form class="price-alert d-flex flex-wrap align-items-center justify-content-between" method="post" action="my-favorites.php?lang=<?= $locale ?>#stay-<?= (int) $row['id'] ?>">
+                            <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
+                            <div>
+                                <strong><?= sprintf($lang['price_drop'], $lang[$alert['booking_type']]) ?></strong>
+                                <div><s><bdi><?= displayAmount($alert['old_price']) ?></bdi> <?= $lang['jod'] ?></s>
+                                    <b><bdi><?= displayAmount($alert['new_price']) ?></bdi> <?= $lang['jod'] ?></b>
+                                </div>
                             </div>
-                        </div>
-                        <button name="dismiss" value="<?= (int) $alert['id'] ?>"><?= $lang['price_dismiss'] ?></button>
-                    </form>
-                <?php endforeach; ?>
+                            <button name="dismiss" value="<?= (int) $alert['id'] ?>"><?= $lang['price_dismiss'] ?></button>
+                        </form>
+                    <?php endforeach; ?>
+                </div>
             <?php endif; ?>
             <?php
             $favoriteProperty = $row;

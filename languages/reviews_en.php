@@ -2,6 +2,7 @@
 return [
     'rv_title' => 'Ratings and reviews',
     'rv_empty' => 'No ratings yet',
+    'rv_new' => 'New',
     'rv_total' => 'Ratings',
     'rv_guest' => 'Verified guest',
     'rv_out' => '%s out of 5',

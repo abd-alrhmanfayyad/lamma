@@ -11,7 +11,7 @@ function reviewScore(array $summary, array $lang, bool $compact = false): void
     if (!$count) {
         echo '<span class="rv-empty">';
         icon('star');
-        echo $lang['rv_empty'] . '</span>';
+        echo ($compact ? $lang['rv_new'] : $lang['rv_empty']) . '</span>';
         return;
     }
     $score = number_format($summary['average'], 1);

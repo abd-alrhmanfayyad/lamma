@@ -55,8 +55,15 @@
     background: color-mix(in srgb, var(--link) 10%, var(--surface));
     border-radius: 24px;
 }
+/* Share one row for the cards and a second for any price drops below them. */
+.favorites-page .stay-cards { row-gap: 0; }
+.favorites-page .stay-card {
+    grid-row: span 2;
+    grid-template-rows: subgrid;
+    margin-bottom: 20px;
+}
 .stay-card:has(.price-alert) > a { border-end-start-radius: 0; border-end-end-radius: 0; }
-.price-alert:has(+ .favorite-form) { border-radius: 0 0 20px 20px; }
+.price-alert:last-child { border-radius: 0 0 20px 20px; }
 .price-alert {
     gap: 6px;
     padding: 10px 15px;

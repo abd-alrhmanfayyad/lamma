@@ -263,8 +263,13 @@
     gap: 20px;
     margin-top: 26px;
 }
-.stay-card { min-width: 0; }
-.stay-card a { overflow: hidden; --bs-card-border-radius: 20px; }
+.stay-card:not([hidden]) { display: grid; min-width: 0; }
+.stay-card a {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    overflow: hidden;
+    --bs-card-border-radius: 20px;
+}
 .stay-card a:hover { box-shadow: var(--shadow); }
 .stay-card-photo {
     position: relative;
@@ -287,21 +292,30 @@
     font-size: 14px;
     font-weight: 700;
 }
-.stay-card-info { padding: 15px; }
-.stay-card-info h3 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.stay-card-info { display: flex; flex-direction: column; padding: 15px; }
+.stay-card-info .rv-heading { display: grid; grid-template-columns: 1fr auto; align-items: baseline; }
+.stay-card-info h3 {
+    margin: 0;
+    font-size: 20px;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+}
 .stay-card-meta, .stay-card-meta span, .stay-card-footer, .stay-card-link {
     display: flex;
     align-items: center;
     flex-wrap: wrap;
     gap: 6px;
 }
-.stay-card-meta { margin: 5px 0 0; column-gap: 12px; color: var(--muted); font-size: 15px; }
+.stay-card-meta { margin: 5px 0 13px; column-gap: 12px; color: var(--muted); font-size: 15px; }
 .stay-card-info .icon { width: 16px; height: 16px; }
 .stay-card-footer {
     justify-content: space-between;
     column-gap: 10px;
     padding-top: 12px;
-    margin-top: 13px;
+    margin-top: auto;
     border-top: 1px solid var(--line);
     font-size: 15px;
 }
