@@ -10,7 +10,7 @@ require_once __DIR__ . '/classes/properties/PropertyReview.php';
 require_once __DIR__ . '/classes/favorites/Favorite.php';
 require_once __DIR__ . '/classes/reservations/GuestReservation.php';
 
-$searchKeys = array_flip(['category', 'city', 'date', 'type', 'guests']);
+$searchKeys = array_flip(['category', 'city', 'date', 'type', 'guests', 'sort']);
 $search = array_filter(array_intersect_key($_GET, $searchKeys), 'is_string');
 $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $origin = $_GET['from'] ?? null;

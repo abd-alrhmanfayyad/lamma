@@ -5,7 +5,7 @@ require_once __DIR__ . '/../../classes/favorites/Favorite.php';
 function favoriteReturnUrl(string $page, int $propertyId, array $input, string $locale): string
 {
     // Only carry known text filters into the return URL.
-    $filters = array_filter(array_intersect_key($input, array_flip(['category', 'city', 'date', 'type', 'guests'])), 'is_string');
+    $filters = array_filter(array_intersect_key($input, array_flip(['category', 'city', 'date', 'type', 'guests', 'sort'])), 'is_string');
     if ($page === 'property' && in_array($input['from'] ?? null, ['index', 'favorites'], true)) {
         $filters['from'] = $input['from'];
     }

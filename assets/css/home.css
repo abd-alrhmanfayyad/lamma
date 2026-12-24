@@ -231,7 +231,7 @@
 
 /* Search results */
 #results { padding: 56px 1% 80px; }
-.result-heading, .categories { gap: 12px; }
+.result-heading, .categories, .result-controls { gap: 12px; }
 .result-heading { margin-bottom: 20px; }
 .result-heading h2 { font-size: 30px; margin: 0; }
 .result-heading a { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); text-decoration: underline; }
@@ -244,6 +244,19 @@
 }
 .categories button:hover { border-color: var(--coral); }
 .categories button[aria-pressed="true"] { background: var(--text); color: var(--background); }
+.sort-form label { gap: 10px; font-weight: 700; }
+.sort-form select {
+    appearance: none;
+    min-height: 44px;
+    padding-block: 7px;
+    padding-inline: 18px 42px;
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    background: var(--surface);
+}
+.sort-form select:hover { border-color: var(--coral); }
+/* Place the arrow over the end of the menu. */
+.sort-form .icon { width: 18px; margin-inline: -44px 16px; pointer-events: none; }
 .empty { padding: 32px 0; color: var(--muted); text-align: center; }
 .stay-cards {
     grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr));

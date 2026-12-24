@@ -16,7 +16,8 @@ $categoryId = filter_input(INPUT_GET, 'category', FILTER_VALIDATE_INT) ?: null;
 $city = trim(filter_input(INPUT_GET, 'city') ?: '');
 $guests = filter_input(INPUT_GET, 'guests', FILTER_VALIDATE_INT);
 $date = filter_input(INPUT_GET, 'date') ?: '';
-$type = filter_input(INPUT_GET, 'type') === 'overnight' ? 'overnight' : 'day_use';
+$type = filter_input(INPUT_GET, 'type');
+$sort = filter_input(INPUT_GET, 'sort') ?: 'newest';
 
 $filters = [];
 if ($categoryId) {
@@ -31,9 +32,16 @@ if ($guests > 0) {
 if ($date !== '' && $date >= $today && date('Y-m-d', strtotime($date)) === $date) {
     $filters['date'] = $date;
 }
-// A date needs a booking type to determine the actual hours.
-if (isset($_GET['type']) || isset($filters['date'])) {
+if (in_array($type, ['day_use', 'overnight'], true)) {
     $filters['type'] = $type;
+} elseif (isset($filters['date'])) {
+    // A date needs a booking type to determine the actual hours.
+    $filters['type'] = 'day_use';
+}
+$isFiltered = (bool) $filters;
+// The sort travels with the filters, but it does not hide any places.
+if ($sort !== 'newest' && isset(Property::SORTS[$sort])) {
+    $filters['sort'] = $sort;
 }
 
 $property = new Property($pdo);
@@ -132,6 +140,9 @@ require __DIR__ . '/includes/layout/header.php';
         <?php if ($categoryId): ?>
             <input type="hidden" name="category" value="<?= $categoryId ?>">
         <?php endif; ?>
+        <?php if (isset($filters['sort'])): ?>
+            <input type="hidden" name="sort" value="<?= $filters['sort'] ?>">
+        <?php endif; ?>
         <label class="destination-field">
             <?php icon('pin'); ?>
             <input name="city" value="<?= escapeHtml($city) ?>" maxlength="150" autocomplete="off"
@@ -152,8 +163,10 @@ require __DIR__ . '/includes/layout/header.php';
         <label>
             <?php icon('sun'); ?>
             <select name="type" aria-label="<?= $lang['type'] ?>">
-                <option value="day_use"><?= $lang['day_use'] ?></option>
-                <option value="overnight" <?= $type === 'overnight' ? 'selected' : '' ?>><?= $lang['overnight'] ?></option>
+                <option value=""><?= $lang['type'] ?></option>
+                <?php foreach (['day_use', 'overnight'] as $value): ?>
+                    <option value="<?= $value ?>" <?= ($filters['type'] ?? '') === $value ? 'selected' : '' ?>><?= $lang[$value] ?></option>
+                <?php endforeach; ?>
             </select>
             <?php icon('down'); ?>
         </label>
@@ -169,26 +182,44 @@ require __DIR__ . '/includes/layout/header.php';
         <?php require __DIR__ . '/includes/favorites/favorite-feedback.php'; ?>
         <div class="result-heading d-flex flex-wrap align-items-center justify-content-between">
             <h2><?= $lang['properties'] ?></h2>
-            <?php if ($filters): ?>
-                <a href="index.php#results"><?= $lang['clear'] ?></a>
+            <?php if ($isFiltered): ?>
+                <a href="index.php<?= isset($filters['sort']) ? '?sort=' . $filters['sort'] : '' ?>#results"><?= $lang['clear'] ?></a>
             <?php endif; ?>
         </div>
-        <form class="categories d-flex flex-wrap align-items-center" method="get" action="#results">
-            <?php foreach ($filters as $key => $value): ?>
-                <?php if ($key !== 'category'): ?>
-                    <input type="hidden" name="<?= $key ?>" value="<?= escapeHtml($value) ?>">
-                <?php endif; ?>
-            <?php endforeach; ?>
-            <button aria-pressed="<?= !$categoryId ? 'true' : 'false' ?>"><?= $lang['all'] ?></button>
-            <?php foreach ($categories as $item): ?>
-                <button name="category" value="<?= (int) $item['id'] ?>"
-                        aria-pressed="<?= $categoryId === (int) $item['id'] ? 'true' : 'false' ?>">
-                    <?= escapeHtml($item["name_$locale"]) ?>
-                </button>
-            <?php endforeach; ?>
-        </form>
+        <div class="result-controls d-flex flex-wrap align-items-center justify-content-between">
+            <form class="categories d-flex flex-wrap align-items-center" method="get" action="#results">
+                <?php foreach ($filters as $key => $value): ?>
+                    <?php if ($key !== 'category'): ?>
+                        <input type="hidden" name="<?= $key ?>" value="<?= escapeHtml($value) ?>">
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <button aria-pressed="<?= !$categoryId ? 'true' : 'false' ?>"><?= $lang['all'] ?></button>
+                <?php foreach ($categories as $item): ?>
+                    <button name="category" value="<?= (int) $item['id'] ?>"
+                            aria-pressed="<?= $categoryId === (int) $item['id'] ? 'true' : 'false' ?>">
+                        <?= escapeHtml($item["name_$locale"]) ?>
+                    </button>
+                <?php endforeach; ?>
+            </form>
+            <form class="sort-form" method="get" action="#results">
+                <?php foreach ($filters as $key => $value): ?>
+                    <?php if ($key !== 'sort'): ?>
+                        <input type="hidden" name="<?= $key ?>" value="<?= escapeHtml($value) ?>">
+                    <?php endif; ?>
+                <?php endforeach; ?>
+                <label class="d-flex align-items-center">
+                    <span><?= $lang['sort'] ?></span>
+                    <select name="sort">
+                        <?php foreach (array_keys(Property::SORTS) as $value): ?>
+                            <option value="<?= $value ?>" <?= ($filters['sort'] ?? 'newest') === $value ? 'selected' : '' ?>><?= $lang["sort_$value"] ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <?php icon('down'); ?>
+                </label>
+            </form>
+        </div>
         <?php if (empty($properties)): ?>
-            <p class="empty"><?= $filters ? $lang['no_match'] : $lang['no_properties'] ?></p>
+            <p class="empty"><?= $isFiltered ? $lang['no_match'] : $lang['no_properties'] ?></p>
         <?php endif; ?>
         <?php require __DIR__ . '/includes/properties/stay-cards.php'; ?>
     </section>

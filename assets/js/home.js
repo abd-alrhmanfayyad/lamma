@@ -178,6 +178,10 @@ function displayType() {
 displayType();
 stayType.onchange = displayType;
 
+// Show the new order as soon as it is chosen.
+const sortMenu = document.querySelector('select[name="sort"]');
+sortMenu.onchange = () => sortMenu.form.requestSubmit();
+
 function initializeDestinations(form) {
     const input = form.elements.city;
     const menu = form.querySelector('.destination-menu');
@@ -196,8 +200,9 @@ function initializeDestinations(form) {
     input.setAttribute('aria-expanded', 'false');
     input.setAttribute('aria-autocomplete', 'list');
 
+    // Ignore the same Arabic spelling differences as Property::plainArabic(). NFKD splits أ إ آ into ا and a mark.
     function normalize(text) {
-        return text.normalize('NFKD').replace(/[\p{M}Ù€]/gu, '').replace(/Ù‰/g, 'ÙŠ')
+        return text.normalize('NFKD').replace(/[\p{M}\u0640]/gu, '').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
             .toLowerCase().trim().replace(/[\s-]+/g, ' ');
     }
 

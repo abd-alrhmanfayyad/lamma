@@ -6,6 +6,14 @@ class Property
 {
     public const DEFAULT_BOOKING_WINDOW = 10;
     public const MAX_BOOKING_WINDOW = 65535;
+    // The only accepted sort values. They use the price and rating shown on the cards, and ties go to the newest place.
+    // MariaDB treats NULL as the lowest value, so only the ascending price must move places without a price to the end.
+    public const SORTS = [
+        'newest' => 'p.id DESC',
+        'price_low' => 'price IS NULL, price, p.id DESC',
+        'price_high' => 'price DESC, p.id DESC',
+        'rating' => '(SELECT ROUND(AVG(r.stars), 1) FROM property_reviews r WHERE r.property_id = p.id) DESC, p.id DESC',
+    ];
 
     public function __construct(private PDO $pdo)
     {
@@ -15,7 +23,7 @@ class Property
     {
         $params = [];
         $favoritesJoin = '';
-        $order = 'p.id DESC';
+        $order = self::SORTS[$filters['sort'] ?? 'newest'] ?? self::SORTS['newest'];
         $optionJoin = '';
         // Without a selected type, the card shows the lowest active rate.
         $price = '(SELECT MIN(o.price) FROM booking_options o WHERE o.property_id = p.id AND o.is_active = 1) AS price';
@@ -53,9 +61,11 @@ class Property
         }
 
         if (isset($filters['city'])) {
-            $sql .= " AND (p.city_ar = ? OR p.city_en = ?)";
-            $params[] = $filters['city'];
-            $params[] = $filters['city'];
+            // The line breaks keep a match inside one name or city.
+            $sql .= ' AND ' . self::plainArabic("CONCAT_WS('\n', p.name_ar, p.name_en, p.city_ar, p.city_en)")
+                . ' LIKE ' . self::plainArabic('?');
+            // Escape the LIKE wildcards so a typed % or _ only matches itself.
+            $params[] = '%' . addcslashes($filters['city'], '\\%_') . '%';
         }
 
         if (isset($filters['guests'])) {
@@ -82,6 +92,16 @@ class Property
         }
         // Check exact times only for the listings that passed the search filters.
         return (new PropertyAvailability($this->pdo))->filterAvailable($places, $day, $clock);
+    }
+
+    // Builds SQL that removes common spelling differences, so "اربد" finds "إربد" and "عمان" finds "عمّان".
+    // LIKE compares letter by letter, so it needs this even for the marks that = ignores.
+    private static function plainArabic(string $sql): string
+    {
+        $sql = "REGEXP_REPLACE($sql, '[أإآ]', 'ا')";
+        $sql = "REPLACE(REPLACE($sql, 'ة', 'ه'), 'ى', 'ي')";
+        // Tatweel, then tashkeel.
+        return "REGEXP_REPLACE($sql, '[\u{0640}\u{064B}-\u{065F}\u{0670}]', '')";
     }
 
     // Featured = best rated first, then newest; properties without reviews have a NULL rating and MariaDB sorts them last.
