@@ -125,7 +125,8 @@ check($sent['allowed_payment_method_types'] === ['card'] && $sent['wallet_option
     'cards only, without Link');
 check($minutes > 30 && $minutes <= 31, 'the payment page closes after 31 minutes');
 check($sent['client_reference_id'] === $first['reference'] && $sent['success_url'] === $sent['cancel_url']
-    && str_contains($sent['success_url'], $first['reference']), 'paying and going back use the same return page');
+    && $sent['success_url'] === Site::url('payment-return.php') . "?ref={$first['reference']}&lang=ar",
+    'paying and going back use the same return page');
 check($sent['custom_text']['submit']['message'] === 'Held until ' . $now->modify('+10 minutes')->format('H:i'),
     'the payment page shows when the hold ends');
 

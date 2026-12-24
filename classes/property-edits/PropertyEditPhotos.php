@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../properties/UploadedPhoto.php';
+
 class PropertyEditPhotos
 {
     private string $directory;
@@ -36,7 +38,7 @@ class PropertyEditPhotos
     // Accept a PHP upload temporary path, never a client-provided name or storage key.
     public function stage(int $propertyId, int $ownerId, string $tmp): ?int
     {
-        if (!is_uploaded_file($tmp) || !($size = filesize($tmp)) || $size > 5 * 1024 * 1024) {
+        if (!is_uploaded_file($tmp) || !filesize($tmp) || filesize($tmp) > 5 * 1024 * 1024) {
             return null;
         }
         $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
@@ -45,6 +47,10 @@ class PropertyEditPhotos
         if (!isset($extensions[$mime]) || (@getimagesize($tmp)['mime'] ?? null) !== $mime) {
             return null;
         }
+        if (!UploadedPhoto::clean($tmp, $mime)) {
+            return null;
+        }
+        $size = filesize($tmp);
 
         $key = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
         $path = $this->directory . $key;

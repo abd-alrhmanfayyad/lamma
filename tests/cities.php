@@ -136,6 +136,7 @@ check($lastCity($owner) === ['Petra'], 'a rejected listing also counts as the ne
 check($lastCity($addUser('user')) === [], 'a host without listings has no last city');
 
 require_once __DIR__ . '/../includes/helpers.php';
+require_once __DIR__ . '/../classes/Site.php';
 // The page header normally defines this. The check below does not need the drawings.
 function icon(string $name): void
 {
@@ -159,3 +160,12 @@ check(str_contains($picker, 'data-last-city="Petra"') && !str_contains($picker, 
 check(str_contains($showPicker(null), 'data-last-city=""'), 'the admin form sends no last city');
 check(str_contains($picker, '<option value="Amman" data-latitude="31.96" data-longitude="35.88"'), 'the map finds Amman in the list');
 check(!str_contains(file_get_contents(__DIR__ . '/../admin/property-form.php'), 'lastCity'), 'an admin who adds a listing skips the last city');
+check(str_contains($picker, 'data-map-view="satellite"') && str_contains($picker, 'data-esri-key=""'),
+    'XAMPP keeps the satellite button without a key');
+Site::useSettings(['demo' => true]);
+check(!str_contains($showPicker(null), 'data-map-view'), 'a demo without a key shows only the street map');
+Site::useSettings(['demo' => true, 'esri_key' => 'test-key']);
+$picker = $showPicker(null);
+check(str_contains($picker, 'data-map-view="satellite"') && str_contains($picker, 'data-esri-key="test-key"'),
+    'a demo with a key gives it to the map');
+Site::useSettings([]);

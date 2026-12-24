@@ -64,6 +64,7 @@ function stagePropertyEditFiles(
         return [];
     }
 
+    $limit = AttemptLimit::forVisitor();
     $staged = [];
     foreach ($codes as $index => $code) {
         $key = 'new:' . $index;
@@ -79,6 +80,11 @@ function stagePropertyEditFiles(
             $errors[] = 'bad_photos';
             continue;
         }
+        if (!$limit->photosAllowed()) {
+            $errors[] = 'photo_limit';
+            break;
+        }
+        $limit->add('photos');
         try {
             $id = editPhotos($pdo)->stage($propertyId, $ownerId, $paths[$index]);
         } catch (Throwable $error) {

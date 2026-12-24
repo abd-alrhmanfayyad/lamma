@@ -336,6 +336,8 @@ final class DemoSeeder
             'property_edit_decisions' => ['actor_id' => 'users'],
             'property_edit_uploads' => ['owner_id' => 'users', 'property_id' => 'properties'],
             'payment_adjustments' => ['reservation_id' => 'reservations', 'payment_id' => 'payments', 'recorded_by_host_id' => 'users'],
+            'sandbox_checkouts' => ['reservation_id' => 'reservations'],
+            'notifications' => ['user_id' => 'users'],
             'reservation_property_snapshots' => ['reservation_id' => 'reservations'],
             'demo_seed_reservations' => ['reservation_id' => 'reservations'],
         ];

@@ -30,6 +30,7 @@ return [
         'invalid' => 'Enter a valid value for this field.',
     ],
     'site_title' => 'Lamma',
+    'demo_note' => 'Demo site: places and photos are examples, and payments are not real.',
     'hero' => 'Where to next?',
     'subtitle' => 'Book a chalet, farm, cabin or villa in Jordan',
     'hero_photo_controls' => 'Slideshow controls',

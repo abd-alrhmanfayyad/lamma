@@ -67,7 +67,7 @@ if ($propertyEditForm) {
             'bad_city' => 'city',
             'bad_deposit' => 'deposit',
             'bad_booking_window' => 'booking_window_days',
-            'bad_photos', 'too_many_photos' => 'photos[]',
+            'bad_photos', 'too_many_photos', 'photo_limit' => 'photos[]',
             default => '',
         } : '' ?>">
             <?php foreach (array_unique($errors) as $error): ?>

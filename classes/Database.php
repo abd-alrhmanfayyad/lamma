@@ -13,6 +13,9 @@ class Database
         $config = require $file;
         $dsn = "mysql:host={$config['host']};port={$config['port']};dbname={$config['database']};charset=utf8mb4";
 
-        return new PDO($dsn, $config['username'], $config['password']);
+        $pdo = new PDO($dsn, $config['username'], $config['password']);
+        // A server often runs on UTC. Amman is UTC+3 all year, so the dates MariaDB fills in match the rest of the site.
+        $pdo->exec("SET time_zone = '+03:00'");
+        return $pdo;
     }
 }

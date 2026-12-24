@@ -11,6 +11,7 @@ return [
     'phone' => 'Phone number',
     'phone_optional' => 'Optional.',
     'bad_phone' => 'Use 7 to 20 digits or spaces (0–9). A + is allowed at the start.',
+    'shared_account' => 'This demo account is shared by many visitors, so its name, phone number and password cannot be changed.',
     'profile_saved' => 'Your details were saved.',
     'save_profile' => 'Save details',
     'change_password' => 'Change password',
@@ -30,6 +31,7 @@ return [
     'mismatch' => 'The passwords do not match.',
     'existing' => 'Unable to register with this email. Try logging in.',
     'invalid' => 'Incorrect email or password.',
+    'too_many_attempts' => 'Too many attempts from your network. Try again later.',
     // An expired form needs a reload. An expired session needs a new sign-in.
     'expired' => 'This form has expired. Reload the page and try again.',
     'welcome' => 'Welcome',

@@ -30,6 +30,7 @@ $hasPin = ($form['latitude'] ?? '') !== '';
          data-none="<?= escapeHtml($lang['location_none']) ?>"
          data-failed="<?= escapeHtml($lang['location_failed']) ?>"
          data-denied="<?= escapeHtml($lang['location_denied']) ?>"
+         data-esri-key="<?= escapeHtml(Site::esriKey()) ?>"
          data-last-city="<?= escapeHtml($lastCity ?? '') ?>"
          data-nearest="<?= escapeHtml($lang['city_nearest']) ?>">
     <h2><?= $lang['map_location'] ?></h2>
@@ -46,10 +47,12 @@ $hasPin = ($form['latitude'] ?? '') !== '';
             <ul id="location-results" role="listbox" aria-label="<?= $lang['location_results'] ?>" hidden></ul>
         </div>
         <div class="map-tools">
-            <div class="map-switch" role="group" aria-label="<?= escapeHtml($lang['map_type']) ?>">
-                <button type="button" data-map-view="satellite" aria-pressed="true"><?= $lang['map_satellite'] ?></button>
-                <button type="button" data-map-view="streets" aria-pressed="false"><?= $lang['map_streets'] ?></button>
-            </div>
+            <?php if (Site::hasSatelliteMap()): ?>
+                <div class="map-switch" role="group" aria-label="<?= escapeHtml($lang['map_type']) ?>">
+                    <button type="button" data-map-view="satellite" aria-pressed="true"><?= $lang['map_satellite'] ?></button>
+                    <button type="button" data-map-view="streets" aria-pressed="false"><?= $lang['map_streets'] ?></button>
+                </div>
+            <?php endif; ?>
             <button type="button" class="map-button" data-location-clear <?= $hasPin ? '' : 'hidden' ?>><?= $lang['location_clear'] ?></button>
         </div>
         <button type="button" class="map-button map-locate" data-location-current

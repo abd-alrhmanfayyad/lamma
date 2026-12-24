@@ -2,6 +2,8 @@
 
 require_once __DIR__ . '/../../classes/properties/MapLocation.php';
 require_once __DIR__ . '/../../classes/properties/JordanCity.php';
+require_once __DIR__ . '/../../classes/properties/UploadedPhoto.php';
+require_once __DIR__ . '/../../classes/AttemptLimit.php';
 
 const LISTING_FIELDS = ['name' => 150, 'description' => 5000];
 const LISTING_TIMES = ['day_use' => ['12:00', '22:00'], 'overnight' => ['12:00', '10:00']];
@@ -133,7 +135,22 @@ function readPhotos(array &$errors): array
             $errors[] = 'bad_photos';
             return [];
         }
-        $photos[] = ['tmp' => $tmp, 'extension' => $extensions[$mime]];
+        $photos[] = ['tmp' => $tmp, 'extension' => $extensions[$mime], 'mime' => $mime];
+    }
+    // A form with other mistakes is not saved, so its photos do not count.
+    if ($photos && !$errors) {
+        $limit = AttemptLimit::forVisitor();
+        if (!$limit->photosAllowed()) {
+            $errors[] = 'photo_limit';
+            return [];
+        }
+        $limit->add('photos', count($photos));
+        foreach ($photos as $photo) {
+            if (!UploadedPhoto::clean($photo['tmp'], $photo['mime'])) {
+                $errors[] = 'bad_photos';
+                return [];
+            }
+        }
     }
     return $photos;
 }

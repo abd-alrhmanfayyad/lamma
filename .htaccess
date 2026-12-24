@@ -1,0 +1,9 @@
+# Visitors only need the pages, assets/ and uploads/. PHP still reads the other folders from disk.
+Options -Indexes
+
+# These folders answer "not found". (?i) also covers names like /Config on Windows.
+RedirectMatch 404 "(?i)/(config|database|tests|classes|includes|languages|docs)(/|$)"
+# The same for .git, .gitignore and every other name that starts with a dot. HTTPS certificates need .well-known.
+RedirectMatch 404 "/\.(?!well-known(/|$))"
+# README and other notes, and any SQL file or backup left here by mistake.
+RedirectMatch 404 "(?i)\.(md|sql|gz|zip|bak|log)$"

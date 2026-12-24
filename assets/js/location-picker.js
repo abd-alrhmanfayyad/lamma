@@ -23,22 +23,34 @@ if (locationPicker) {
     const OPENING_ZOOM = 10;
 
     // Satellite images. blankTile=false makes Esri send an error, not a grey picture, where it has no image.
-    const esri = 'https://services.arcgisonline.com/ArcGIS/rest/services/';
-    const images = L.tileLayer(esri + 'World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false', {
+    // With a key, Esri uses other addresses: https://developers.arcgis.com/rest/basemap-styles/service-data/
+    const key = encodeURIComponent(texts.esriKey);
+    const imageAddress = key ? 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/' : 'https://services.arcgisonline.com/ArcGIS/rest/services/';
+    const images = L.tileLayer(imageAddress + 'World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false' + (key && '&token=' + key), {
         maxZoom: 19,
         maxNativeZoom: 19,
         attribution: 'Powered by <a href="https://www.esri.com">Esri</a>. Images: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
     });
-    // The names stop at zoom 16. Closer than 17 they would only be large blurred letters, so they disappear.
-    const names = L.tileLayer(esri + 'Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
+    // Without a key the names stop at zoom 16. Closer than 17 they would only be large blurred letters, so they disappear.
+    const openNames = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 17,
         maxNativeZoom: 16,
         attribution: 'Names: Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community',
     });
-    const views = { satellite: L.layerGroup([images, names]), streets: streetTiles() };
+    // With a key each picture is 512 pixels, twice the usual size, so Leaflet asks for one zoom level less.
+    const keyNames = L.tileLayer('https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token=' + key, {
+        tileSize: 512,
+        zoomOffset: -1,
+        minZoom: 1,
+        maxZoom: 19,
+        attribution: 'Names: Esri, TomTom, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors, and the GIS User Community',
+    });
+    const views = { satellite: L.layerGroup([images, key ? keyNames : openNames]), streets: streetTiles() };
+    // The page leaves the two buttons out when it has no satellite map.
+    const openingView = viewButtons.length > 0 ? views.satellite : views.streets;
 
     // On a phone one finger scrolls the page and two fingers move the map, so scrolling never gets stuck.
-    const map = createMap(mapBox, cityCentre('Amman'), OPENING_ZOOM, views.satellite, { dragging: !touchScreen });
+    const map = createMap(mapBox, cityCentre('Amman'), OPENING_ZOOM, openingView, { dragging: !touchScreen });
     const pin = L.marker([0, 0], {
         draggable: true,
         alt: texts.pin,

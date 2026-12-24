@@ -1,5 +1,7 @@
 # Lamma demo data
 
+For an Ubuntu server, follow [step 12 of the deployment guide](../../docs/deploy-ubuntu.md#12-load-the-demo-data). The commands below are for Windows.
+
 The CLI seeder adds 5 demo hosts, 20 demo guests, 12 approved listings with 60 photos, 40 stays, 25 ratings, and 35 favorites. Bookings use dates relative to the Amman clock at apply time. Pending holds expire after 35 minutes. The demo payment records use the application's simulated payment method.
 
 ## Prerequisites

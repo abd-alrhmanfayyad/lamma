@@ -69,4 +69,4 @@ The payment choice, deposit or full, stays the same for the rest of that hold.
 - **No webhook.** Stripe cannot reach a site on localhost. If a guest pays, closes the tab and does not come back before the hold ends, Lamma does not notice the payment.
 - **No automatic refund.** Cancelling a paid booking does not return the money. The guest is told so, and the host records the refund by hand.
 - **Host earnings.** Test payments are saved with the method `mock`, so they never count as real earnings.
-- **Another address.** Set `LAMMA_PAYMENT_RETURN` to the full address of `payment-return.php` if the site is not at `http://localhost/reservation-system/`.
+- **Another address.** If the site is not at `http://localhost/reservation-system/`, copy `config/site.example.php` to `config/site.local.php` and write the address there. Stripe sends guests back to it.

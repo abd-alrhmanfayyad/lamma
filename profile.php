@@ -9,6 +9,13 @@ if ($user === null) {
     exit;
 }
 
+// One visitor must not lock the others out of a demo account.
+$shared = Site::isSharedAccount($user['email']);
+if ($shared && $_SERVER['REQUEST_METHOD'] === 'POST') {
+    http_response_code(403);
+    showPageError($lang['shared_account']);
+}
+
 $error = null;
 $profileError = null;
 // The profile form starts with the saved values and keeps the typed ones after an error.
@@ -83,6 +90,11 @@ require __DIR__ . '/includes/layout/header.php';
             </form>
         </section>
 
+        <?php if ($shared): ?>
+        <section class="profile-card card">
+            <p class="m-0"><?= escapeHtml($lang['shared_account']) ?></p>
+        </section>
+        <?php else: ?>
         <section class="profile-card card" aria-labelledby="profile-edit">
             <h2 id="profile-edit"><?= escapeHtml($lang['edit_profile']) ?></h2>
             <?php if ($profileSaved): ?>
@@ -147,6 +159,7 @@ require __DIR__ . '/includes/layout/header.php';
                 <button type="submit" class="profile-submit"><?= escapeHtml($lang['save_password']) ?></button>
             </form>
         </section>
+        <?php endif; ?>
     </div>
 </main>
 <script src="<?= $hostAsset('assets/js/profile.js') ?>" defer></script>

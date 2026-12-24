@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/Payment.php';
+require_once __DIR__ . '/../Site.php';
 
 // The message of this exception is a language key, so the page can tell the guest what went wrong.
 class StripeException extends RuntimeException
@@ -98,8 +99,7 @@ class StripeSandbox
 
     private function returnUrl(string $reference, string $locale): string
     {
-        $page = getenv('LAMMA_PAYMENT_RETURN') ?: 'http://localhost/reservation-system/payment-return.php';
-        return $page . '?' . http_build_query(['ref' => $reference, 'lang' => $locale]);
+        return Site::url('payment-return.php') . '?' . http_build_query(['ref' => $reference, 'lang' => $locale]);
     }
 
     // The tests replace this method, so they never call the internet.

@@ -80,6 +80,7 @@ return [
     'cannot_edit' => 'This listing is unavailable for editing.',
     'remove_photo' => 'Remove photo',
     'too_many_photos' => 'A listing can have up to 6 photos. Remove an existing photo to make room.',
+    'photo_limit' => 'No more photos can be uploaded right now. Try again later.',
     'host_calendar' => 'Calendar',
     'host_earnings' => 'Earnings',
     'host_property_unavailable' => 'This property is unavailable.',

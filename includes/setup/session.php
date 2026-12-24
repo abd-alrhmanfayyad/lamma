@@ -1,6 +1,13 @@
 <?php
 
-// Stripe sends guests back to localhost, and a login cookie belongs to one name only.
+require_once __DIR__ . '/../../classes/Site.php';
+
+// Every page loads this file first, so the whole demo stays out of search results.
+if (Site::isDemo()) {
+    header('X-Robots-Tag: noindex, nofollow');
+}
+
+// On XAMPP, Stripe sends guests back to localhost, and a login cookie belongs to one name only.
 // So always move 127.0.0.1 to localhost before session_start() and keep the query string.
 if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)
     && preg_match('/^127\.0\.0\.1(:[0-9]{1,5})?$/D', $_SERVER['HTTP_HOST'] ?? '', $host)

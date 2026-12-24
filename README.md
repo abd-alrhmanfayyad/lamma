@@ -29,7 +29,7 @@ Every new listing needs a pin on the map. An older listing can still be edited w
 
 | Who | What they see |
 | --- | --- |
-| Host and admin | A satellite map on the property form, with a button for the street map. They search for their area and click their place. They can also drag the pin, paste two numbers from Google Maps, or use their current location |
+| Host and admin | A satellite map on the property form, with a button for the street map. A public demo without an Esri key shows only the street map. They search for their area and click their place. They can also drag the pin, paste two numbers from Google Maps, or use their current location |
 | Admin on the review pages | The exact pin on a street map and a Google Maps link |
 | Everyone on `property.php` | A circle around the general area |
 | A guest with a confirmed reservation | The exact pin and an "Open in Google Maps" link on the reservation details page, until the stay ends |
@@ -40,19 +40,24 @@ Every new listing needs a pin on the map. An older listing can still be edited w
 - **City.** `JordanCity::ALL` lists the 12 governorate centres, the Dead Sea, Petra and Wadi Rum. The host chooses one, and the server refuses anything else. Placing the pin selects the nearest city, calculated in `assets/js/location-picker.js`, until the host chooses one by hand. An old listing keeps its own city name, even when it is not in the list.
 - **Opening view.** A pin or a chosen city opens at its own place. Without them, the map opens at the city of the host's newest listing, then at the user's position, and otherwise around Amman. The position is used only when the browser already allows it, so opening the page never asks for permission. This never places a pin or chooses a city. An admin who adds a listing skips the first step.
 - **Address.** The form no longer asks for one. New listings save an empty text, and old addresses stay in the database.
-- **Services.** [Leaflet](https://leafletjs.com) 1.9.4 is included in `assets/vendor/leaflet`. The street map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), the satellite images from Esri, and the search suggestions from [Photon](https://photon.komoot.io). The site calls them without a key, and they need an internet connection. If the search is down, the host can still click the map.
-- **Esri terms.** The location picker uses Esri [World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) and World Boundaries and Places. Their [terms](https://goto.arcgis.com/termsofuse/viewtermsofuse) belong to the Esri Master License Agreement. The map must show "Powered by Esri" and the data sources, so do not remove that line. The images must not be downloaded for offline use. The tiles load without a key, but Esri [asks apps](https://github.com/Esri/esri-leaflet#terms) to license their use with an API key or an ArcGIS account. Get a key before putting the site online.
+- **Services.** [Leaflet](https://leafletjs.com) 1.9.4 is included in `assets/vendor/leaflet`. The street map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), the satellite images from Esri, and the search suggestions from [Photon](https://photon.komoot.io). On XAMPP the site calls them without a key. They need an internet connection. If the search is down, the host can still click the map.
+- **Esri terms.** The location picker uses Esri [World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) and World Boundaries and Places. Their [terms](https://goto.arcgis.com/termsofuse/viewtermsofuse) belong to the Esri Master License Agreement. The map must show "Powered by Esri" and the data sources, so do not remove that line. The images must not be downloaded for offline use. The tiles load without a key, but Esri [asks apps](https://github.com/Esri/esri-leaflet#terms) to license their use with an API key or an ArcGIS account.
+- **Esri key.** A public site puts its key in `esri_key` in `config/site.local.php`. The picker then uses [Esri's addresses for keys](https://developers.arcgis.com/rest/basemap-styles/service-data/). The browser sees the key, so limit it to your site as the [Ubuntu guide](docs/deploy-ubuntu.md#optional-the-satellite-map) explains.
 - **Zoom.** Esri has no image at the closest zoom in some areas. The picker then enlarges the image from one level out.
 - **Current location.** Browsers only allow it on `localhost` or HTTPS.
 - **Weather.** `assets/js/weather.js` shows the [Open-Meteo](https://open-meteo.com) forecast for the chosen date under the map. It uses the rounded point, covers the next 16 days, needs no key, and stays hidden if the service fails.
 
 See the [Leaflet license](assets/vendor/leaflet/LICENSE).
 
+## Uploaded photos
+
+`UploadedPhoto::clean()` saves every uploaded photo again before it is stored. The new file has no GPS location or other hidden details. Phones often save a photo on its side with a note about how to turn it, so the photo itself is turned first. A photo longer than 3000 pixels is made smaller. A photo with more than 25 million pixels is refused, because opening it needs too much memory. Photos that were uploaded before this change stay as they are.
+
 ## Local setup
 
 These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
 
-1. Place the project in `C:\xampp\htdocs\reservation-system`. Start Apache and MySQL in the XAMPP Control Panel. Enable the PHP extensions `pdo_mysql`, `mbstring`, and `fileinfo`.
+1. Place the project in `C:\xampp\htdocs\reservation-system`. Start Apache and MySQL in the XAMPP Control Panel. Enable the PHP extensions `pdo_mysql`, `mbstring`, `fileinfo`, `exif`, and `gd`. XAMPP has `gd` turned off: in `C:\xampp\php\php.ini`, remove the `;` before `extension=gd`, then restart Apache. Photo uploads need it.
 2. Copy [config/database.example.php](config/database.example.php) to `config/database.local.php` if the local file does not exist. Set the host, port, database name, username, and password for your installation. Git ignores the local file. Adjust the MariaDB commands below to match your setup.
 3. Open PowerShell in the project root. **For a fresh installation only**, create the database. If the database already exists or the command fails, stop before importing the schema.
 
@@ -68,6 +73,10 @@ These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
 
 5. Open [Lamma locally](http://localhost/reservation-system/) and register an account. A fresh installation includes four categories and eight amenities. It starts with no users or listings.
 6. To test the admin pages, register a separate local account. In phpMyAdmin, set the `role` field to `admin` for that account only. After that, change other roles on the admin users page. New listings appear in search after approval.
+
+## Public demo
+
+The [Ubuntu guide](docs/deploy-ubuntu.md) puts Lamma on a public server. The root `.htaccess` file hides the private folders there and on XAMPP. When `demo` is on in `config/site.local.php`, the site shows a demo note, asks search engines not to list it, and locks the name, phone number and password of the shared demo accounts.
 
 ## Bootstrap layout
 
@@ -200,19 +209,22 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `includes/` (other folders) | Shared layout, forms, and page sections, grouped by feature |
 | `languages/` | Arabic and English texts, one file per language for each area |
 | `assets/` | CSS, JavaScript, images, fonts, and the local Bootstrap and Leaflet files |
-| `config/` | Database settings. Git ignores every `*.local.php` file |
+| `config/` | Database settings, the Stripe test key, and the address, demo setting and Esri key of a public server. Git ignores every `*.local.php` file |
 | `database/` | Schema, migrations, and demo seeder |
 | `uploads/` | Published property photos |
 | `tests/` | Tests that run on a temporary database |
+| `docs/` | Guide for a public server |
 
 ### Classes
 
 | Path | Purpose |
 | --- | --- |
 | `classes/Database.php` | Opens the PDO connection using the local settings |
+| `classes/Site.php` | Knows the address of the site, whether it is a demo, and the Esri key |
+| `classes/AttemptLimit.php` | Limits wrong passwords, new accounts and photo uploads from one network |
 | `classes/accounts/` | User accounts and authentication |
 | `classes/admin/` | Admin statistics, properties, reservations, and calendar |
-| `classes/properties/` | Properties, map locations, cities, categories, availability, and reviews |
+| `classes/properties/` | Properties, uploaded photos, map locations, cities, categories, availability, and reviews |
 | `classes/property-edits/` | Edit requests, revision history, photos, and publication |
 | `classes/reservations/` | Guest and host reservations, calendars, and cancellations |
 | `classes/payments/` | Payments, host earnings, and sandbox checkout |
