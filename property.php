@@ -210,6 +210,29 @@ require __DIR__ . '/includes/layout/header.php';
                         <p class="stay-muted"><?= $lang['map_area_note'] ?></p>
                         <?php placeMap('area', $place['area_latitude'], $place['area_longitude']); ?>
                     </section>
+                    <section class="stay-weather" aria-live="polite" hidden>
+                        <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
+                            <h2 class="mb-0"><?= $lang['weather_title'] ?></h2>
+                            <bdi class="stay-muted mb-0" data-weather-date></bdi>
+                        </div>
+                        <p class="stay-muted" data-weather-later hidden><?= $lang['weather_later'] ?></p>
+                        <div data-weather-forecast>
+                            <div class="stay-weather-day d-flex align-items-center flex-wrap gap-3">
+                                <?php foreach (['sun', 'cloud', 'fog', 'rain', 'snow', 'storm'] as $condition): ?>
+                                    <strong data-weather-icon="<?= $condition ?>" hidden>
+                                        <?php icon($condition); ?> <?= $lang["weather_$condition"] ?>
+                                    </strong>
+                                <?php endforeach; ?>
+                                <dl class="d-flex justify-content-between flex-wrap gap-2">
+                                    <div><dt><?= $lang['weather_high'] ?></dt><dd><bdi dir="ltr" data-weather-high></bdi></dd></div>
+                                    <div><dt><?= $lang['weather_low'] ?></dt><dd><bdi dir="ltr" data-weather-low></bdi></dd></div>
+                                    <div><dt><?= $lang['weather_chance'] ?></dt><dd><bdi dir="ltr" data-weather-chance></bdi></dd></div>
+                                </dl>
+                            </div>
+                            <small><?= $lang['weather_source'] ?> <a href="https://open-meteo.com/" dir="ltr" target="_blank" rel="noopener noreferrer">Open-Meteo</a></small>
+                        </div>
+                    </section>
+                    <script src="<?= $hostAsset('assets/js/weather.js') ?>" defer></script>
                 <?php endif; ?>
                 <?php require __DIR__ . '/includes/reviews/property-reviews.php'; ?>
             </div>

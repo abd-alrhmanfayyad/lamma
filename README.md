@@ -38,6 +38,7 @@ Every property can have a pin on the map. The location is optional, and the map 
 - **Jordan only.** `MapLocation::JORDAN` holds four numbers that make a rectangle around Jordan. The server and the browser both use them. The rectangle also covers some land next to Jordan, so the admin should look at the pin before approving.
 - **Services.** [Leaflet](https://leafletjs.com) 1.9.4 is included in `assets/vendor/leaflet`. The map images come from [OpenStreetMap](https://www.openstreetmap.org/copyright) and the search suggestions from [Photon](https://photon.komoot.io). Both are free, need no key, and need an internet connection. If the search is down, the host can still click the map.
 - **Current location.** Browsers only allow it on `localhost` or HTTPS.
+- **Weather.** `assets/js/weather.js` shows the [Open-Meteo](https://open-meteo.com) forecast for the chosen date under the map. It uses the rounded point, covers the next 16 days, needs no key, and stays hidden if the service fails.
 
 See the [Leaflet license](assets/vendor/leaflet/LICENSE).
 

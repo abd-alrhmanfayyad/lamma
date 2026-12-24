@@ -72,6 +72,18 @@
     border-radius: 10px;
 }
 .stay-amenities .icon { width: 18px; height: 18px; color: var(--link); }
+.stay-weather-day {
+    padding: 14px 16px;
+    margin-bottom: 6px;
+    border-radius: 12px;
+    background: var(--soft);
+}
+.stay-weather-day strong { flex: 1 0 auto; }
+.stay-weather-day .icon { width: 28px; height: 28px; margin-inline-end: 5px; color: var(--link); }
+.stay-weather-day dl { flex: 2 1 240px; margin: 0; }
+.stay-weather-day dt, .stay-weather small { font-size: 14px; color: var(--muted); font-weight: 400; }
+.stay-weather-day dd { margin: 0; font-weight: 700; }
+.stay-weather a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 /* Keep the booking options in view while the guest reads the description. */
 .stay-rates {
     --bs-card-border-radius: 18px;

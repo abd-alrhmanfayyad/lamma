@@ -72,4 +72,16 @@ return [
     'calendar_return' => 'Return to selected date',
     // The date field still works if the calendar fails to load.
     'calendar_error' => 'We couldn’t load availability. Choose a check-in date using the date field.',
+    'weather_title' => 'Weather forecast',
+    'weather_high' => 'High',
+    'weather_low' => 'Low',
+    'weather_chance' => 'Chance of rain',
+    'weather_sun' => 'Clear',
+    'weather_cloud' => 'Cloudy',
+    'weather_fog' => 'Fog',
+    'weather_rain' => 'Rain',
+    'weather_snow' => 'Snow',
+    'weather_storm' => 'Thunderstorms',
+    'weather_later' => 'This date is too far ahead for a forecast.',
+    'weather_source' => 'Weather data by',
 ];
