@@ -20,7 +20,7 @@ foreach (['Cairo' => ['30.04', '31.23'], 'Beirut' => ['33.89', '35.50'], 'Riyadh
     'a second line' => ["32.33\n", '35.75'], 'a negative number' => ['-32.33', '35.75']] as $name => $point) {
     check(MapLocation::read(...$point) === null, "refuse $name");
 }
-check(MapLocation::read('', '') === ['latitude' => null, 'longitude' => null], 'the location is optional');
+check(MapLocation::read('', '') === ['latitude' => null, 'longitude' => null], 'an old listing can have no location');
 check(MapLocation::read('32.3326', '35.7517') === ['latitude' => '32.332600', 'longitude' => '35.751700'],
     'coordinates use six decimals');
 check(MapLocation::googleMapsUrl(['latitude' => '32.332600', 'longitude' => '35.751700'])
@@ -37,16 +37,16 @@ $stranger = $addUser('user');
 $adminId = $addUser('admin');
 
 // A new listing keeps the exact pin from the form.
-$form = ['category_id' => '1', 'capacity' => '6', 'deposit' => '20', 'latitude' => '32.336789', 'longitude' => '35.754321'];
+$form = ['category_id' => '1', 'capacity' => '6', 'deposit' => '20', 'city' => 'Ajloun', 'latitude' => '32.336789', 'longitude' => '35.754321'];
 foreach (array_keys(LISTING_FIELDS) as $field) {
     $form += [$field . '_ar' => 'نص', $field . '_en' => 'Text'];
 }
 $categories = [['id' => 1]];
 $errors = [];
-$data = readListingPlace($form, $categories, $errors) + ['booking_window_days' => 30];
+$data = readListingPlace($form, $categories, JordanCity::ALL, null, $errors) + ['booking_window_days' => 30];
 check($errors === [], 'the form accepts a pin in Jordan');
 $errors = [];
-readListingPlace(['latitude' => '30.04', 'longitude' => '31.23'] + $form, $categories, $errors);
+readListingPlace(['latitude' => '30.04', 'longitude' => '31.23'] + $form, $categories, JordanCity::ALL, null, $errors);
 check($errors === ['bad_location'], 'the form refuses a pin outside Jordan');
 
 $host = new HostProperty($pdo);

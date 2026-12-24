@@ -18,18 +18,24 @@
 }
 .place-map .leaflet-control-attribution a { color: inherit; }
 .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
-/* OpenStreetMap only has light tiles, so turn their colors around for dark mode. */
-[data-theme="dark"] .place-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
+/* OpenStreetMap only has light tiles, so turn their colors around for dark mode. Satellite images stay as they are. */
+[data-theme="dark"] .place-map .street-tiles { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
 [data-theme="dark"] .place-map .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--line); }
 
-/* Location search on the listing form */
-.location-search { position: relative; }
+/* Location picker on the listing form. The search and the buttons are placed over the map, not inside it,
+   so the suggestions are never cut off. */
+.picker-map { position: relative; z-index: 1; isolation: isolate; }
+.picker-map .place-map { height: 460px; }
+.picker-map .leaflet-top { top: 62px; }
+/* The pin moves with one finger, even though one finger on the map scrolls the page. */
+.picker-map .leaflet-marker-draggable { touch-action: none; }
+.location-search { position: absolute; inset: 10px 10px auto; z-index: 3; }
+.location-picker .location-search .form-control { margin: 0; box-shadow: var(--shadow); }
 #location-results {
-    position: absolute;
-    inset-inline: 0;
-    z-index: 5;
     margin: 4px 0 0;
     padding: 6px;
+    max-height: 300px;
+    overflow-y: auto;
     list-style: none;
     background: var(--surface);
     border: 1px solid var(--line);
@@ -46,19 +52,54 @@
 }
 #location-results li:hover, #location-results li[aria-selected="true"] { background: var(--soft); }
 #location-results li[aria-selected="true"] { outline: 2px solid var(--link); }
-#location-results[hidden] { display: none; }
-.location-actions button {
-    display: inline-flex;
-    align-items: center;
+#location-results[hidden], .picker-map [hidden] { display: none; }
+/* Left and right, not start and end: the map itself is the same in both languages. */
+.map-tools {
+    position: absolute;
+    top: 72px;
+    right: 10px;
+    z-index: 2;
+    display: grid;
+    justify-items: right;
     gap: 8px;
+    /* The empty space between the buttons must not block the pin under it. */
+    pointer-events: none;
+}
+.map-tools > * { pointer-events: auto; }
+/* The border keeps the buttons visible on the dark street map. */
+.map-switch, .map-button { border: 1px solid var(--line); border-radius: 10px; box-shadow: var(--shadow); }
+.map-switch { display: flex; overflow: hidden; }
+.map-switch button, .map-button {
+    min-width: 44px;
     min-height: 44px;
-    padding: 8px 14px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    padding: 6px 12px;
+    background: var(--surface);
+    font-size: 15px;
     font-weight: 700;
 }
-.location-actions button:hover { background: var(--soft); }
-.location-actions .icon { width: 18px; height: 18px; }
+.map-switch button[aria-pressed="true"] { background: #c23428; color: #fff; }
+.map-switch button:focus-visible, .map-button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+.map-locate { position: absolute; top: 180px; left: 13px; z-index: 2; display: grid; place-items: center; padding: 0; }
+.map-locate .icon { width: 22px; height: 22px; }
+.picker-map .finger-hint {
+    position: absolute;
+    inset: auto 0 50%;
+    z-index: 2;
+    width: fit-content;
+    margin: 0 auto;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: #000b;
+    color: #fff;
+    font-weight: 700;
+    pointer-events: none;
+}
 /* The space is always there, so a new message does not push the map down under the pointer. */
-.location-picker .location-message { min-height: 1.5em; margin: 12px 0 0; font-weight: 700; line-height: 1.5; }
-.location-picker .place-map { margin-top: 14px; }
+.location-picker .location-message { min-height: 1.5em; margin: 4px 0 8px; font-weight: 700; line-height: 1.5; }
+.location-picker .location-error { margin: 12px 0 0; }
+.location-city { display: block; margin-top: 16px; }
+.location-picker .location-nearest { min-height: 1.5em; margin: 4px 0; }
+.location-picker summary { width: fit-content; min-height: 44px; padding-block: 8px; color: var(--link); font-weight: 700; }
+@media (max-width: 560px) {
+    .picker-map .place-map { height: 380px; }
+}

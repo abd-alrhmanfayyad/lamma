@@ -1,12 +1,14 @@
 <?php
 
 require_once __DIR__ . '/../../classes/properties/MapLocation.php';
+require_once __DIR__ . '/../../classes/properties/JordanCity.php';
 
-const LISTING_FIELDS = ['name' => 150, 'city' => 80, 'address' => 255, 'description' => 5000];
+const LISTING_FIELDS = ['name' => 150, 'description' => 5000];
 const LISTING_TIMES = ['day_use' => ['12:00', '22:00'], 'overnight' => ['12:00', '10:00']];
 
 // Both forms pass only string fields. Keep the database names in the result.
-function readListingPlace(array $form, array $categories, array &$errors): array
+// $cities comes from JordanCity::choices(). $saved is the listing being edited, or null for a new one.
+function readListingPlace(array $form, array $categories, array $cities, ?array $saved, array &$errors): array
 {
     $place = [];
     foreach (LISTING_FIELDS as $field => $limit) {
@@ -18,6 +20,16 @@ function readListingPlace(array $form, array $categories, array &$errors): array
             }
             $place[$key] = $value;
         }
+    }
+
+    $city = $cities[$form['city'] ?? ''] ?? null;
+    if ($city === null) {
+        $errors[] = 'bad_city';
+    }
+    foreach (['ar', 'en'] as $language) {
+        $place['city_' . $language] = $city[$language] ?? '';
+        // The form has no address. An old listing keeps the one it has.
+        $place['address_' . $language] = $saved['address_' . $language] ?? '';
     }
 
     $category = $form['category_id'] ?? '';
@@ -35,6 +47,8 @@ function readListingPlace(array $form, array $categories, array &$errors): array
     $location = MapLocation::read($form['latitude'] ?? '', $form['longitude'] ?? '');
     if ($location === null) {
         $errors[] = 'bad_location';
+    } elseif ($saved === null && $location['latitude'] === null) {
+        $errors[] = 'missing_pin';
     }
     return $place + ['category_id' => (int) $category, 'capacity' => (int) $capacity, 'deposit_percentage' => $deposit]
         + ($location ?? []);

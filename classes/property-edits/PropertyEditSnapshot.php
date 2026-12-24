@@ -23,7 +23,8 @@ class PropertyEditSnapshot
                     return 'invalid_text';
                 }
                 $value = trim($value);
-                if ($value === '' || mb_strlen($value, 'UTF-8') > $limit) {
+                // New listings have no address, so only the address can be empty.
+                if (($value === '' && $field !== 'address') || mb_strlen($value, 'UTF-8') > $limit) {
                     return 'invalid_text';
                 }
                 $data[$key] = $value;

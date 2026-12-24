@@ -80,7 +80,7 @@ require __DIR__ . '/../includes/layout/header.php';
                     <?php foreach ([$locale, $locale === 'ar' ? 'en' : 'ar'] as $language): ?>
                         <div class="review-copy g-col-2 g-col-sm-1 card" lang="<?= $language ?>" dir="<?= $language === 'ar' ? 'rtl' : 'ltr' ?>">
                             <strong><?= escapeHtml($place["name_$language"]) ?></strong>
-                            <p class="muted"><?= escapeHtml($place["city_$language"] . ' · ' . $place["address_$language"]) ?></p>
+                            <p class="muted"><?= escapeHtml(implode(' · ', array_filter([$place["city_$language"], $place["address_$language"]], 'strlen'))) ?></p>
                             <p class="review-description"><?= escapeHtml($place["description_$language"]) ?></p>
                         </div>
                     <?php endforeach; ?>
@@ -90,6 +90,8 @@ require __DIR__ . '/../includes/layout/header.php';
                 <section>
                     <h2><?= $lang['map_location'] ?></h2>
                     <?php placeMap('pin', $place['latitude'], $place['longitude']); ?>
+                    <a class="edit-link" href="<?= escapeHtml(MapLocation::googleMapsUrl($place)) ?>"
+                       target="_blank" rel="noopener noreferrer"><?= $lang['map_google'] ?></a>
                 </section>
             <?php endif; ?>
             <section>

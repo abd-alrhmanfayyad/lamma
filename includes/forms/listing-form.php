@@ -14,6 +14,7 @@
  * @var array $categories
  * @var string $locale
  * @var array $amenities
+ * @var array $cities The choices from JordanCity.
  * @var array $selected
  * @var int|false|null $requestId
  * @var Closure $hostAsset
@@ -63,6 +64,7 @@ if ($propertyEditForm) {
         <div class="alert notice" role="alert" data-error-field="<?= count($errors) === 1 ? match ($errors[0]) {
             'bad_category' => 'category_id',
             'bad_capacity' => 'capacity',
+            'bad_city' => 'city',
             'bad_deposit' => 'deposit',
             'bad_booking_window' => 'booking_window_days',
             'bad_photos', 'too_many_photos' => 'photos[]',
@@ -232,7 +234,7 @@ if ($propertyEditForm) {
             </div>
             <div class="preview-text">
                 <h3 id="preview-name" dir="auto" data-placeholder="<?= escapeHtml($lang['place_name']) ?>"><?= escapeHtml($propertyEditForm ? ($form['name_' . $locale] ?? $lang['place_name']) : $lang['place_name']) ?></h3>
-                <div class="muted"><?php icon('pin'); ?><bdi id="preview-city" data-placeholder="<?= escapeHtml($lang['city']) ?>"><?= escapeHtml($propertyEditForm ? ($form['city_' . $locale] ?? $lang['city']) : $lang['city']) ?></bdi></div>
+                <div class="muted"><?php icon('pin'); ?><bdi id="preview-city" data-placeholder="<?= escapeHtml($lang['city']) ?>"><?= escapeHtml($cities[$form['city'] ?? ''][$locale] ?? $lang['city']) ?></bdi></div>
                 <div class="muted"><?php icon('people'); ?><span id="preview-capacity" data-placeholder=""><?= escapeHtml($propertyEditForm ? (string) ($form['capacity'] ?? '') : '') ?></span> <?= $lang['guests'] ?></div>
             </div>
         </aside>

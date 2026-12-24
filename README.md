@@ -25,18 +25,24 @@ Lamma is a property reservation system with Arabic and English interfaces. Guest
 
 ## Property map
 
-Every property can have a pin on the map. The location is optional, and the map is hidden when there is none.
+Every new listing needs a pin on the map. An older listing can still be edited without one, and its public map stays hidden.
 
 | Who | What they see |
 | --- | --- |
-| Host and admin | A map on the property form. They search, click the map, drag the pin, paste two numbers from Google Maps, or use their current location |
+| Host and admin | A satellite map on the property form, with a button for the street map. They search for their area and click their place. They can also drag the pin, paste two numbers from Google Maps, or use their current location |
+| Admin on the review pages | The exact pin on a street map and a Google Maps link |
 | Everyone on `property.php` | A circle around the general area |
 | A guest with a confirmed reservation | The exact pin and an "Open in Google Maps" link on the reservation details page, until the stay ends |
 
 - **Privacy.** `Property::findVisible()` rounds the coordinates to two decimals in SQL. This moves the point by up to 740 metres, so the 800 metre circle always covers the real place. The exact numbers are never in the public HTML. Only `GuestReservation::confirmedLocation()` returns them to a guest.
 - **Approval.** A new pin on a published property goes through the same edit request, admin comparison and publication as every other change.
 - **Jordan only.** `MapLocation::JORDAN` holds four numbers that make a rectangle around Jordan. The server and the browser both use them. The rectangle also covers some land next to Jordan, so the admin should look at the pin before approving.
-- **Services.** [Leaflet](https://leafletjs.com) 1.9.4 is included in `assets/vendor/leaflet`. The map images come from [OpenStreetMap](https://www.openstreetmap.org/copyright) and the search suggestions from [Photon](https://photon.komoot.io). Both are free, need no key, and need an internet connection. If the search is down, the host can still click the map.
+- **City.** `JordanCity::ALL` lists the 12 governorate centres, the Dead Sea, Petra and Wadi Rum. The host chooses one, and the server refuses anything else. Placing the pin selects the nearest city, calculated in `assets/js/location-picker.js`, until the host chooses one by hand. An old listing keeps its own city name, even when it is not in the list.
+- **Opening view.** A pin or a chosen city opens at its own place. Without them, the map opens at the city of the host's newest listing, then at the user's position, and otherwise around Amman. The position is used only when the browser already allows it, so opening the page never asks for permission. This never places a pin or chooses a city. An admin who adds a listing skips the first step.
+- **Address.** The form no longer asks for one. New listings save an empty text, and old addresses stay in the database.
+- **Services.** [Leaflet](https://leafletjs.com) 1.9.4 is included in `assets/vendor/leaflet`. The street map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), the satellite images from Esri, and the search suggestions from [Photon](https://photon.komoot.io). The site calls them without a key, and they need an internet connection. If the search is down, the host can still click the map.
+- **Esri terms.** The location picker uses Esri [World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) and World Boundaries and Places. Their [terms](https://goto.arcgis.com/termsofuse/viewtermsofuse) belong to the Esri Master License Agreement. The map must show "Powered by Esri" and the data sources, so do not remove that line. The images must not be downloaded for offline use. The tiles load without a key, but Esri [asks apps](https://github.com/Esri/esri-leaflet#terms) to license their use with an API key or an ArcGIS account. Get a key before putting the site online.
+- **Zoom.** Esri has no image at the closest zoom in some areas. The picker then enlarges the image from one level out.
 - **Current location.** Browsers only allow it on `localhost` or HTTPS.
 - **Weather.** `assets/js/weather.js` shows the [Open-Meteo](https://open-meteo.com) forecast for the chosen date under the map. It uses the rounded point, covers the next 16 days, needs no key, and stays hidden if the service fails.
 
@@ -206,7 +212,7 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `classes/Database.php` | Opens the PDO connection using the local settings |
 | `classes/accounts/` | User accounts and authentication |
 | `classes/admin/` | Admin statistics, properties, reservations, and calendar |
-| `classes/properties/` | Properties, map locations, categories, availability, and reviews |
+| `classes/properties/` | Properties, map locations, cities, categories, availability, and reviews |
 | `classes/property-edits/` | Edit requests, revision history, photos, and publication |
 | `classes/reservations/` | Guest and host reservations, calendars, and cancellations |
 | `classes/payments/` | Payments, host earnings, and sandbox checkout |

@@ -32,10 +32,14 @@ $errors = [];
 $photos = [];
 $removePhotos = [];
 $form = ['deposit' => '20', 'day_use' => '1', 'booking_window_days' => (string) Property::DEFAULT_BOOKING_WINDOW];
+$cities = JordanCity::choices($place);
+// Without a pin or a city, the map opens at the city of the host's newest listing.
+$newest = $host->getByOwner($user['id'], 1)[0] ?? null;
+$lastCity = $newest ? JordanCity::keyOf($newest) : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = array_filter($_POST, 'is_string');
-    $data = readListingPlace($form, $categories, $errors);
+    $data = readListingPlace($form, $categories, $cities, $place, $errors);
     $data['booking_window_days'] = Property::bookingWindowDays(formField('booking_window_days'));
     if ($data['booking_window_days'] === null) {
         $errors[] = 'bad_booking_window';
@@ -67,6 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     http_response_code(422);
 } elseif ($place) {
     $form = $place;
+    $form['city'] = JordanCity::keyOf($place);
     $form['deposit'] = $place['deposit_percentage'];
     // Restore the saved choices when opening a pending listing.
     $selected = $host->getSelectedAmenities($editId);

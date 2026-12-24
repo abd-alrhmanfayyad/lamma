@@ -18,20 +18,28 @@ for (const rate of document.querySelectorAll('.rate')) {
     toggleRate();
 }
 
+// A list sends the city key, so the preview shows the text of the chosen option instead.
+function fieldText(input) {
+    if (input.tagName === 'SELECT') {
+        return input.value === '' ? '' : input.selectedOptions[0].text;
+    }
+    return input.value.trim();
+}
+
 // Show the preview in the current language.
 function previewField(field, id) {
     const input = form.elements[field];
     const output = document.getElementById(id);
     const placeholder = output.dataset.placeholder ?? output.textContent;
     function update() {
-        output.textContent = input.value.trim() || placeholder;
+        output.textContent = fieldText(input) || placeholder;
     }
     input.oninput = update;
     update();
 }
 
 previewField('name_' + locale, 'preview-name');
-previewField('city_' + locale, 'preview-city');
+previewField('city', 'preview-city');
 previewField('capacity', 'preview-capacity');
 
 if (document.getElementById('photos')) {

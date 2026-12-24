@@ -31,24 +31,23 @@ $pdo->exec("UPDATE users SET role = 'admin' WHERE id = $admin");
 
 $form = [
     'category_id' => '1', 'name_ar' => 'دار', 'name_en' => ' House ', 'description_ar' => 'وصف',
-    'description_en' => 'Description', 'city_ar' => 'عمان', 'city_en' => 'Amman',
-    'address_ar' => 'شارع', 'address_en' => 'Street', 'capacity' => '08', 'deposit' => '12.50',
+    'description_en' => 'Description', 'city' => 'Amman', 'latitude' => '31.95', 'longitude' => '35.91', 'capacity' => '08', 'deposit' => '12.50',
     'day_use' => '1', 'day_use_price' => '99.99', 'day_use_in' => '10:00', 'day_use_out' => '18:00',
     'overnight' => '1', 'overnight_price' => '140', 'overnight_in' => '16:00', 'overnight_out' => '09:00',
 ];
 $categories = $pdo->query('SELECT id FROM categories')->fetchAll(PDO::FETCH_ASSOC);
 $errors = [];
-$data = readListingPlace($form, $categories, $errors);
+$data = readListingPlace($form, $categories, JordanCity::ALL, null, $errors);
 $options = readOptions($form, $errors);
 check(!$errors && $data['capacity'] === 8 && $data['name_en'] === 'House', 'normalize listing fields');
 foreach ([
     ['category_id', '99', 'bad_category'], ['capacity', '0', 'bad_capacity'],
     ['capacity', '2147483648', 'bad_capacity'], ['deposit', '100.01', 'bad_deposit'],
     ['deposit', '0', 'bad_deposit'], ['name_ar', "\xff", 'missing_text'],
-    ['city_ar', str_repeat('م', 81), 'missing_text'],
+    ['name_en', str_repeat('m', 151), 'missing_text'], ['city', 'Cairo', 'bad_city'],
 ] as [$field, $value, $expected]) {
     $errors = [];
-    readListingPlace([$field => $value] + $form, $categories, $errors);
+    readListingPlace([$field => $value] + $form, $categories, JordanCity::ALL, null, $errors);
     check($errors === [$expected], "reject invalid $field");
 }
 $errors = [];
@@ -78,7 +77,7 @@ check(!$listings->findPending($id, $guest)
     && !$listings->updateBookingWindow($id, $guest, 2), 'non-owner cannot read or update pending property');
 $listingReview = new ListingReview($pdo);
 $oldVersion = $listingReview->getDetails($id)['version'];
-$data = readListingPlace(['capacity' => '4', 'deposit' => '20'] + $form, $categories, $errors);
+$data = readListingPlace(['capacity' => '4', 'deposit' => '20'] + $form, $categories, JordanCity::ALL, null, $errors);
 $data['booking_window_days'] = Property::DEFAULT_BOOKING_WINDOW;
 check($listings->save($owner, $data, $options, [], [], $id) === null
     && $listings->findPending($id, $owner)['deposit_percentage'] === '20.00', 'save pending listing');

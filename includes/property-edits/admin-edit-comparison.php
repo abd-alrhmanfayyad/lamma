@@ -23,6 +23,10 @@ $basics = [];
 foreach (['name', 'description', 'city', 'address'] as $field) {
     foreach ([$locale, $locale === 'ar' ? 'en' : 'ar'] as $language) {
         $key = $field . '_' . $language;
+        // New listings have no address, so there is nothing to compare.
+        if ($field === 'address' && $left[$key] === '' && $right[$key] === '') {
+            continue;
+        }
         $basics[] = [$lang[$field] . ' ' . $lang[$language], $left[$key], $right[$key], $language];
     }
 }
@@ -118,5 +122,7 @@ $groups[$lang['review_amenities']] = [[
     <section class="admin-edit-map">
         <h2><?= $lang['map_location'] ?> · <?= $afterLabel ?></h2>
         <?php placeMap('pin', $right['latitude'], $right['longitude']); ?>
+        <a class="edit-link" href="<?= escapeHtml(MapLocation::googleMapsUrl($right)) ?>"
+           target="_blank" rel="noopener noreferrer"><?= $lang['map_google'] ?></a>
     </section>
 <?php endif; ?>

@@ -98,6 +98,8 @@ if (!$editLocked) {
     $snapshot = $details['snapshot'] ?? $published;
     // A request from before the map has no coordinates, so take them from the published listing.
     $form = $snapshot['place'] + $published['place'];
+    $form['city'] = JordanCity::keyOf($form);
+    $cities = JordanCity::choices($published['place'], $snapshot['place']);
     $form['deposit'] = $form['deposit_percentage'];
     $selected = $snapshot['amenities'];
     foreach ($snapshot['options'] as $type => $option) {
@@ -164,7 +166,7 @@ if (!$editLocked) {
         $selected = readListingIds('amenities', $amenities, 'bad_amenities', $errors);
         if (!$stageOnly) {
             $proposal = [
-                'place' => readListingPlace($form, $categories, $errors),
+                'place' => readListingPlace($form, $categories, $cities, $published['place'], $errors),
                 'options' => readOptions($form, $errors, true),
                 'amenities' => array_values($selected),
             ];

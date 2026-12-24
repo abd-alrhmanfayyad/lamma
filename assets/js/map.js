@@ -1,16 +1,22 @@
 // The public point is rounded by up to 740 metres, so an 800 metre circle always covers the real place.
 const MAP_AREA_METRES = 800;
 
-// Every map on the site starts here. Leaflet loads first and gives us L.
-function createMap(element, center, zoom) {
-    const map = L.map(element, { zoomControl: false, scrollWheelZoom: false }).setView(center, zoom);
-    // Hide the Leaflet name and flag. The OpenStreetMap credit below must stay because of its license.
-    map.attributionControl.setPrefix(false);
-    L.control.zoom({ zoomInTitle: element.dataset.zoomIn, zoomOutTitle: element.dataset.zoomOut }).addTo(map);
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+function streetTiles() {
+    return L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        className: 'street-tiles',
         maxZoom: 19,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>',
-    }).addTo(map);
+    });
+}
+
+// Every map on the site starts here. Leaflet loads first and gives us L.
+// The location picker passes its own tiles and options. The other maps use the street map.
+function createMap(element, center, zoom, tiles = streetTiles(), options = {}) {
+    const map = L.map(element, { zoomControl: false, scrollWheelZoom: false, ...options }).setView(center, zoom);
+    // Hide the Leaflet name and flag. The credits of the map images must stay because of their licenses.
+    map.attributionControl.setPrefix(false);
+    L.control.zoom({ zoomInTitle: element.dataset.zoomIn, zoomOutTitle: element.dataset.zoomOut }).addTo(map);
+    tiles.addTo(map);
     return map;
 }
 

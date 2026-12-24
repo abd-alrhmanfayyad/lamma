@@ -31,13 +31,14 @@ $errors = [];
 $photos = [];
 $removePhotos = [];
 $form = ['deposit' => '20', 'day_use' => '1', 'booking_window_days' => (string) Property::DEFAULT_BOOKING_WINDOW];
+$cities = JordanCity::choices($place);
 if (in_array($adminId, $ownerIds, true)) {
     $form['owner_id'] = $adminId;
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = array_filter($_POST, 'is_string');
-    $data = readListingPlace($form, $categories, $errors);
+    $data = readListingPlace($form, $categories, $cities, $place, $errors);
     $data['booking_window_days'] = Property::bookingWindowDays(formField('booking_window_days'));
     if ($data['booking_window_days'] === null) {
         $errors[] = 'bad_booking_window';
@@ -72,6 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     http_response_code(422);
 } elseif ($editing) {
     $form = $place;
+    $form['city'] = JordanCity::keyOf($place);
     $form['deposit'] = $place['deposit_percentage'];
     $selected = $hostProperties->getSelectedAmenities($id);
     foreach ($property->getOptions($id) as $option) {
