@@ -124,6 +124,7 @@ require __DIR__ . '/includes/layout/header.php';
                                     <label class="payment-option d-flex align-items-center gap-2">
                                         <input type="radio" name="payment_type" value="<?= $type ?>"
                                             data-due="<?= displayAmount($due) ?>"
+                                            data-due-usd="<?= StripeSandbox::usdText($due) ?>"
                                             data-balance="<?= $type === 'deposit' ? displayAmount($summary['deposit_remaining']) : '0' ?>"
                                             <?= $type === $selected ? 'checked' : '' ?>>
                                         <?= $lang['payment_type_' . $type] ?>
@@ -131,10 +132,13 @@ require __DIR__ . '/includes/layout/header.php';
                                     </label>
                                 <?php endforeach; ?>
                             </fieldset>
+                            <?php $due = $summary[$selected === 'deposit' ? 'deposit_amount' : 'total_price']; ?>
                             <dl class="payment-details" aria-live="polite">
-                                <div><dt><?= $lang['payment_due'] ?></dt><dd><bdi data-payment-due><?= displayAmount($summary[$selected === 'deposit' ? 'deposit_amount' : 'total_price']) ?></bdi> <?= $lang['jod'] ?></dd></div>
+                                <div><dt><?= $lang['payment_due'] ?></dt><dd><bdi data-payment-due><?= displayAmount($due) ?></bdi> <?= $lang['jod'] ?>
+                                    <?= sprintf($lang['payment_about_usd'], '<bdi data-payment-usd>' . StripeSandbox::usdText($due) . '</bdi>') ?></dd></div>
                                 <div><dt><?= $lang['payment_remaining'] ?></dt><dd><bdi data-payment-balance><?= $selected === 'deposit' ? displayAmount($summary['deposit_remaining']) : '0' ?></bdi> <?= $lang['jod'] ?></dd></div>
                             </dl>
+                            <p><?= $lang['payment_usd_note'] ?></p>
                             <p class="alert payment-notice"><?= $lang['payment_simulated'] ?></p>
                             <p><?= $lang['reservation_no_refund'] ?></p>
                             <div class="payment-actions d-grid gap-2">

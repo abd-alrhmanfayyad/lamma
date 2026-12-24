@@ -57,7 +57,7 @@ $proposal = PropertyEditSnapshot::normalize(['place' => $data, 'options' => $edi
     'amenities' => [], 'photos' => [], 'cover' => null]);
 check(!$errors && $proposal['options']['day_use']['in'] === '10:00:15'
     && $proposal['place']['capacity'] === 8, 'published edit preserves seconds and capacity');
-// Stripe takes JOD in steps of 0.010, so a price can only have two decimals.
+// A price can only have two decimals. The database adds a third digit, which must be 0.
 foreach (['99.999' => ['bad_price'], '0.001' => ['bad_price'], '0.000' => ['bad_price'], '99.990' => [], '99.9' => [], '100' => []] as $price => $expected) {
     $errors = [];
     readOptions(['day_use_price' => (string) $price] + $form, $errors);

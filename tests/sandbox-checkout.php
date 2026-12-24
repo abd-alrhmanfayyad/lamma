@@ -84,9 +84,14 @@ foreach (['sk_live_abc123', 'rk_live_abc123', 'pk_test_abc123', 'PASTE-YOUR-TEST
 check(StripeSandbox::testKey(file_get_contents(__DIR__ . '/../config/stripe.example.php')) === '', 'no key in the example file');
 check(!StripeSandbox::validUrl('https://checkout.stripe.com.example.org/') && !StripeSandbox::validUrl('payment_error'),
     'reject external redirect');
-check(StripeSandbox::problem(401, '') === 'payment_key' && StripeSandbox::problem(403, '') === 'payment_key'
-    && StripeSandbox::problem(400, 'line_items[0][price_data][currency]') === 'payment_currency'
-    && StripeSandbox::problem(500, '') === 'payment_error', 'each Stripe problem has its own message');
+check(StripeSandbox::problem(401) === 'payment_key' && StripeSandbox::problem(403) === 'payment_key'
+    && StripeSandbox::problem(400) === 'payment_error' && StripeSandbox::problem(500) === 'payment_error',
+    'a refused key has its own message');
+// The fixed rate: 1 USD = 0.709 JOD, rounded to the nearest cent.
+foreach (['15' => 2116, '15.000' => 2116, '0.709' => 100, '10.120' => 1427, '25.500' => 3597, '99.990' => 14103, '9999999.990' => 1410437234] as $jod => $cents) {
+    check(StripeSandbox::usdCents((string) $jod) === $cents, "$jod JOD is $cents cents");
+}
+check(StripeSandbox::usdText('15.000') === '21.16' && StripeSandbox::usdText('709.000') === '1,000.00', 'USD text on the payment page');
 check(StripeSandbox::SESSION_MINUTES > 30 && Reservation::HOLD_MINUTES > StripeSandbox::SESSION_MINUTES,
     'a new hold lasts longer than the payment page');
 
@@ -110,7 +115,9 @@ $first = $service->find(1);
 $sent = $stripe->fields;
 $minutes = ($sent['expires_at'] - time()) / 60;
 check(StripeSandbox::validUrl($url) && strlen($first['invoice_id']) === 68, 'a long session id is saved');
-check($sent['line_items'][0]['price_data']['unit_amount'] === 10120 && $first['amount'] === '10.120', '10.120 JOD is sent as 10120 fils');
+$price = $sent['line_items'][0]['price_data'];
+check($price['currency'] === 'usd' && $price['unit_amount'] === 1427 && $first['amount'] === '10.120',
+    'Stripe gets 1427 cents and Lamma keeps 10.120 JOD');
 check($minutes > 30 && $minutes <= 31, 'the payment page closes after 31 minutes');
 check($sent['client_reference_id'] === $first['reference'] && $sent['success_url'] === $sent['cancel_url']
     && str_contains($sent['success_url'], $first['reference']), 'paying and going back use the same return page');
@@ -138,13 +145,15 @@ check(StripeSandbox::validUrl($second) && $second !== $url && $row['invoice_id']
 
 // A paid answer must match the booking in every detail.
 $stripe->change($row['invoice_id'], $paid(1));
-foreach (['id' => 'cs_test_other', 'client_reference_id' => 'other', 'amount_total' => 1012, 'currency' => 'usd', 'livemode' => true] as $field => $bad) {
+foreach (['id' => 'cs_test_other', 'client_reference_id' => 'other', 'amount_total' => 1428, 'currency' => 'jod', 'livemode' => true] as $field => $bad) {
     $good = $stripe->sessions[$row['invoice_id']][$field];
     $stripe->change($row['invoice_id'], [$field => $bad]);
     check($service->verify($row) === 'payment_invalid' && $count('payments') === 0, "reject a wrong $field");
     $stripe->change($row['invoice_id'], [$field => $good]);
 }
 check($service->verify($row) === 'payment_confirmed' && $service->verify($row) === 'payment_confirmed', 'deposit with replay');
+check($pdo->query('SELECT amount, currency FROM payments WHERE reservation_id = 1')->fetch(PDO::FETCH_NUM) === ['10.120', 'JOD'],
+    'the USD payment is saved in JOD');
 
 // The guest paid and closed the tab. The next click finds the payment and opens no new page.
 $service->start(2, 1, 'full', $page);

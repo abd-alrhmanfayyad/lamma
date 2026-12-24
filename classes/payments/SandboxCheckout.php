@@ -150,12 +150,13 @@ final class SandboxCheckout
     }
 
     // The payment must be the one we asked for: same page, booking, amount and currency.
+    // Lamma keeps the amount in JOD, so convert it again and compare the cents.
     private function matches(array $checkout, array $session): bool
     {
         return $session['id'] === $checkout['invoice_id']
             && $session['client_reference_id'] === $checkout['reference']
-            && $session['amount_total'] === Payment::mills($checkout['amount'])
-            && $session['currency'] === 'jod'
+            && $session['amount_total'] === StripeSandbox::usdCents($checkout['amount'])
+            && $session['currency'] === 'usd'
             && $session['livemode'] === false;
     }
 

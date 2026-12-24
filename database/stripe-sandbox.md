@@ -28,7 +28,7 @@ Use the Windows Command Prompt (`cmd`).
 
 4. Replace `PASTE-YOUR-TEST-KEY-HERE` with the `secret_key` from step 2 and save. Git ignores this file. Never put the key in the example file, a commit or a screenshot.
 
-Only keys that start with `sk_test_` or `rkcs_test_` work. Lamma ignores live keys. PHP needs the `curl` extension, which XAMPP enables by default.
+Only keys that start with `sk_test_` or `rkcs_test_` work. Lamma ignores live keys. PHP needs the `curl` extension, which XAMPP enables by default. If it does not load, see the [README](../README.md#database-updates-and-optional-features).
 
 Pay with the card `4242 4242 4242 4242`, any future date and any 3 digits. The card `4000 0000 0000 0002` is always declined.
 
@@ -43,24 +43,21 @@ stripe sandbox create --email you@example.com
 
 To keep a sandbox, run `stripe sandbox claim` before the 7 days end. It connects the sandbox to a Stripe account.
 
-## Jordanian dinars
+## US dollars
 
-Lamma charges in JOD. [Stripe's currency list](https://docs.stripe.com/currencies) shows JOD only for accounts in the United Arab Emirates. If the payment page says that the test account cannot take Jordanian dinars, use a sandbox with the country `AE`. This needs a Stripe account:
+The Stripe sandbox does not accept JOD, so Stripe charges in USD. Everything in Lamma stays in JOD, also the saved payment.
 
-```bat
-stripe login
-stripe sandbox create "Lamma" --create-blank --country AE
-```
+The rate is fixed: 1 USD = 0.709 JOD. It is the constant `JOD_PER_USD` in `classes/payments/StripeSandbox.php`. The method `usdCents()` turns a JOD amount into cents and rounds to the nearest cent, so 15 JOD is 2116 cents. The payment page shows both amounts.
 
-Open that sandbox in the [Stripe Dashboard](https://dashboard.stripe.com/) and copy its secret key, which starts with `sk_test_`.
+Change the rate only when no guest is paying. A payment page that opened with the old rate no longer matches, so its payment is refused.
 
-Stripe counts JOD in fils, so 25.500 JOD is sent as 25500. Prices and deposits have two decimals, because the last digit has to be 0. Stripe also refuses very small payments, below about 0.4 JOD.
+Stripe also refuses very small payments, below 0.50 USD or about 0.36 JOD.
 
 ## How a payment works
 
 1. A booking is held for 35 minutes. The Stripe page stays open for 31, because Stripe does not allow less than 30.
 2. Paying and going back both open `payment-return.php`. It asks Stripe from the server and trusts nothing in the address.
-3. The booking is confirmed only if Stripe says the page is paid and the reference, amount, currency and test mode all match.
+3. The booking is confirmed only if Stripe says the page is paid and the reference, the amount in cents, the currency (USD) and test mode all match.
 4. A guest who goes back keeps the hold and can pay again. Before a new page opens, Lamma asks Stripe about the old one. An open page is used again, a paid one confirms the booking, and only an expired one is replaced.
 
 The payment choice, deposit or full, stays the same for the rest of that hold.

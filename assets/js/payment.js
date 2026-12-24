@@ -59,6 +59,7 @@ document.querySelectorAll('[data-hold-seconds]').forEach((hold) => {
 document.querySelectorAll('input[name="payment_type"]').forEach((option) => {
     option.addEventListener('change', () => {
         document.querySelector('[data-payment-due]').textContent = option.dataset.due;
+        document.querySelector('[data-payment-usd]').textContent = option.dataset.dueUsd;
         document.querySelector('[data-payment-balance]').textContent = option.dataset.balance;
     });
 });

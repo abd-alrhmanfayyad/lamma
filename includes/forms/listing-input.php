@@ -71,7 +71,7 @@ function readOptions(array $form, array &$errors, bool $withSeconds = false): ar
         $out = $form[$type . '_out'] ?? '';
         $timeFormat = '/^([01][0-9]|2[0-3]):[0-5][0-9]' . ($withSeconds ? '(:[0-5][0-9])?' : '') . '$/D';
 
-        // Stripe takes JOD in steps of 0.010. The database adds a third digit, so a last 0 is fine.
+        // Prices have two decimals. The database adds a third digit, so a last 0 is fine.
         if (!preg_match('/^[0-9]{1,7}(\.[0-9]{1,2}0?)?$/D', $price) || $price <= 0) {
             $errors[] = 'bad_price';
         }
