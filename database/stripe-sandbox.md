@@ -64,6 +64,7 @@ The payment choice, deposit or full, stays the same for the rest of that hold.
 
 ## Good to know
 
+- **Cards and Apple Pay.** Lamma asks Stripe for cards only and hides Link, which also offered Bank and Klarna. Apple Pay or Google Pay can still appear, because Stripe has no setting for them in the code. To hide them, turn them off in the [Stripe payment method settings](https://dashboard.stripe.com/settings/payment_methods).
 - **Late payments.** A hold can end before the Stripe page closes, for example when the guest starts late or check-in is near. The Stripe page shows when the hold ends. A later payment is saved in `sandbox_payment_reviews` and never confirms the booking. Join that table with `sandbox_checkouts` on `reservation_id` to see the amount.
 - **No webhook.** Stripe cannot reach a site on localhost. If a guest pays, closes the tab and does not come back before the hold ends, Lamma does not notice the payment.
 - **No automatic refund.** Cancelling a paid booking does not return the money. The guest is told so, and the host records the refund by hand.

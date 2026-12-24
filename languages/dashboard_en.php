@@ -152,6 +152,7 @@ return [
     'payment_type_none' => 'No payment received',
     'payment_type_custom' => 'Custom amount',
     'host_method_mock' => 'Mock payment',
+    'host_method_stripe' => 'Stripe (test)',
     'host_method_cash' => 'Cash',
     'host_method_cliq' => 'CliQ',
     'host_method_bank_transfer' => 'Bank transfer',

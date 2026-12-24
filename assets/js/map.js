@@ -4,6 +4,8 @@ const MAP_AREA_METRES = 800;
 // Every map on the site starts here. Leaflet loads first and gives us L.
 function createMap(element, center, zoom) {
     const map = L.map(element, { zoomControl: false, scrollWheelZoom: false }).setView(center, zoom);
+    // Hide the Leaflet name and flag. The OpenStreetMap credit below must stay because of its license.
+    map.attributionControl.setPrefix(false);
     L.control.zoom({ zoomInTitle: element.dataset.zoomIn, zoomOutTitle: element.dataset.zoomOut }).addTo(map);
     L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
         maxZoom: 19,

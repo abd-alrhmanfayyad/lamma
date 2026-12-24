@@ -55,13 +55,18 @@ class StripeSandbox
         return number_format(self::usdCents($jod) / 100, 2);
     }
 
-    // Opens a new payment page. $page holds what the guest reads there: locale, name and note.
+    // Opens a new payment page. $page holds what the guest reads there: locale, name, dates and note.
     public function create(string $reference, string $amount, array $page): array
     {
         $return = $this->returnUrl($reference, $page['locale']);
         $session = $this->request('', [
             'mode' => 'payment',
+            // Cards only. Link is Stripe's own wallet and brings its own "Bank" option, so hide it.
+            // Apple Pay and Google Pay can only be turned off in the Stripe Dashboard.
             'allowed_payment_method_types' => ['card'],
+            'wallet_options' => ['link' => ['display' => 'never']],
+            // The same red as the button on our payment page.
+            'branding_settings' => ['display_name' => 'Lamma', 'button_color' => '#b52b20', 'border_style' => 'rounded'],
             // Always charge in USD, not in the currency of the guest's country.
             'adaptive_pricing' => ['enabled' => 'false'],
             'line_items' => [[
@@ -69,7 +74,7 @@ class StripeSandbox
                 'price_data' => [
                     'currency' => 'usd',
                     'unit_amount' => self::usdCents($amount),
-                    'product_data' => ['name' => $page['name']],
+                    'product_data' => ['name' => $page['name'], 'description' => $page['dates']],
                 ],
             ]],
             'client_reference_id' => $reference,

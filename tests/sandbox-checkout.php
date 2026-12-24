@@ -71,7 +71,7 @@ $stripe = new class extends StripeSandbox {
     }
 };
 $service = new SandboxCheckout($pdo, $stripe);
-$page = ['locale' => 'ar', 'name' => 'دار', 'note' => 'Held until %s'];
+$page = ['locale' => 'ar', 'name' => 'دار', 'dates' => '2030-01-01 10:00', 'note' => 'Held until %s'];
 $paid = static fn (int $id): array => ['status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => "pi_$id"];
 $count = static fn (string $sql): int => (int) $pdo->query("SELECT COUNT(*) FROM $sql")->fetchColumn();
 
@@ -118,6 +118,11 @@ check(StripeSandbox::validUrl($url) && strlen($first['invoice_id']) === 68, 'a l
 $price = $sent['line_items'][0]['price_data'];
 check($price['currency'] === 'usd' && $price['unit_amount'] === 1427 && $first['amount'] === '10.120',
     'Stripe gets 1427 cents and Lamma keeps 10.120 JOD');
+check($price['product_data'] === ['name' => 'دار', 'description' => '2030-01-01 10:00'], 'the item shows the property and dates');
+check($sent['branding_settings']['display_name'] === 'Lamma' && $sent['branding_settings']['border_style'] === 'rounded',
+    'the payment page has our name and rounded corners');
+check($sent['allowed_payment_method_types'] === ['card'] && $sent['wallet_options']['link']['display'] === 'never',
+    'cards only, without Link');
 check($minutes > 30 && $minutes <= 31, 'the payment page closes after 31 minutes');
 check($sent['client_reference_id'] === $first['reference'] && $sent['success_url'] === $sent['cancel_url']
     && str_contains($sent['success_url'], $first['reference']), 'paying and going back use the same return page');
@@ -155,6 +160,11 @@ check($service->verify($row) === 'payment_confirmed' && $service->verify($row) =
 check($pdo->query('SELECT amount, currency FROM payments WHERE reservation_id = 1')->fetch(PDO::FETCH_NUM) === ['10.120', 'JOD'],
     'the USD payment is saved in JOD');
 
+// Only payments that came through Stripe get its name.
+check(PaymentLedger::methodName('mock', 'stripe-test-pi_1') === 'stripe' && PaymentLedger::methodName('mock', 'mf-test-1') === 'mock'
+    && PaymentLedger::methodName('mock', null) === 'mock' && PaymentLedger::methodName('cash', null) === 'cash',
+    'only Stripe payments are named Stripe');
+
 // The guest paid and closed the tab. The next click finds the payment and opens no new page.
 $service->start(2, 1, 'full', $page);
 $pages = count($stripe->sessions);
@@ -191,7 +201,7 @@ check(StripeSandbox::validUrl($service->start(5, 1, 'full', $page))
 
 // Shadow the permanent ledger view with receipts from the temporary payments table.
 $pdo->exec("CREATE TEMPORARY TABLE payment_ledger AS SELECT reservation_id, id AS payment_id, 0 AS adjustment_id,
-    amount, currency, payment_method, paid_at, 'payment' AS entry_type, NULL AS corrected_amount FROM payments");
+    amount, currency, payment_method, transaction_id, paid_at, 'payment' AS entry_type, NULL AS corrected_amount FROM payments");
 $guest = new GuestReservation($pdo);
 $host = new HostReservation($pdo);
 foreach ([1 => '89.870', 2 => '0.000', 3 => '0.000', 4 => '0.000', 5 => '99.990'] as $id => $expected) {
@@ -200,6 +210,8 @@ foreach ([1 => '89.870', 2 => '0.000', 3 => '0.000', 4 => '0.000', 5 => '99.990'
     check($guestRow['remaining_amount'] === $expected && Payment::mills($hostRow['remaining_amount']) === Payment::mills($expected),
         "guest and host balance $id");
 }
+$receipt = $guest->findForUser(1, 1, clock: $now)['payments'][0];
+check(PaymentLedger::methodName($receipt['method'], $receipt['transaction_id']) === 'stripe', 'the guest receipt says Stripe');
 $deadline = $now->modify('+10 minutes');
 check($guest->findForUser(5, 1, clock: $deadline)['remaining_amount'] === '0.000'
     && Payment::mills($host->findForOwner(2, 5, $deadline)['remaining_amount']) === 0,

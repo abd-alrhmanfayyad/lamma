@@ -40,6 +40,13 @@ class PaymentLedger
         return "COALESCE((SELECT MAX(adj.id) FROM payment_adjustments adj WHERE adj.reservation_id = $reservationId), 0)";
     }
 
+    // Stripe test payments are saved as "mock", so they never count as real money.
+    // The transaction id tells them apart from the older mock payments.
+    public static function methodName(?string $method, ?string $transactionId): ?string
+    {
+        return $method === 'mock' && str_starts_with($transactionId ?? '', 'stripe-test-') ? 'stripe' : $method;
+    }
+
     public static function mills(string $amount): int
     {
         return str_starts_with($amount, '-') ? -Payment::mills(substr($amount, 1)) : Payment::mills($amount);

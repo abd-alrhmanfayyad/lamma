@@ -152,6 +152,7 @@ return [
     'payment_type_none' => 'لسا ما استلمت دفعة',
     'payment_type_custom' => 'مبلغ مخصص',
     'host_method_mock' => 'دفع تجريبي',
+    'host_method_stripe' => 'Stripe (تجريبي)',
     'host_method_cash' => 'نقداً',
     'host_method_cliq' => 'كليك',
     'host_method_bank_transfer' => 'تحويل بنكي',

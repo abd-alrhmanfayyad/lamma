@@ -8,13 +8,19 @@
     background: var(--soft);
 }
 .place-map.leaflet-container { font: 500 14px/1.5 Tajawal, "Segoe UI", sans-serif; }
-.leaflet-container .leaflet-control-attribution { font-size: 12px; }
+/* Small and quiet, but still easy to read on top of the map. */
+.place-map .leaflet-control-attribution {
+    padding: 1px 8px;
+    border-start-start-radius: 8px;
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    color: var(--muted);
+    font-size: 11px;
+}
+.place-map .leaflet-control-attribution a { color: inherit; }
 .leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
 /* OpenStreetMap only has light tiles, so turn their colors around for dark mode. */
 [data-theme="dark"] .place-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
-[data-theme="dark"] .place-map .leaflet-bar a,
-[data-theme="dark"] .place-map .leaflet-control-attribution { background: var(--surface); color: var(--text); border-color: var(--line); }
-[data-theme="dark"] .place-map .leaflet-control-attribution a { color: var(--link); }
+[data-theme="dark"] .place-map .leaflet-bar a { background: var(--surface); color: var(--text); border-color: var(--line); }
 
 /* Location search on the listing form */
 .location-search { position: relative; }

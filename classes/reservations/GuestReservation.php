@@ -32,7 +32,7 @@ class GuestReservation
         return "SELECT b.*, b.display_status AS status,
                        (SELECT image_path FROM property_images WHERE property_id = b.property_id
                         ORDER BY is_main DESC, id LIMIT 1) AS image_path,
-                       pay.amount AS payment_amount, pay.payment_method, pay.currency, pay.paid_at, pay.entry_type, pay.corrected_amount,
+                       pay.amount AS payment_amount, pay.payment_method, pay.transaction_id, pay.currency, pay.paid_at, pay.entry_type, pay.corrected_amount,
                        CASE WHEN b.display_status = 'cancelled' THEN 0
                             ELSE b.total_price - b.deposit_amount END AS deposit_remaining
                 FROM ($sql) b
@@ -47,14 +47,14 @@ class GuestReservation
             // A booking appears once per ledger entry in the joined result.
             if (!isset($bookings[$id])) {
                 $booking = $row;
-                unset($booking['payment_amount'], $booking['payment_method'], $booking['currency'], $booking['paid_at'],
+                unset($booking['payment_amount'], $booking['payment_method'], $booking['transaction_id'], $booking['currency'], $booking['paid_at'],
                     $booking['entry_type'], $booking['corrected_amount']);
                 $bookings[$id] = $booking + ['payments' => []];
             }
             if ($row['payment_amount'] !== null) {
                 $bookings[$id]['payments'][] = [
                     'amount' => $row['payment_amount'], 'currency' => $row['currency'],
-                    'method' => $row['payment_method'], 'paid_at' => $row['paid_at'], 'entry_type' => $row['entry_type'],
+                    'method' => $row['payment_method'], 'transaction_id' => $row['transaction_id'], 'paid_at' => $row['paid_at'], 'entry_type' => $row['entry_type'],
                     'corrected_amount' => $row['corrected_amount'],
                 ];
             }

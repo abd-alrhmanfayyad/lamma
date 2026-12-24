@@ -11,6 +11,7 @@ if (!isset($payment)) {
 // The transaction ID distinguishes a balance payment from the first payment.
 $balancePayment = HostPayment::isBalancePayment($payment['transaction_id']);
 $entryType = $payment['entry_type'];
+$method = PaymentLedger::methodName($payment['payment_method'], $payment['transaction_id']);
 $adjusted = $entryType !== 'payment';
 $entryLabel = $adjusted ? 'payment_entry_' . $entryType
     : ($balancePayment ? 'host_collection_balance_entry' : 'host_collection_initial_entry');
@@ -36,7 +37,7 @@ $amountLabel = match ($entryType) {
         <div><dt><?= $lang['host_correction_amount'] ?></dt><dd><bdi><?= displayAmount($payment['corrected_amount']) ?></bdi> <?= $lang['jod'] ?></dd></div>
     <?php endif; ?>
     <?php if ($entryType !== 'correction'): ?>
-        <div><dt><?= $lang['host_payment_method'] ?></dt><dd><?= $lang['host_method_' . $payment['payment_method']] ?? escapeHtml($payment['payment_method']) ?></dd></div>
+        <div><dt><?= $lang['host_payment_method'] ?></dt><dd><?= $lang['host_method_' . $method] ?? escapeHtml($method) ?></dd></div>
     <?php endif; ?>
     <?php if ($adjusted): ?>
         <div><dt><?= $lang['host_adjustment_recorded_by'] ?></dt><dd><bdi><?= escapeHtml($payment['entry_recorder'] ?? '#' . $payment['recorded_by_host_id']) ?></bdi></dd></div>
