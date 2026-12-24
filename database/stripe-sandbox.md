@@ -1,0 +1,74 @@
+# Stripe test payments
+
+Guests pay on Stripe's own page in test mode. No real money moves, and Lamma never sees a card number.
+
+## Add the test key
+
+Use the Windows Command Prompt (`cmd`).
+
+1. Install the Stripe CLI, then close the window and open a new one.
+
+   ```bat
+   winget install Stripe.StripeCLI
+   ```
+
+2. Create a temporary Stripe sandbox. Use your own email address.
+
+   ```bat
+   stripe sandbox create --email you@example.com
+   ```
+
+3. Copy the example file and open the copy.
+
+   ```bat
+   cd /d C:\xampp\htdocs\reservation-system
+   copy config\stripe.example.php config\stripe.local.php
+   notepad config\stripe.local.php
+   ```
+
+4. Replace `PASTE-YOUR-TEST-KEY-HERE` with the `secret_key` from step 2 and save. Git ignores this file. Never put the key in the example file, a commit or a screenshot.
+
+Only keys that start with `sk_test_` or `rkcs_test_` work. Lamma ignores live keys. PHP needs the `curl` extension, which XAMPP enables by default.
+
+Pay with the card `4242 4242 4242 4242`, any future date and any 3 digits. The card `4000 0000 0000 0002` is always declined.
+
+## Renew the key
+
+The sandbox and its key stop working after 7 days. The payment page then says that Stripe refused the key. Sign out of the old sandbox, create a new one, and put the new key in `config/stripe.local.php`.
+
+```bat
+stripe logout
+stripe sandbox create --email you@example.com
+```
+
+To keep a sandbox, run `stripe sandbox claim` before the 7 days end. It connects the sandbox to a Stripe account.
+
+## Jordanian dinars
+
+Lamma charges in JOD. [Stripe's currency list](https://docs.stripe.com/currencies) shows JOD only for accounts in the United Arab Emirates. If the payment page says that the test account cannot take Jordanian dinars, use a sandbox with the country `AE`. This needs a Stripe account:
+
+```bat
+stripe login
+stripe sandbox create "Lamma" --create-blank --country AE
+```
+
+Open that sandbox in the [Stripe Dashboard](https://dashboard.stripe.com/) and copy its secret key, which starts with `sk_test_`.
+
+Stripe counts JOD in fils, so 25.500 JOD is sent as 25500. Prices and deposits have two decimals, because the last digit has to be 0. Stripe also refuses very small payments, below about 0.4 JOD.
+
+## How a payment works
+
+1. A booking is held for 35 minutes. The Stripe page stays open for 31, because Stripe does not allow less than 30.
+2. Paying and going back both open `payment-return.php`. It asks Stripe from the server and trusts nothing in the address.
+3. The booking is confirmed only if Stripe says the page is paid and the reference, amount, currency and test mode all match.
+4. A guest who goes back keeps the hold and can pay again. Before a new page opens, Lamma asks Stripe about the old one. An open page is used again, a paid one confirms the booking, and only an expired one is replaced.
+
+The payment choice, deposit or full, stays the same for the rest of that hold.
+
+## Good to know
+
+- **Late payments.** A hold can end before the Stripe page closes, for example when the guest starts late or check-in is near. The Stripe page shows when the hold ends. A later payment is saved in `sandbox_payment_reviews` and never confirms the booking. Join that table with `sandbox_checkouts` on `reservation_id` to see the amount.
+- **No webhook.** Stripe cannot reach a site on localhost. If a guest pays, closes the tab and does not come back before the hold ends, Lamma does not notice the payment.
+- **No automatic refund.** Cancelling a paid booking does not return the money. The guest is told so, and the host records the refund by hand.
+- **Host earnings.** Test payments are saved with the method `mock`, so they never count as real earnings.
+- **Another address.** Set `LAMMA_PAYMENT_RETURN` to the full address of `payment-return.php` if the site is not at `http://localhost/reservation-system/`.

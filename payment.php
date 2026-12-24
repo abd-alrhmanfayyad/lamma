@@ -24,7 +24,7 @@ if ($reservationId) {
 $clock = Property::bookingClock();
 $summary = $reservationId ? $booking->findForUser($reservationId, $userId, clock: $clock) : null;
 $lang = array_merge($lang, require __DIR__ . "/languages/host_$locale.php", require __DIR__ . "/languages/booking_$locale.php", require __DIR__ . "/languages/reservations_$locale.php");
-$gateway = new MyFatoorahSandbox();
+$gateway = new StripeSandbox();
 $payment = new SandboxCheckout($pdo, $gateway);
 $pageUrl = 'payment.php?' . http_build_query(['reservation' => $reservationId, 'lang' => $locale]);
 
@@ -33,13 +33,17 @@ if (!$summary) {
 } elseif ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $type = formField('payment_type');
     try {
-        $result = $payment->start($reservationId, $userId, $type, $locale);
+        $result = $payment->start($reservationId, $userId, $type, [
+            'locale' => $locale, 'name' => $summary["name_$locale"], 'note' => $lang['payment_stripe_note'],
+        ]);
+    } catch (StripeException $error) {
+        $result = $error->getMessage();
     } catch (Throwable $error) {
         error_log('Sandbox checkout failed: ' . get_class($error));
         $result = 'payment_error';
     }
-    // Only a hosted checkout URL should take the guest off the site.
-    if (MyFatoorahSandbox::validUrl($result)) {
+    // Only Stripe's payment page can take the guest off the site.
+    if (StripeSandbox::validUrl($result)) {
         header('Location: ' . $result, true, 303);
         exit;
     }
@@ -59,6 +63,10 @@ if ($summary && ($_SESSION['payment_notice']['reservation'] ?? null) === $reserv
 }
 $remaining = ($summary['status'] ?? null) === 'pending' ? Reservation::secondsRemaining($summary, $clock) : 0;
 $canPay = $summary && $summary['status'] === 'pending' && !$summary['payment_status'] && $remaining > 0;
+if (!$canPay && $notice === 'payment_pending') {
+    // The hold ended, so there is nothing left to pay.
+    $notice = null;
+}
 $checkout = $canPay && $gateway->configured() ? $payment->find($reservationId) : null;
 $lockedType = !empty($checkout['checkout_url']) ? $checkout['payment_type'] : null;
 $placePhoto = $summary['image_path'] ?? null;
@@ -128,6 +136,7 @@ require __DIR__ . '/includes/layout/header.php';
                                 <div><dt><?= $lang['payment_remaining'] ?></dt><dd><bdi data-payment-balance><?= $selected === 'deposit' ? displayAmount($summary['deposit_remaining']) : '0' ?></bdi> <?= $lang['jod'] ?></dd></div>
                             </dl>
                             <p class="alert payment-notice"><?= $lang['payment_simulated'] ?></p>
+                            <p><?= $lang['reservation_no_refund'] ?></p>
                             <div class="payment-actions d-grid gap-2">
                                 <?php if ($gateway->configured()): ?>
                                     <button class="btn btn-booking" type="submit"><?= $lang[$lockedType ? 'payment_recheck' : 'payment_gateway'] ?></button>
@@ -138,6 +147,9 @@ require __DIR__ . '/includes/layout/header.php';
                         </form>
                     </div>
                 <?php else: ?>
+                    <?php if ($summary['status'] === 'cancelled' && Payment::mills($summary['paid_amount']) > 0): ?>
+                        <p class="alert payment-notice"><?= $lang['reservation_no_refund'] ?></p>
+                    <?php endif; ?>
                     <dl class="payment-details"><?php require __DIR__ . '/includes/payments/payment-receipt.php'; ?></dl>
                     <?php if ($summary['payments']): ?>
                         <h3><?= $lang['reservation_payment_history'] ?></h3>

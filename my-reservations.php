@@ -195,7 +195,7 @@ require __DIR__ . '/includes/layout/header.php';
                             <?php
                             $confirmText = $lang['reservation_cancel_confirm'];
                             if (Payment::mills($row['paid_amount']) > 0) {
-                                $confirmText .= ' ' . $lang['reservation_cancel_confirm_paid'];
+                                $confirmText .= ' ' . $lang['reservation_no_refund'];
                             }
                             ?>
                             <form method="post" action="cancel-reservation.php?lang=<?= $locale ?>"

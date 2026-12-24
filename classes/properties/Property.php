@@ -158,7 +158,7 @@ class Property
     {
         $stmt = $this->pdo->prepare(
             'SELECT o.id, o.booking_type, o.price, o.check_in, o.check_out,
-                    ROUND(o.price * p.deposit_percentage * 0.01, 3) AS deposit_amount
+                    ROUND(o.price * p.deposit_percentage * 0.01, 2) AS deposit_amount
              FROM booking_options o JOIN properties p ON p.id = o.property_id
              WHERE o.property_id = ? AND o.is_active = 1 ORDER BY o.booking_type'
         );

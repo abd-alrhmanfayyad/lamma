@@ -57,7 +57,7 @@ return [
     'bad_location' => 'This point is outside Jordan. Choose a place inside Jordan.',
     'bad_deposit' => 'Enter a deposit above zero and up to 100%.',
     'missing_option' => 'Select at least one booking option.',
-    'bad_price' => 'Enter a positive price with up to three decimal places for each option.',
+    'bad_price' => 'Enter a positive price with up to two decimal places for each option.',
     'bad_time' => 'Enter valid check-in and check-out times for each option.',
     'bad_day' => 'For day use, check-out must be after check-in on the same day.',
     'bad_amenities' => 'Choose amenities from the list.',

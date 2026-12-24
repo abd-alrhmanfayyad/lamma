@@ -1,6 +1,6 @@
 # Lamma demo data
 
-The CLI seeder adds 5 demo hosts, 20 demo guests, 12 approved listings with 60 photos, 40 stays, 25 ratings, and 35 favorites. Bookings use dates relative to the Amman clock at apply time. Pending holds expire after 15 minutes. The demo payment records use the application's simulated payment method.
+The CLI seeder adds 5 demo hosts, 20 demo guests, 12 approved listings with 60 photos, 40 stays, 25 ratings, and 35 favorites. Bookings use dates relative to the Amman clock at apply time. Pending holds expire after 35 minutes. The demo payment records use the application's simulated payment method.
 
 ## Prerequisites
 

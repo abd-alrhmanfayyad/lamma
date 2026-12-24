@@ -4,7 +4,8 @@ require_once __DIR__ . '/../properties/Property.php';
 
 class Reservation
 {
-    private const HOLD_MINUTES = 15;
+    // Longer than a Stripe payment page, which stays open for 31 minutes.
+    public const HOLD_MINUTES = 35;
     private const COMPLETION_BATCH_SIZE = 100;
     // Upcoming stays only: confirmed, or pending while the payment hold is still open. Both ? are the current time.
     public const CANCELLABLE_SQL = "start_datetime > ? AND (status = 'confirmed' OR (status = 'pending' AND expires_at > ?))";
@@ -60,7 +61,7 @@ class Reservation
                 return 'booking_unavailable';
             }
             [$start, $end] = $period;
-            // A last-minute hold must end by check-in, even if 15 minutes have not passed.
+            // A last-minute hold must end by check-in, even if 35 minutes have not passed.
             $expires = min($start, $now->modify('+' . self::HOLD_MINUTES . ' minutes')->format('Y-m-d H:i:s'));
 
             // The schema requires a payment type for a hold.
@@ -68,7 +69,7 @@ class Reservation
                 "INSERT INTO reservations
                  (user_id, booking_option_id, start_datetime, end_datetime, guests_count, total_price,
                   deposit_amount, payment_type, status, expires_at)
-                 VALUES (?, ?, ?, ?, ?, ?, ROUND(CAST(? AS DECIMAL(10,3)) * CAST(? AS DECIMAL(5,2)) * 0.01, 3),
+                 VALUES (?, ?, ?, ?, ?, ?, ROUND(CAST(? AS DECIMAL(10,3)) * CAST(? AS DECIMAL(5,2)) * 0.01, 2),
                          'deposit', 'pending', ?)"
             );
             $stmt->execute([$userId, $option['id'], $start, $end, $guests, $option['price'],

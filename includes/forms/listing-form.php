@@ -170,7 +170,7 @@ if ($propertyEditForm) {
                         </label>
                         <div class="rate-inputs">
                             <label><?= $lang['price'] ?>
-                                <input class="form-control" type="number" name="<?= $type ?>_price" min="0.001" max="9999999.999" step="0.001"
+                                <input class="form-control" type="number" name="<?= $type ?>_price" min="0.01" max="9999999.99" step="0.01"
                                        value="<?= escapeHtml($form[$type . '_price'] ?? '') ?>">
                             </label>
                             <label><?= $lang['check_in'] ?>

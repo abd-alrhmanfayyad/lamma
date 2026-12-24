@@ -1,7 +1,7 @@
 <?php
 
-// The sandbox comes back to 127.0.0.1, but the login cookie belongs to localhost.
-// Redirect before session_start() and keep the callback's query string.
+// Stripe sends guests back to localhost, and a login cookie belongs to one name only.
+// So always move 127.0.0.1 to localhost before session_start() and keep the query string.
 if (in_array($_SERVER['REQUEST_METHOD'] ?? '', ['GET', 'HEAD'], true)
     && preg_match('/^127\.0\.0\.1(:[0-9]{1,5})?$/D', $_SERVER['HTTP_HOST'] ?? '', $host)
     && str_starts_with($_SERVER['REQUEST_URI'] ?? '', '/')) {

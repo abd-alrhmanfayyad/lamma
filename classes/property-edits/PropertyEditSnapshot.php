@@ -141,7 +141,9 @@ class PropertyEditSnapshot
             $price = self::decimal($option['price'] ?? null, 7, 3);
             $in = self::time($option['in'] ?? null);
             $out = self::time($option['out'] ?? null);
-            if ($price === null || $in === null || $out === null || ($type === 'day_use' && $out <= $in)) {
+            // Same rule as the form: two decimals, so the third digit is always 0.
+            if ($price === null || !str_ends_with($price, '0') || $in === null || $out === null
+                || ($type === 'day_use' && $out <= $in)) {
                 return 'invalid_options';
             }
             $options[$type] = ['price' => $price, 'in' => $in, 'out' => $out];

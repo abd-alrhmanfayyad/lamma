@@ -3,6 +3,7 @@
 require_once __DIR__ . '/../../classes/properties/MapLocation.php';
 require_once __DIR__ . '/../../classes/properties/PropertyAvailability.php';
 require_once __DIR__ . '/../../classes/payments/PaymentLedger.php';
+require_once __DIR__ . '/../../classes/reservations/Reservation.php';
 
 final class SeedFixtures
 {
@@ -126,8 +127,8 @@ final class SeedFixtures
             $startDate = new DateTimeImmutable($start, $now->getTimezone());
             $booking['created'] = $status === 'pending' ? $now : min($startDate->modify('-2 days'), $now->modify('-2 days'));
             $booking['expires'] = match ($status) {
-                'pending' => $now->modify('+15 minutes')->format('Y-m-d H:i:s'),
-                'expired' => $booking['created']->modify('+15 minutes')->format('Y-m-d H:i:s'),
+                'pending' => $now->modify('+' . Reservation::HOLD_MINUTES . ' minutes')->format('Y-m-d H:i:s'),
+                'expired' => $booking['created']->modify('+' . Reservation::HOLD_MINUTES . ' minutes')->format('Y-m-d H:i:s'),
                 default => null,
             };
         }

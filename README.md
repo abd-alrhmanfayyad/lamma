@@ -227,7 +227,7 @@ It also extended existing classes. `Category` and `User` gained the admin action
 
 - **Existing installations.** The schema includes every migration. Back up your database and follow the [migration guide](database/migrations/README.md) to apply only missing updates. Keep the schema in sync with future database changes.
 - **Demo data.** Follow the [seeder guide](database/seeders/README.md) to add sample listings. The cleanup tracking table and trigger change are only needed if you use the demo seeder.
-- **Sandbox payments.** Follow the [MyFatoorah setup guide](database/myfatoorah-sandbox.md). Fresh installations already include the payment tables.
+- **Test payments with Stripe.** Follow the [Stripe setup guide](database/stripe-sandbox.md) to add a test key. The key stops working after 7 days, and the guide shows how to renew it. The site works without a key, but guests cannot pay online. Cancelling a paid booking does not refund it automatically.
 - **Photo storage.** Apache needs write access to `uploads/` for published photos. Private photos for proposed edits default to `C:\xampp\lamma-private\property-edits`. To change the location, set `LAMMA_EDIT_PHOTOS_DIR` to a writable directory outside the web root.
 
 ## Running tests
@@ -240,7 +240,7 @@ C:\xampp\php\php.exe tests/run.php
 
 The suite requires a local MariaDB account that can create and drop a test database and create tables, temporary tables, triggers, and views. It uses `root` by default. Set `LAMMA_TEST_USER` and `LAMMA_TEST_PASSWORD` to use a dedicated test account.
 
-The runner creates a database with a random name starting with `lamma_test_`, imports the schema, and tests reservations, permissions, and payments using a simulated gateway. It runs without the application database or a payment API key.
+The runner creates a database with a random name starting with `lamma_test_`, imports the schema, and tests reservations, permissions, and payments using a fake Stripe. It never calls the internet and runs without the application database or a payment API key.
 
 The runner drops the test database even if a check fails. Forcibly stopping the process may leave the database behind. The earlier `tests/sandbox-checkout.php` command runs the same isolated suite.
 

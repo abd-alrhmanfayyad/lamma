@@ -33,7 +33,7 @@ $form = [
     'category_id' => '1', 'name_ar' => 'دار', 'name_en' => ' House ', 'description_ar' => 'وصف',
     'description_en' => 'Description', 'city_ar' => 'عمان', 'city_en' => 'Amman',
     'address_ar' => 'شارع', 'address_en' => 'Street', 'capacity' => '08', 'deposit' => '12.50',
-    'day_use' => '1', 'day_use_price' => '99.999', 'day_use_in' => '10:00', 'day_use_out' => '18:00',
+    'day_use' => '1', 'day_use_price' => '99.99', 'day_use_in' => '10:00', 'day_use_out' => '18:00',
     'overnight' => '1', 'overnight_price' => '140', 'overnight_in' => '16:00', 'overnight_out' => '09:00',
 ];
 $categories = $pdo->query('SELECT id FROM categories')->fetchAll(PDO::FETCH_ASSOC);
@@ -57,6 +57,14 @@ $proposal = PropertyEditSnapshot::normalize(['place' => $data, 'options' => $edi
     'amenities' => [], 'photos' => [], 'cover' => null]);
 check(!$errors && $proposal['options']['day_use']['in'] === '10:00:15'
     && $proposal['place']['capacity'] === 8, 'published edit preserves seconds and capacity');
+// Stripe takes JOD in steps of 0.010, so a price can only have two decimals.
+foreach (['99.999' => ['bad_price'], '0.001' => ['bad_price'], '0.000' => ['bad_price'], '99.990' => [], '99.9' => [], '100' => []] as $price => $expected) {
+    $errors = [];
+    readOptions(['day_use_price' => (string) $price] + $form, $errors);
+    check($errors === $expected, "price rule for $price");
+}
+$threeDecimals = array_replace_recursive($proposal, ['options' => ['day_use' => ['price' => '99.999']]]);
+check(PropertyEditSnapshot::normalize($threeDecimals) === 'invalid_options', 'edit request refuses a price with three decimals');
 $listings = new HostProperty($pdo);
 $data['booking_window_days'] = Property::DEFAULT_BOOKING_WINDOW;
 $pdo->exec("UPDATE users SET can_list_properties=0 WHERE id=$guest");
@@ -178,7 +186,7 @@ check(!$guestBookings->findForUser($reservation, $owner) && !$host->findForOwner
 $pdo->exec("UPDATE properties SET name_en = 'Renamed' WHERE id = $id");
 $summary = $guestBookings->findForUser($reservation, $guest);
 check($summary['name_en'] === 'House', 'original listing name preserved');
-check($summary['deposit_amount'] === '20.000', 'deposit rounded to three decimal places');
+check($summary['deposit_amount'] === '20.000', 'deposit rounded to two decimal places');
 foreach (['UPDATE reservation_property_snapshots SET name_en = NULL', 'DELETE FROM reservation_property_snapshots'] as $sql) {
     try {
         $pdo->exec($sql);
@@ -200,18 +208,18 @@ $adjustments = new HostPaymentAdjustment($pdo, $host);
 $confirmed = $host->findForOwner($owner, $replacement, $now);
 $collection = new HostPayment($pdo, bin2hex(random_bytes(32)));
 $collectionReview = $collection->review($owner, $confirmed, [
-    'expected_balance' => '79.999', 'expected_adjustment_version' => '0', 'mode' => 'full',
+    'expected_balance' => '79.990', 'expected_adjustment_version' => '0', 'mode' => 'full',
     'method' => 'cash', 'reference' => '', 'payment_notes' => '',
 ]);
 check($collection->record($guest, $replacement, $collectionReview['token'], '1') === 'host_collection_review_expired'
     && $collection->record($owner, $reservation, $collectionReview['token'], '1') === 'host_collection_review_expired',
     'payment approval is bound to the owner and reservation');
 check(!(new HostEarnings($pdo))->forReservation($guest, $replacement), 'payment history restricted to host');
-check($host->upcoming($owner, $now)[0]['remaining_amount'] === '79.999'
-    && $host->getByOwner($owner, $id, 'upcoming', $now, 1)[0]['remaining_amount'] === '79.999',
+check($host->upcoming($owner, $now)[0]['remaining_amount'] === '79.990'
+    && $host->getByOwner($owner, $id, 'upcoming', $now, 1)[0]['remaining_amount'] === '79.990',
     'dashboard and reservation list agree');
 $calendar = $host->overlapping($owner, $id, $now, $now->modify('+3 days'), $now);
-check(array_column($calendar, 'remaining_amount', 'id') === [$reservation => '0.000', $replacement => '79.999'],
+check(array_column($calendar, 'remaining_amount', 'id') === [$reservation => '0.000', $replacement => '79.990'],
     'calendar balances for expired and confirmed stays');
 check($adjustments->context($confirmed, 'refund', null) === null, 'no refund before cancellation');
 $cancellation = new HostCancellation($pdo, $host);
@@ -240,11 +248,11 @@ $custom = ['payment' => 'custom'] + $manual;
 check($actions->manualQuote($owner, $id, ['amount' => '100'] + $custom) === 'host_action_bad_amount',
     'manual payment cannot exceed total');
 $customQuote = $actions->manualQuote($owner, $id, ['amount' => '15.125'] + $custom);
-check($customQuote['amount'] === '15.125' && $customQuote['remaining'] === '84.874',
+check($customQuote['amount'] === '15.125' && $customQuote['remaining'] === '84.865',
     'manual custom payment uses exact balance');
 $manualQuote = $actions->manualQuote($owner, $id, $manual);
-check($manualQuote['total'] === '99.999' && $manualQuote['amount'] === '20.000'
-    && $manualQuote['remaining'] === '79.999', 'manual deposit after cancellation');
+check($manualQuote['total'] === '99.990' && $manualQuote['amount'] === '20.000'
+    && $manualQuote['remaining'] === '79.990', 'manual deposit after cancellation');
 check($actions->book($owner, $id, $manual, $customQuote) === 'host_action_quote_changed',
     'changing payment requires a new review');
 check($actions->book($owner, $id, $manual, $manualQuote) === 'host_action_booked'
@@ -256,7 +264,7 @@ $nightFilters = ['date' => $nightDate, 'type' => 'overnight', 'guests' => 4, 'ci
 $matches = $properties->getVisible(1, $nightFilters, $guest);
 check(count($matches) === 1 && $matches[0]['price'] === '140.000'
     && !isset($matches[0]['check_in']), 'combined filters preserve selected rate and listing fields');
-check($properties->getVisible()[0]['price'] === '99.999'
+check($properties->getVisible()[0]['price'] === '99.990'
     && $properties->getVisible(null, ['type' => 'overnight'])[0]['price'] === '140.000', 'prices without date');
 check(!$properties->getVisible(null, ['date' => $now->modify('+11 days')->format('Y-m-d')] + $nightFilters),
     'search respects booking window');

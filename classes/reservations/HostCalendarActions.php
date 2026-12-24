@@ -269,7 +269,9 @@ class HostCalendarActions
 
     private function depositAmount(string $total, string $percentage): string
     {
-        $stmt = $this->pdo->prepare('SELECT ROUND(CAST(? AS DECIMAL(10,3)) * CAST(? AS DECIMAL(5,2)) * 0.01, 3)');
+        // Two decimals like guest bookings. The cast keeps the three digits other amounts have.
+        $stmt = $this->pdo->prepare('SELECT CAST(
+            ROUND(CAST(? AS DECIMAL(10,3)) * CAST(? AS DECIMAL(5,2)) * 0.01, 2) AS DECIMAL(10,3))');
         $stmt->execute([$total, $percentage]);
         return (string) $stmt->fetchColumn();
     }

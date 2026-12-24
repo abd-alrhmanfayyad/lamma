@@ -136,7 +136,7 @@ CREATE TABLE `reservations` (
   `deposit_amount` decimal(10,3) NOT NULL,
   `payment_type` enum('full','deposit','none','custom') NOT NULL,
   `status` enum('pending','confirmed','cancelled','completed','expired') NOT NULL DEFAULT 'pending',
-  `expires_at` datetime DEFAULT (current_timestamp() + interval 15 minute),
+  `expires_at` datetime DEFAULT (current_timestamp() + interval 35 minute),
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `booking_source` enum('online','manual') NOT NULL DEFAULT 'online',
   `manual_guest_name` varchar(120) DEFAULT NULL,
@@ -218,7 +218,8 @@ CREATE TABLE `sandbox_checkouts` (
   `reference` char(32) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `payment_type` enum('deposit','full') NOT NULL,
   `amount` decimal(10,3) NOT NULL CHECK (`amount` > 0),
-  `invoice_id` varchar(64) DEFAULT NULL,
+  -- The id of the Stripe payment page. Older rows keep their invoice number.
+  `invoice_id` varchar(255) CHARACTER SET ascii COLLATE ascii_bin DEFAULT NULL,
   `checkout_url` varchar(2048) DEFAULT NULL,
   `created_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`reservation_id`),
@@ -229,7 +230,7 @@ CREATE TABLE `sandbox_checkouts` (
 
 -- A late sandbox payment goes to review after the hold closes.
 CREATE TABLE `sandbox_payment_reviews` (
-  `payment_id` varchar(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `payment_id` varchar(255) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
   `reservation_id` int(11) NOT NULL,
   `verified_at` timestamp NOT NULL DEFAULT current_timestamp(),
   PRIMARY KEY (`payment_id`),
