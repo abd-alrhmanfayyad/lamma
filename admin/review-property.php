@@ -45,6 +45,7 @@ $photos = $details['photos'];
 $galleryClass = 'review-photos';
 $filters = ['id' => $id];
 $adminEditsPage = true;
+$usesMap = $place['latitude'] !== null;
 $pageTitle = $lang['open_review'];
 require __DIR__ . '/../includes/layout/header.php';
 ?>
@@ -85,6 +86,12 @@ require __DIR__ . '/../includes/layout/header.php';
                     <?php endforeach; ?>
                 </div>
             </section>
+            <?php if ($usesMap): ?>
+                <section>
+                    <h2><?= $lang['map_location'] ?></h2>
+                    <?php placeMap('pin', $place['latitude'], $place['longitude']); ?>
+                </section>
+            <?php endif; ?>
             <section>
                 <h2><?= $lang['rates'] ?></h2>
                 <?php if (!$details['options']): ?>

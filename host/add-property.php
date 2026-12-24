@@ -81,6 +81,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
 $pageTitle = $editing ? $lang['edit_listing'] : $lang['host_add_property'];
 $hostSection = $editing ? 'my-properties.php' : 'add-property.php';
+$usesMap = true;
 require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
 require __DIR__ . '/../includes/forms/listing-form.php';

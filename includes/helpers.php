@@ -34,6 +34,18 @@ function escapeHtml(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+// Prints an empty box that assets/js/map.js turns into a map.
+// "area" draws a circle, "pin" an exact place, and "picker" is the map on the listing form.
+function placeMap(string $kind, string $latitude, string $longitude): void
+{
+    global $lang;
+    ?>
+    <div class="place-map" dir="ltr" role="region" aria-label="<?= escapeHtml($lang['map_location']) ?>"
+         data-map="<?= $kind ?>" data-latitude="<?= escapeHtml($latitude) ?>" data-longitude="<?= escapeHtml($longitude) ?>"
+         data-zoom-in="<?= escapeHtml($lang['map_zoom_in']) ?>" data-zoom-out="<?= escapeHtml($lang['map_zoom_out']) ?>"></div>
+    <?php
+}
+
 // Treat missing fields and array inputs like name[] as empty strings.
 function formField(string $key): string
 {

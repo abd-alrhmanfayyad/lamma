@@ -54,6 +54,9 @@ try {
         require __DIR__ . '/change-date.php';
     })($server);
     (static function (PDO $pdo): void {
+        require __DIR__ . '/map.php';
+    })($server);
+    (static function (PDO $pdo): void {
         require __DIR__ . '/admin-calendar.php';
     })($server);
     (static function (PDO $testConnection): void {

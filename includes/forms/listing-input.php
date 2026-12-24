@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../../classes/properties/MapLocation.php';
+
 const LISTING_FIELDS = ['name' => 150, 'city' => 80, 'address' => 255, 'description' => 5000];
 const LISTING_TIMES = ['day_use' => ['12:00', '22:00'], 'overnight' => ['12:00', '10:00']];
 
@@ -30,7 +32,12 @@ function readListingPlace(array $form, array $categories, array &$errors): array
     if (!preg_match('/^[0-9]{1,3}(\.[0-9]{1,2})?$/D', $deposit) || $deposit <= 0 || $deposit > 100) {
         $errors[] = 'bad_deposit';
     }
-    return $place + ['category_id' => (int) $category, 'capacity' => (int) $capacity, 'deposit_percentage' => $deposit];
+    $location = MapLocation::read($form['latitude'] ?? '', $form['longitude'] ?? '');
+    if ($location === null) {
+        $errors[] = 'bad_location';
+    }
+    return $place + ['category_id' => (int) $category, 'capacity' => (int) $capacity, 'deposit_percentage' => $deposit]
+        + ($location ?? []);
 }
 
 function readListingIds(string $field, array $rows, string $error, array &$errors): array

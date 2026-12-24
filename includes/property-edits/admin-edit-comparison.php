@@ -34,6 +34,9 @@ $basics[] = [
     null,
     $left['category_id'] !== $right['category_id'],
 ];
+$oldLocation = MapLocation::text($left);
+$newLocation = MapLocation::text($right);
+$basics[] = [$lang['map_location'], $oldLocation, $newLocation];
 $basics[] = [$lang['capacity'], (string) $left['capacity'], (string) $right['capacity']];
 
 // Present equivalent decimal and time formats identically on both sides.
@@ -111,3 +114,9 @@ $groups[$lang['review_amenities']] = [[
         </table>
     </section>
 <?php endforeach; ?>
+<?php if ($newLocation !== null && $newLocation !== $oldLocation): ?>
+    <section class="admin-edit-map">
+        <h2><?= $lang['map_location'] ?> · <?= $afterLabel ?></h2>
+        <?php placeMap('pin', $right['latitude'], $right['longitude']); ?>
+    </section>
+<?php endif; ?>

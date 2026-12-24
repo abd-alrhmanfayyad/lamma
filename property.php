@@ -147,6 +147,7 @@ if ($place) {
     http_response_code(404);
 }
 $favoritePage = 'property';
+$usesMap = $place && $place['area_latitude'] !== null;
 header('Cache-Control: private, no-store');
 $favoriteStates = $place && $accountUser ? (new Favorite($pdo))->stateForProperties(
     (int) $accountUser['id'], [$id]
@@ -201,6 +202,13 @@ require __DIR__ . '/includes/layout/header.php';
                                 <li><?php icon('check'); ?> <?= escapeHtml($item["name_$locale"]) ?></li>
                             <?php endforeach; ?>
                         </ul>
+                    </section>
+                <?php endif; ?>
+                <?php if ($usesMap): ?>
+                    <section>
+                        <h2><?= $lang['map_location'] ?></h2>
+                        <p class="stay-muted"><?= $lang['map_area_note'] ?></p>
+                        <?php placeMap('area', $place['area_latitude'], $place['area_longitude']); ?>
                     </section>
                 <?php endif; ?>
                 <?php require __DIR__ . '/includes/reviews/property-reviews.php'; ?>

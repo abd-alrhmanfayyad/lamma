@@ -1,0 +1,58 @@
+/* Leaflet uses high z-index values. Isolation keeps them below the site menus. */
+.place-map {
+    isolation: isolate;
+    width: 100%;
+    height: clamp(260px, 42vw, 360px);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--soft);
+}
+.place-map.leaflet-container { font: 500 14px/1.5 Tajawal, "Segoe UI", sans-serif; }
+.leaflet-container .leaflet-control-attribution { font-size: 12px; }
+.leaflet-touch .leaflet-bar a { width: 44px; height: 44px; line-height: 44px; }
+/* OpenStreetMap only has light tiles, so turn their colors around for dark mode. */
+[data-theme="dark"] .place-map .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9); }
+[data-theme="dark"] .place-map .leaflet-bar a,
+[data-theme="dark"] .place-map .leaflet-control-attribution { background: var(--surface); color: var(--text); border-color: var(--line); }
+[data-theme="dark"] .place-map .leaflet-control-attribution a { color: var(--link); }
+
+/* Location search on the listing form */
+.location-search { position: relative; }
+#location-results {
+    position: absolute;
+    inset-inline: 0;
+    z-index: 5;
+    margin: 4px 0 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+}
+#location-results li {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    padding: 8px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+}
+#location-results li:hover, #location-results li[aria-selected="true"] { background: var(--soft); }
+#location-results li[aria-selected="true"] { outline: 2px solid var(--link); }
+#location-results[hidden] { display: none; }
+.location-actions button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    font-weight: 700;
+}
+.location-actions button:hover { background: var(--soft); }
+.location-actions .icon { width: 18px; height: 18px; }
+/* The space is always there, so a new message does not push the map down under the pointer. */
+.location-picker .location-message { min-height: 1.5em; margin: 12px 0 0; font-weight: 700; line-height: 1.5; }
+.location-picker .place-map { margin-top: 14px; }

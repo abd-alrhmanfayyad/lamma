@@ -105,7 +105,8 @@ class HostProperty
             $values = [
                 $data['category_id'], $data['name_ar'], $data['name_en'], $data['description_ar'],
                 $data['description_en'], $data['city_ar'], $data['city_en'], $data['address_ar'],
-                $data['address_en'], $data['capacity'], $data['deposit_percentage'], $data['booking_window_days']
+                $data['address_en'], $data['latitude'], $data['longitude'],
+                $data['capacity'], $data['deposit_percentage'], $data['booking_window_days']
             ];
             $firstPhotoId = null;
             $newListing = $propertyId === null;
@@ -121,8 +122,9 @@ class HostProperty
                 }
                 $stmt = $this->pdo->prepare(
                     'INSERT INTO properties (category_id, name_ar, name_en, description_ar, description_en,
-                     city_ar, city_en, address_ar, address_en, capacity, deposit_percentage, booking_window_days, owner_id)
-                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
+                     city_ar, city_en, address_ar, address_en, latitude, longitude, capacity, deposit_percentage,
+                     booking_window_days, owner_id)
+                     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
                 );
                 $stmt->execute([...$values, $ownerId]);
                 $propertyId = (int) $this->pdo->lastInsertId();
@@ -157,7 +159,7 @@ class HostProperty
                 $stmt = $this->pdo->prepare(
                     'UPDATE properties SET category_id = ?, name_ar = ?, name_en = ?, description_ar = ?,
                      description_en = ?, city_ar = ?, city_en = ?, address_ar = ?, address_en = ?,
-                     capacity = ?, deposit_percentage = ?, booking_window_days = ? WHERE id = ?'
+                     latitude = ?, longitude = ?, capacity = ?, deposit_percentage = ?, booking_window_days = ? WHERE id = ?'
                 );
                 $stmt->execute([...$values, $propertyId]);
 

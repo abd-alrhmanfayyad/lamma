@@ -6,5 +6,4 @@
 !.env.example
 *.log
 # Local database and sandbox credentials stay on this machine.
-/config/myfatoorah.local.php
-/config/database.local.php
+/config/*.local.php

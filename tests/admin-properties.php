@@ -57,7 +57,7 @@ check(!$admin->setActive(999999, true), 'unknown property cannot be activated');
 $data = [
     'category_id' => 2, 'name_ar' => 'بيت', 'name_en' => 'New house', 'description_ar' => 'وصف جديد',
     'description_en' => 'New description', 'city_ar' => 'إربد', 'city_en' => 'Irbid',
-    'address_ar' => 'شارع جديد', 'address_en' => 'New street', 'capacity' => 5,
+    'address_ar' => 'شارع جديد', 'address_en' => 'New street', 'latitude' => '32.550000', 'longitude' => '35.850000', 'capacity' => 5,
     'deposit_percentage' => '35.00', 'booking_window_days' => 45,
 ];
 $options = [
@@ -77,7 +77,7 @@ check($admin->update($property, $owner, $data, $options, [2, 3]) === null && !$p
 $saved = $row();
 check($saved['name_en'] === 'New house' && $saved['name_ar'] === 'بيت' && (int) $saved['category_id'] === 2
     && (int) $saved['capacity'] === 5 && $saved['deposit_percentage'] === '35.00'
-    && (int) $saved['booking_window_days'] === 45, 'names, category, capacity, deposit and booking window change');
+    && (int) $saved['booking_window_days'] === 45 && $saved['latitude'] === '32.550000', 'names, category, capacity, deposit and booking window change');
 check($rates()['day_use']['price'] === '120.000' && $rates()['overnight']['price'] === '75.000', 'prices change');
 $selected = $host->getSelectedAmenities($property);
 sort($selected);

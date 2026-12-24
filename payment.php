@@ -4,6 +4,7 @@
 require_once __DIR__ . '/includes/setup/account.php';
 require_once __DIR__ . '/classes/reservations/GuestReservation.php';
 require_once __DIR__ . '/classes/payments/SandboxCheckout.php';
+require_once __DIR__ . '/classes/properties/MapLocation.php';
 
 header('Cache-Control: no-store');
 $reservationId = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -61,6 +62,8 @@ $canPay = $summary && $summary['status'] === 'pending' && !$summary['payment_sta
 $checkout = $canPay && $gateway->configured() ? $payment->find($reservationId) : null;
 $lockedType = !empty($checkout['checkout_url']) ? $checkout['payment_type'] : null;
 $placePhoto = $summary['image_path'] ?? null;
+$location = $summary ? $booking->confirmedLocation($reservationId, $userId, $clock) : null;
+$usesMap = $location !== null;
 $style = 'payment';
 $pageTitle = $lang['payment_title'];
 $filters = $reservationId ? ['reservation' => $reservationId] : [];
@@ -148,6 +151,14 @@ require __DIR__ . '/includes/layout/header.php';
                     <a class="payment-link" href="property.php?id=<?= (int) $summary['property_id'] ?>&amp;lang=<?= $locale ?>#booking"><?= $lang['booking_back'] ?></a>
                 <?php endif; ?>
             </section>
+            <?php if ($location): ?>
+                <section class="payment-card g-col-4 card" aria-labelledby="payment-location">
+                    <h2 id="payment-location"><?= $lang['map_location'] ?></h2>
+                    <?php placeMap('pin', $location['latitude'], $location['longitude']); ?>
+                    <a class="payment-link" href="<?= escapeHtml(MapLocation::googleMapsUrl($location)) ?>"
+                       target="_blank" rel="noopener noreferrer"><?= $lang['map_google'] ?></a>
+                </section>
+            <?php endif; ?>
         </div>
     <?php endif; ?>
 </main>

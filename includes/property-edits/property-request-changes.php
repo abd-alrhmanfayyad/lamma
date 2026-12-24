@@ -24,6 +24,7 @@ $describe = static function (array $snapshot) use ($lang, $categories, $amenitie
             $values[$lang[$field] . ' ' . $lang[$language]] = $place[$field . '_' . $language];
         }
     }
+    $values[$lang['map_location']] = MapLocation::text($place) ?? $lang['edit_none'];
     $values[$lang['category']] = $categories[$place['category_id']] ?? '#' . $place['category_id'];
     $values[$lang['capacity']] = (string) $place['capacity'];
     $values[$lang['deposit']] = displayAmount($place['deposit_percentage']) . '%';

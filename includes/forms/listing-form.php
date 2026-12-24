@@ -145,6 +145,7 @@ if ($propertyEditForm) {
                     </div>
                 <?php endforeach; ?>
             </section>
+            <?php require __DIR__ . '/location-picker.php'; ?>
             <section>
                 <h2><?= $lang['amenities'] ?></h2>
                 <div class="amenities">
@@ -241,6 +242,8 @@ if ($propertyEditForm) {
 </div>
 <?php if (empty($editLocked)): ?>
 <script src="<?= $hostAsset('assets/js/listing-form.js') ?>"></script>
+<?php /* Deferred, because it needs Leaflet and map.js from the page head. */ ?>
+<script src="<?= $hostAsset('assets/js/location-picker.js') ?>" defer></script>
 <?php if ($propertyEditForm): ?>
     <script src="<?= $hostAsset('assets/js/property-edit.js') ?>"></script>
 <?php endif; ?>

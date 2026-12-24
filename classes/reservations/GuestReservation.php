@@ -140,6 +140,20 @@ class GuestReservation
         return $this->readWithPayments($stmt)[0] ?? null;
     }
 
+    // The exact place is only for this guest, and only while the booking is confirmed and not finished.
+    public function confirmedLocation(int $id, int $userId, DateTimeImmutable $clock): ?array
+    {
+        $stmt = $this->pdo->prepare(
+            "SELECT p.latitude, p.longitude FROM reservations r
+             JOIN booking_options o ON o.id = r.booking_option_id
+             JOIN properties p ON p.id = o.property_id
+             WHERE r.id = ? AND r.user_id = ? AND r.status = 'confirmed' AND r.end_datetime > ?
+                   AND p.latitude IS NOT NULL"
+        );
+        $stmt->execute([$id, $userId, $clock->format('Y-m-d H:i:s')]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
     public function cancel(int $id, int $userId, DateTimeImmutable $clock): bool
     {
         // Every rule sits in this one UPDATE, so nothing can change between checking and writing.

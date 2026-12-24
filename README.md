@@ -23,6 +23,24 @@ Lamma is a property reservation system with Arabic and English interfaces. Guest
 | `my-reservations.php` | Cancel an upcoming reservation, or change the date of a confirmed one. The booking type and price stay the same |
 | `profile.php` | Edit their name and phone number |
 
+## Property map
+
+Every property can have a pin on the map. The location is optional, and the map is hidden when there is none.
+
+| Who | What they see |
+| --- | --- |
+| Host and admin | A map on the property form. They search, click the map, drag the pin, paste two numbers from Google Maps, or use their current location |
+| Everyone on `property.php` | A circle around the general area |
+| A guest with a confirmed reservation | The exact pin and an "Open in Google Maps" link on the reservation details page, until the stay ends |
+
+- **Privacy.** `Property::findVisible()` rounds the coordinates to two decimals in SQL. This moves the point by up to 740 metres, so the 800 metre circle always covers the real place. The exact numbers are never in the public HTML. Only `GuestReservation::confirmedLocation()` returns them to a guest.
+- **Approval.** A new pin on a published property goes through the same edit request, admin comparison and publication as every other change.
+- **Jordan only.** `MapLocation::JORDAN` holds four numbers that make a rectangle around Jordan. The server and the browser both use them. The rectangle also covers some land next to Jordan, so the admin should look at the pin before approving.
+- **Services.** [Leaflet](https://leafletjs.com) 1.9.4 is included in `assets/vendor/leaflet`. The map images come from [OpenStreetMap](https://www.openstreetmap.org/copyright) and the search suggestions from [Photon](https://photon.komoot.io). Both are free, need no key, and need an internet connection. If the search is down, the host can still click the map.
+- **Current location.** Browsers only allow it on `localhost` or HTTPS.
+
+See the [Leaflet license](assets/vendor/leaflet/LICENSE).
+
 ## Local setup
 
 These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
@@ -125,6 +143,8 @@ erDiagram
         int id PK
         int owner_id FK
         int category_id FK
+        decimal latitude "empty without a pin"
+        decimal longitude "empty without a pin"
         enum approval_status "pending, approved, rejected"
         tinyint is_active
     }
@@ -168,12 +188,12 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `host/` | Host pages |
 | `classes/` | Application rules and database queries, grouped by feature |
 | `includes/setup/` | Language selection, sessions, and page access checks. `account.php` checks the signed-in user and the CSRF token, and `login-redirect.php` returns users to their page after sign-in |
-| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, `displayAmount`, and `showPageError` |
+| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, `displayAmount`, `showPageError`, and `placeMap` |
 | `includes/reservations/host-setup.php` | Prepares the shared data for the host dashboard, reservation, calendar, and payment pages |
 | `includes/` (other folders) | Shared layout, forms, and page sections, grouped by feature |
 | `languages/` | Arabic and English texts, one file per language for each area |
-| `assets/` | CSS, JavaScript, images, fonts, and the local Bootstrap build |
-| `config/` | Database settings. Git ignores `database.local.php` |
+| `assets/` | CSS, JavaScript, images, fonts, and the local Bootstrap and Leaflet files |
+| `config/` | Database settings. Git ignores every `*.local.php` file |
 | `database/` | Schema, migrations, and demo seeder |
 | `uploads/` | Published property photos |
 | `tests/` | Tests that run on a temporary database |
@@ -185,7 +205,7 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `classes/Database.php` | Opens the PDO connection using the local settings |
 | `classes/accounts/` | User accounts and authentication |
 | `classes/admin/` | Admin statistics, properties, reservations, and calendar |
-| `classes/properties/` | Properties, categories, availability, and reviews |
+| `classes/properties/` | Properties, map locations, categories, availability, and reviews |
 | `classes/property-edits/` | Edit requests, revision history, photos, and publication |
 | `classes/reservations/` | Guest and host reservations, calendars, and cancellations |
 | `classes/payments/` | Payments, host earnings, and sandbox checkout |
@@ -204,7 +224,7 @@ It also extended existing classes. `Category` and `User` gained the admin action
 
 ## Database updates and optional features
 
-- **Existing installations.** The schema includes database changes through phase 8.2. Back up your database and follow the [migration guide](database/migrations/README.md) to apply only missing updates. Keep the schema in sync with future database changes.
+- **Existing installations.** The schema includes every migration. Back up your database and follow the [migration guide](database/migrations/README.md) to apply only missing updates. Keep the schema in sync with future database changes.
 - **Demo data.** Follow the [seeder guide](database/seeders/README.md) to add sample listings. The cleanup tracking table and trigger change are only needed if you use the demo seeder.
 - **Sandbox payments.** Follow the [MyFatoorah setup guide](database/myfatoorah-sandbox.md). Fresh installations already include the payment tables.
 - **Photo storage.** Apache needs write access to `uploads/` for published photos. Private photos for proposed edits default to `C:\xampp\lamma-private\property-edits`. To change the location, set `LAMMA_EDIT_PHOTOS_DIR` to a writable directory outside the web root.

@@ -33,12 +33,13 @@ class PropertyEditPublication
         $stmt = $this->pdo->prepare(
             'UPDATE properties SET category_id = ?, name_ar = ?, name_en = ?, description_ar = ?,
              description_en = ?, city_ar = ?, city_en = ?, address_ar = ?, address_en = ?,
-             capacity = ?, deposit_percentage = ? WHERE id = ?'
+             latitude = ?, longitude = ?, capacity = ?, deposit_percentage = ? WHERE id = ?'
         );
         $stmt->execute([
             $place['category_id'], $place['name_ar'], $place['name_en'], $place['description_ar'],
             $place['description_en'], $place['city_ar'], $place['city_en'], $place['address_ar'],
-            $place['address_en'], $place['capacity'], $place['deposit_percentage'], $propertyId,
+            $place['address_en'], $place['latitude'], $place['longitude'],
+            $place['capacity'], $place['deposit_percentage'], $propertyId,
         ]);
 
         if ($next['options'] !== $before['options']) {

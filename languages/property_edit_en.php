@@ -23,6 +23,7 @@ return [
     'invalid_text' => 'Complete the name, city, address and description in both languages.',
     'invalid_category' => 'Choose a property type from the list.',
     'invalid_capacity' => 'Enter a whole number of guests from 1 to 2,147,483,647.',
+    'invalid_location' => 'This point is outside Jordan. Choose a place inside Jordan.',
     'invalid_deposit' => 'Enter a deposit above zero and up to 100%.',
     'invalid_options' => 'Check the price and times for each enabled booking option.',
     'invalid_amenities' => 'Choose amenities from the list.',

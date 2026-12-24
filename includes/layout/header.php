@@ -117,6 +117,12 @@ function icon(string $name): void
     <?php if (in_array($hostSection ?? '', ['my-properties.php', 'reservations.php', 'earnings.php'], true)): ?>
         <script src="<?= $hostAsset('assets/js/host-filters.js') ?>" defer></script>
     <?php endif; ?>
+    <?php if (!empty($usesMap)): ?>
+        <link rel="stylesheet" href="<?= $hostAsset('assets/vendor/leaflet/leaflet.css') ?>">
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/map.css') ?>">
+        <script src="<?= $hostAsset('assets/vendor/leaflet/leaflet.js') ?>" defer></script>
+        <script src="<?= $hostAsset('assets/js/map.js') ?>" defer></script>
+    <?php endif; ?>
     <?php if (!empty($photos)): ?>
         <link rel="stylesheet" href="<?= $base ?>assets/css/photo-viewer.css">
     <?php endif; ?>

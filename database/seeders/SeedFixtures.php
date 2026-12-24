@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/../../classes/properties/MapLocation.php';
 require_once __DIR__ . '/../../classes/properties/PropertyAvailability.php';
 require_once __DIR__ . '/../../classes/payments/PaymentLedger.php';
 
@@ -34,6 +35,9 @@ final class SeedFixtures
             if (!preg_match('/\A[a-z0-9-]+\z/', $key) || ($this->users[$place['host']]['kind'] ?? '') !== 'host'
                 || !isset($categories[$place['category']]) || count($place['photos']) !== 5 || !$place['options']) {
                 throw new RuntimeException("Invalid listing, taxonomy reference, or photo count in $key.");
+            }
+            if (MapLocation::read($place['latitude'], $place['longitude']) === null) {
+                throw new RuntimeException("Invalid coordinates for $key.");
             }
             $place['category_id'] = (int) $categories[$place['category']];
             $place['amenity_ids'] = [];

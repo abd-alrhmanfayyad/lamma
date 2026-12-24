@@ -156,7 +156,8 @@ final class DemoSeeder
         $options = [];
         foreach ($fixtures->properties as $key => $place) {
             $columns = array_flip(['category_id', 'name_ar', 'name_en', 'description_ar', 'description_en', 'city_ar',
-                'city_en', 'address_ar', 'address_en', 'capacity', 'booking_window_days', 'deposit_percentage']);
+                'city_en', 'address_ar', 'address_en', 'latitude', 'longitude', 'capacity', 'booking_window_days',
+                'deposit_percentage']);
             $id = $this->insert('properties', array_intersect_key($place, $columns) + [
                 'owner_id' => $rows['users'][$place['host']], 'approval_status' => 'approved', 'is_active' => 1,
             ]);

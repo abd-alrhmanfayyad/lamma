@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../properties/MapLocation.php';
+
 class PropertyEditSnapshot
 {
     private const TEXT_LIMITS = ['name' => 150, 'description' => 5000, 'city' => 80, 'address' => 255];
@@ -40,6 +42,11 @@ class PropertyEditSnapshot
             return 'invalid_deposit';
         }
         $data['deposit_percentage'] = $deposit;
+        $location = MapLocation::read((string) ($place['latitude'] ?? ''), (string) ($place['longitude'] ?? ''));
+        if ($location === null) {
+            return 'invalid_location';
+        }
+        $data += $location;
 
         $options = self::options($input['options'] ?? null);
         if (is_string($options)) {
@@ -99,6 +106,8 @@ class PropertyEditSnapshot
 
     private static function forComparison(array $snapshot): array
     {
+        // Requests written before the map existed have no coordinates.
+        $snapshot['place'] += ['latitude' => null, 'longitude' => null];
         // The published row can use different decimal or time precision from a proposal.
         $deposit = $snapshot['place']['deposit_percentage'];
         $snapshot['place']['deposit_percentage'] = self::decimal($deposit, 3, 2) ?? $deposit;

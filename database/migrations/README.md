@@ -18,5 +18,6 @@ Back up the database and compare its schema with the migration scripts. Apply on
 12. `property-reviews.sql`
 13. `notifications.sql`
 14. `myfatoorah-sandbox.sql`
+15. `property-coordinates.sql`
 
 The optional [demo cleanup migration](../seeders/reservation-cleanup.sql) requires the reservation snapshot triggers. Install those triggers first and review the [demo seeder guide](../seeders/README.md) before applying the cleanup migration.

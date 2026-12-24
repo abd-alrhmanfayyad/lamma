@@ -189,7 +189,8 @@ class PropertyEditRequest
         // Use the same first lock as bookings and the calendar actions.
         return $this->query(
             'SELECT id, owner_id, approval_status, category_id, name_ar, name_en, description_ar,
-                    description_en, city_ar, city_en, address_ar, address_en, capacity, deposit_percentage
+                    description_en, city_ar, city_en, address_ar, address_en, latitude, longitude,
+                    capacity, deposit_percentage
              FROM properties WHERE id = ? FOR UPDATE',
             [$propertyId]
         )->fetch(PDO::FETCH_ASSOC) ?: null;

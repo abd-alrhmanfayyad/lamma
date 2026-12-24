@@ -89,13 +89,15 @@ $editing = true;
 $pageTitle = $lang[$requestId ? 'edit_revision_title' : 'edit_request_title'];
 $hostSection = 'my-properties.php';
 $editActionUrl = 'edit-property.php?' . http_build_query($filters + ['lang' => $locale]);
+$usesMap = true;
 $editPhotoLimit = max(6, count($published['photos']));
 
 if (!$editLocked) {
     $categories = (new Category($pdo))->getAll();
     $amenities = $host->getAmenities();
     $snapshot = $details['snapshot'] ?? $published;
-    $form = $snapshot['place'];
+    // A request from before the map has no coordinates, so take them from the published listing.
+    $form = $snapshot['place'] + $published['place'];
     $form['deposit'] = $form['deposit_percentage'];
     $selected = $snapshot['amenities'];
     foreach ($snapshot['options'] as $type => $option) {
