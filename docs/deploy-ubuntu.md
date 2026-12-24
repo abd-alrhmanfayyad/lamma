@@ -306,7 +306,7 @@ sudo tail -n 5 /var/log/apache2/lamma-error.log
 
 ## 12. Load the demo data
 
-The [demo seeder](../database/seeders/README.md) adds 12 listings with photos, 5 hosts, 20 guests, bookings and reviews. All names are invented. Every account gets a new random password.
+The [demo seeder](../database/seeders/README.md) adds 24 listings with 96 photos, 5 hosts, 20 guests, 54 stays (41 completed), 35 ratings and 35 favorites. All names are invented. Every account gets a new random password.
 
 It runs with `sudo`, because MariaDB knows the server's `root` user without a password. The first command adds the small table that lets the seeder remove its own bookings later.
 
@@ -316,7 +316,7 @@ sudo mariadb --default-character-set=utf8mb4 lamma < database/seeders/reservatio
 sudo php database/seeders/seed.php --preview --database lamma --host localhost --user root --state-dir /root/lamma-demo
 ```
 
-**Check:** the preview says `25 accounts (5 hosts, 20 guests), 12 listings, 60 photos` and `No manifest at this location`. Then load the data:
+**Check:** the preview says `25 accounts (5 hosts, 20 guests), 24 listings, 96 photos, 54 stays, 35 ratings and 35 favorites.` and `No manifest at this location`. Then load the data:
 
 ```bash
 sudo php database/seeders/seed.php --apply --database lamma --host localhost --user root --state-dir /root/lamma-demo

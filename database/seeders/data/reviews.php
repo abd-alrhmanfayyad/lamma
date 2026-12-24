@@ -1,8 +1,8 @@
 <?php
 
-// Entries follow the completed stays in reservations.php.
+// Keys are the stay numbers in reservations.php. Skip stays without a review.
 $feedback = [
-    [5, 'قعدنا نفطر بين الزيتون، والولاد ما بدهم يطلعوا من المسبح. يوم حلو من أوله لآخره.'],
+    1 => [5, 'قعدنا نفطر بين الزيتون، والولاد ما بدهم يطلعوا من المسبح. يوم حلو من أوله لآخره.'],
     [5, 'العريشة بتجنن، والطاولة وسعتنا كلنا. صاحب المزرعة جهّز الشواية قبل ما نوصل.'],
     [4, 'منظر الشجر من الواجهة الزجاجية كثير حلو. الدرج بده انتباه مع الأطفال.'],
     [5, 'لحقنا الغروب عالمسبح، كان أحلى وقت بالرحلة.'],
@@ -28,10 +28,20 @@ $feedback = [
     [5, 'Loved the little deck. We spent most of the morning there watching the birds.'],
     [4, 'المسبح نظيف والبحر مبين من التراس. الشمس قوية العصر فجيبوا قبعات.'],
     [5, 'حجزنا يوم واحد وندمنا إننا ما أخذنا مبيت. مكان بنصح فيه للعائلات.'],
+    28 => [4, 'قعدنا عالتراس من العصر للمغرب. المنظر بجنن، بس يا ريت في ضو أقوى عالدرج.'],
+    [5, 'We left the curtains open and watched the first light hit the cliffs from bed.'],
+    [3, 'انبسطنا تحت التينة، بس كنا ١١ واضطرينا نجيب كراسي من جوّا عشان نقعد كلنا سوا.'],
+    32 => [4, 'أحلى وقت كان بعد المغرب لما ضوّوا الساحة. المسبح صغير بس كان مناسب للولاد.'],
+    [4, 'شوينا برا وبعدين قعدنا بالديوان. وسعنا كلنا، بس يا ريت لو في طاولة ثانية جنب الشواية.'],
+    [5, 'طلعنا نتعشّى عالسطح وضلّينا قاعدين لبعد نص الليل. حتى من غرفة النوم البحر مبيّن.'],
+    [4, 'بنتنا قضت الصبح تقرأ عند الشباك المدوّر. المطبخ صغير بس كفانا للفطور.'],
+    [5, 'It rained overnight. We had coffee on the deck the next morning while the mist lifted off the trees.'],
+    [3, 'الإطلالة من الصالة حلوة، بس ما كان في ظل كفاية حوالين المسبح وقت الظهر.'],
+    [4, 'The rooftop was our favourite spot for dinner. A serving tray would have saved us a few trips up the stairs.'],
 ];
 
 $reviews = [];
-foreach ($feedback as $index => [$stars, $comment]) {
-    $reviews[sprintf('stay%02d', $index + 1)] = compact('stars', 'comment');
+foreach ($feedback as $number => [$stars, $comment]) {
+    $reviews[sprintf('stay%02d', $number)] = compact('stars', 'comment');
 }
 return $reviews;

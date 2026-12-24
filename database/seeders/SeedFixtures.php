@@ -27,14 +27,15 @@ final class SeedFixtures
         $media = [];
         $userKinds = array_count_values(array_column($this->users, 'kind'));
         if (($userKinds['host'] ?? 0) !== 5 || ($userKinds['guest'] ?? 0) !== 20 || count($this->users) !== 25
-            || count($properties) !== 12 || count($reservations) !== 40 || count($this->reviews) !== 25
+            || count($properties) !== 24 || count($reservations) !== 54 || count($this->reviews) !== 35
             || count($this->favorites) !== 35) {
             throw new RuntimeException('The demo fixtures have unexpected inventory counts.');
         }
         $dataRoot = realpath($directory);
         foreach ($properties as $key => &$place) {
+            $photoCount = count($place['photos']);
             if (!preg_match('/\A[a-z0-9-]+\z/', $key) || ($this->users[$place['host']]['kind'] ?? '') !== 'host'
-                || !isset($categories[$place['category']]) || count($place['photos']) !== 5 || !$place['options']) {
+                || !isset($categories[$place['category']]) || $photoCount < 3 || $photoCount > 5 || !$place['options']) {
                 throw new RuntimeException("Invalid listing, taxonomy reference, or photo count in $key.");
             }
             if (MapLocation::read($place['latitude'], $place['longitude']) === null) {
@@ -81,7 +82,7 @@ final class SeedFixtures
         $this->media = $media;
 
         $statuses = array_count_values(array_column($reservations, 'status'));
-        foreach (['completed' => 27, 'confirmed' => 4, 'ongoing' => 2, 'pending' => 2, 'cancelled' => 3, 'expired' => 2] as $status => $count) {
+        foreach (['completed' => 41, 'confirmed' => 4, 'ongoing' => 2, 'pending' => 2, 'cancelled' => 3, 'expired' => 2] as $status => $count) {
             if (($statuses[$status] ?? 0) !== $count) {
                 throw new RuntimeException("Unexpected $status booking count.");
             }

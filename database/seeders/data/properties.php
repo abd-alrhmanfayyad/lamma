@@ -75,6 +75,78 @@ $listings = [
         'Set around a palm courtyard, this spacious villa has a large pool, a cool indoor lounge and distant sea views from the terrace.',
         ['Swimming Pool', 'Wi-Fi', 'Garden', 'TV', 'Air Conditioning', 'BBQ Area'], '31.735000', '35.610000',
     ],
+    'ward' => [
+        'host04', 'Chalets', 'شاليه لون الورد', 'Rose Tint Chalet', 'البترا', 'Petra', 'طلعة الشباك الأزرق', 'Blue Shutter Rise', 6, 105, 20,
+        'من باب الصالة المقوّس بتطلع على قعدة مظللة بالقصب. خذ كاسة شاي واقعد برا قبل المغرب بشوي، بتشوف كيف الجبال بتصير وردية.',
+        'Arched doors lead from the lounge to a reed-shaded terrace. Take your tea outside just before sunset to watch the mountains turn pink.',
+        ['Wi-Fi', 'Air Conditioning'], '30.337000', '35.484000',
+    ],
+    'raml' => [
+        'host02', 'Cabins', 'كوخ خط الرمل', 'Sandline Cabin', 'وادي رم', 'Wadi Rum', 'درب ظل الصخر', 'Rock Shadow Trail', 2, 65, 15,
+        'كوخ خشبي لشخصين بواجهة زجاجية بتخلّيك تشوف الرمل الأحمر والجبال وإنت عالتخت. عالشرفة في كرسيين وطاولة صغيرة لقهوة الصبح.',
+        'In this timber cabin for two, you can see the red sand and sandstone cliffs right from bed. Two chairs and a little table on the deck make a good spot for morning coffee.',
+        ['Air Conditioning'], '29.612000', '35.439000',
+    ],
+    'tin' => [
+        'host03', 'Farms', 'مزرعة ظل التينة', 'Fig Shade Farm', 'الكرك', 'Karak', 'مصاطب القمح', 'Wheat Terraces', 18, 135, 25,
+        'تحت التينة في طاولة غدا بتطلّ على حقول القمح. الشواية الحجرية جنبها، واللي بالمطبخ بيقدر يناولكم الصحون من الشباك.',
+        'A big fig tree shades the lunch table beside the stone grill. Pass plates straight through the kitchen window to the courtyard overlooking the fields.',
+        ['Garden', 'BBQ Area', 'TV'], '31.202000', '35.732000',
+    ],
+    'louz' => [
+        'host05', 'Villas', 'فيلا لوز الجبل', 'Mountain Almond Villa', 'الطفيلة', 'Tafilah', 'ربوة اللوزتين', 'Twin Almond Rise', 12, 195, 30,
+        'فيلا من طابقين بين شجر اللوز، وصالتها بتفتح عالمسبح الخاص. في قعدة بالظل جنب المي، ومنها بتشوف جبال الطفيلة ورا بعض.',
+        'The lounge of this two-storey villa opens onto a private pool among almond trees. Settle into the shade by the water for a view across the hills of Tafilah.',
+        ['Swimming Pool', 'Garden', 'Wi-Fi', 'Air Conditioning', 'TV'], '30.851000', '35.589000',
+    ],
+    'fanous' => [
+        'host01', 'Chalets', 'شاليه ضو الفانوس', 'Lantern Glow Chalet', 'الزرقاء', 'Zarqa', 'ساحة الطوب الأحمر', 'Red Brick Court', 8, 90, 20,
+        'بالساحة مسبح صغير وشجرة ليمون. أحلى وقت للقعدة برا بعد المغرب، لما يمرّ الضو من فتحات الطوب وتنعكس النقشة على ميّ المسبح.',
+        'A potted lemon tree sits beside the courtyard plunge pool. At dusk, light shines through the brick screen and casts patterns on the water.',
+        ['Swimming Pool', 'Air Conditioning', 'TV'], '32.112000', '36.108000',
+    ],
+    'hajar' => [
+        'host04', 'Farms', 'مزرعة الباب الأصفر', 'Yellow Door Farm', 'المفرق', 'Mafraq', 'درب الحجر الأسود', 'Black Stone Track', 16, 80, 15,
+        'بيت من حجر البازلت الأسود، بتعرفه من بابه الأصفر. الشواية برا قبال صفوف الزيتون، وإذا هبّ الهوا الديوان جوّا بيوسع الكل.',
+        'Look for the yellow door on the black basalt farmhouse. Grill lunch by the olive rows, then gather on the striped cushions in the diwan if the wind picks up.',
+        ['Garden', 'BBQ Area', 'TV'], '32.378000', '36.247000',
+    ],
+    'mawj' => [
+        'host02', 'Villas', 'فيلا درج الموج', 'Wave Steps Villa', 'العقبة', 'Aqaba', 'طلعة الجهنمية', 'Bougainvillea Rise', 10, 165, 25,
+        'من جنب الباب الأزرق بيلفّ الدرج حوالين الفيلا لحدّ السطح. خذوا عشاكم لفوق، من هناك بتشوفوا الخليج والجبال عالجهة الثانية.',
+        'Follow the curved stairs beside the blue door up to the roof terrace. Bring dinner upstairs for a view across the Gulf of Aqaba to the mountains on the far shore.',
+        ['Wi-Fi', 'Air Conditioning', 'TV'], '29.544000', '35.022000',
+    ],
+    'qaws' => [
+        'host01', 'Cabins', 'كوخ قوس الصنوبر', 'Pine Arch Cabin', 'جرش', 'Jerash', 'ممر الكوزتين', 'Twin Pinecone Path', 3, 70, 15,
+        'كوخ بسقف مقوّس بين الصنوبر. جنب الشباك المدوّر في قعدة صغيرة للقراءة، وبرا طاولة خشب للفطور بتطلّ على مصاطب الزيتون.',
+        'This curved-roof cabin sits among the pines. Read by the round window or take breakfast out to the picnic table overlooking terraced olive groves.',
+        ['Wi-Fi', 'Garden'], '32.300000', '35.863000',
+    ],
+    'shaquq' => [
+        'host05', 'Farms', 'مزرعة شقائق الربيع', 'Spring Poppy Farm', 'إربد', 'Irbid', 'سهل الأراجيح', 'Swing Meadow', 20, 125, 20,
+        'بيت قرميده أحمر وعالبرندة مرجيحة بتطلّ عالحقول. بالربيع بيزهّر الشجر على طول الممر وبتطلع شقائق النعمان بين السنابل.',
+        'The porch swing under the red tile roof looks out over the fields. In spring, fruit trees blossom along the path and red poppies dot the edges of the wheat.',
+        ['Garden', 'BBQ Area', 'TV', 'Wi-Fi'], '32.597000', '35.816000',
+    ],
+    'fayrouz' => [
+        'host03', 'Villas', 'فيلا حوش الفيروز', 'Turquoise Court Villa', 'مادبا', 'Madaba', 'حارة الأقواس الثلاثة', 'Three Arches Lane', 9, 155, 25,
+        'من باب الصالون الفيروزي بتطلع على حوش بنصّه رسمة فسيفساء ملوّنة. تحت القناطر في كراسي خيزران لقعدة القهوة جنب شجرة النارنج.',
+        'Turquoise doors open onto a courtyard with a colourful mosaic set into the paving. Pull up a cane chair under the arches for coffee by the bitter orange tree.',
+        ['Wi-Fi', 'Air Conditioning', 'TV'], '31.704000', '35.818000',
+    ],
+    'ballout' => [
+        'host04', 'Cabins', 'كوخ غصن البلوط', 'Oak Bough Cabin', 'عجلون', 'Ajloun', 'منحدر الغصنين', 'Twin Branch Slope', 2, 98, 20,
+        'ممر خشبي بيوصّلك للكوخ بين شجر البلوط. الشرفة عالية بمستوى الأغصان، وإذا شتّت بتقدر تتفرّج عالمطر من شباك غرفة النوم الكبير.',
+        'A wooden walkway leads to a cabin for two with a deck level with the oak branches. The wide bedroom window lets you watch the rain in the trees without getting out of bed.',
+        ['Wi-Fi', 'Air Conditioning'], '32.358000', '35.732000',
+    ],
+    'milh' => [
+        'host02', 'Chalets', 'شاليه رشّة ملح', 'Pinch of Salt Chalet', 'البحر الميت', 'Dead Sea', 'شرفة الطين', 'Clay Terrace', 5, 145, 30,
+        'شاليه بلون الطين، قدّامه مسبح بيضاوي صغير وقعدة مبنيّة مع لفّة الحيط. من مطرحك عالكنبة بتشوف البحر الميت من الشباك العريض.',
+        'A curved bench wraps around one side of the terrace beside a small oval pool. Back inside the clay-coloured chalet, you can see the Dead Sea from the sofa.',
+        ['Swimming Pool', 'Wi-Fi', 'Air Conditioning'], '31.686000', '35.598000',
+    ],
 ];
 
 $properties = [];
@@ -91,8 +163,8 @@ foreach ($listings as $key => $listing) {
         'price' => $category === 'Cabins' ? $price : $price + 45,
         'check_in' => '15:00:00', 'check_out' => '11:00:00',
     ];
-    // Each listing key doubles as the prefix for its five photos.
-    $photos = array_map(static fn (int $n) => "images/$key-$n.webp", range(1, 5));
+    // Numbered photos sort in gallery order, with the exterior first.
+    $photos = array_map(static fn (string $file) => 'images/' . basename($file), glob(__DIR__ . "/images/$key-[0-9].webp"));
     $properties[$key] = compact('host', 'category', 'name_ar', 'name_en', 'city_ar', 'city_en',
         'address_ar', 'address_en', 'latitude', 'longitude', 'capacity', 'deposit_percentage', 'description_ar', 'description_en',
         'amenities', 'options', 'photos') + ['booking_window_days' => 90];
