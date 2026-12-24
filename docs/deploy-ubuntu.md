@@ -137,7 +137,7 @@ php -r 'require "classes/Database.php"; (new Database())->connect(); echo "datab
 
 ## 7. Set the address, demo mode and Stripe key
 
-`site.local.php` holds the address Stripe sends guests back to. Demo mode shows the demo note and locks the name, phone number and password of the shared demo accounts.
+`site.local.php` holds the address Stripe sends guests back to. Demo mode locks the name, phone number and password of the shared demo accounts.
 
 ```bash
 cd /var/www/lamma

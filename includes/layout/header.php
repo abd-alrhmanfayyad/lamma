@@ -135,9 +135,6 @@ function icon(string $name): void
     <?php endif; ?>
 </head>
 <body>
-<?php if (Site::isDemo()): ?>
-    <p class="demo-note" role="note"><?= $lang['demo_note'] ?></p>
-<?php endif; ?>
 <header class="navbar container <?= $hostPanel ? 'host-navbar' : '' ?>">
     <a class="brand" href="<?= $base . $brandPage ?>?lang=<?= $locale ?>" aria-label="<?= $lang[$hostPanel ? 'host_dashboard' : 'home'] ?>"<?= $pageState($brandPage) ?>>
         <img src="<?= $base ?>assets/images/lamma.svg" width="52" height="46" alt="">

@@ -76,7 +76,7 @@ These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
 
 ## Public demo
 
-The [Ubuntu guide](docs/deploy-ubuntu.md) puts Lamma on a public server. The root `.htaccess` file hides the private folders there and on XAMPP. When `demo` is on in `config/site.local.php`, the site shows a demo note, asks search engines not to list it, and locks the name, phone number and password of the shared demo accounts.
+The [Ubuntu guide](docs/deploy-ubuntu.md) puts Lamma on a public server. The root `.htaccess` file hides the private folders there and on XAMPP. When `demo` is on in `config/site.local.php`, the site asks search engines not to list it and locks the name, phone number and password of the shared demo accounts.
 
 ## Bootstrap layout
 

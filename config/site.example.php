@@ -5,7 +5,7 @@
 return [
     // The address of the home page. Stripe sends guests back to it.
     'url' => 'https://lamma.example.com',
-    // true shows the demo note, locks the shared demo accounts and asks search engines not to list the site.
+    // true locks the shared demo accounts and asks search engines not to list the site.
     'demo' => true,
     // Optional. A demo without an Esri key shows only the street map.
     'esri_key' => '',

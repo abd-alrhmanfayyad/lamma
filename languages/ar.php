@@ -29,7 +29,6 @@ return [
         'invalid' => 'أدخل قيمة صحيحة لهذا الحقل.',
     ],
     'site_title' => 'لَمّة',
-    'demo_note' => 'موقع تجريبي: الأماكن والصور للعرض فقط، والدفع مش حقيقي.',
     'hero' => 'وين لمّتنا الجايّة؟',
     'hero_photo_controls' => 'أزرار عرض الصور',
     // The slideshow supplies the photo number, total count and property type in that order.
