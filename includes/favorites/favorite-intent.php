@@ -6,6 +6,10 @@ function favoriteReturnUrl(string $page, int $propertyId, array $input, string $
 {
     // Only carry known text filters into the return URL.
     $filters = array_filter(array_intersect_key($input, array_flip(['category', 'city', 'date', 'type', 'guests', 'sort'])), 'is_string');
+    $resultsPage = filter_var($input['results_page'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+    if ($resultsPage) {
+        $filters['page'] = $resultsPage;
+    }
     if ($page === 'property' && in_array($input['from'] ?? null, ['index', 'favorites'], true)) {
         $filters['from'] = $input['from'];
     }

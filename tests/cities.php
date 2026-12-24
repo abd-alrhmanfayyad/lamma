@@ -137,10 +137,6 @@ check($lastCity($addUser('user')) === [], 'a host without listings has no last c
 
 require_once __DIR__ . '/../includes/helpers.php';
 require_once __DIR__ . '/../classes/Site.php';
-// The page header normally defines this. The check below does not need the drawings.
-function icon(string $name): void
-{
-}
 $showPicker = static function (?string $lastCity) use ($cities): string {
     global $lang;
     $before = $lang;

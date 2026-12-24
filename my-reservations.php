@@ -213,7 +213,7 @@ require __DIR__ . '/includes/layout/header.php';
         <?php endforeach; ?>
     </div>
     <?php if ($pageCount > 1): ?>
-        <nav class="reservation-pages justify-content-center d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_pages'] ?>">
+        <nav class="page-links justify-content-center d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_pages'] ?>">
             <?php if ($page > 1): ?><a href="<?= escapeHtml($listUrl($filter, $page - 1)) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
             <bdi><?= $page ?> / <?= $pageCount ?></bdi>
             <?php if ($page < $pageCount): ?><a href="<?= escapeHtml($listUrl($filter, $page + 1)) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>

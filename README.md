@@ -19,7 +19,7 @@ Lamma is a property reservation system with Arabic and English interfaces. Guest
 
 | Page | What the guest can do |
 | --- | --- |
-| `index.php` | Browse a slider of up to five featured properties, best rated first. Search by part of a place name or city in Arabic or English, and sort the results by newest, price or rating |
+| `index.php` | Browse a slider of up to five featured properties, best rated first. Search by part of a place name or city in Arabic or English, and sort the results by newest, price or rating. Each page shows 12 places |
 | `my-reservations.php` | Cancel an upcoming reservation, or change the date of a confirmed one. The booking type and price stay the same |
 | `profile.php` | Edit their name and phone number |
 

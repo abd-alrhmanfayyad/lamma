@@ -8,3 +8,9 @@ function check(bool $condition, string $label): void
     }
     echo "OK $label\n";
 }
+
+// The page header normally defines this. The tests only need the name of the drawing.
+function icon(string $name): void
+{
+    echo "[$name]";
+}

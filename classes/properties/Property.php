@@ -14,6 +14,7 @@ class Property
         'price_high' => 'price DESC, p.id DESC',
         'rating' => '(SELECT ROUND(AVG(r.stars), 1) FROM property_reviews r WHERE r.property_id = p.id) DESC, p.id DESC',
     ];
+    public const PAGE_SIZE = 12;
 
     public function __construct(private PDO $pdo)
     {
@@ -92,6 +93,21 @@ class Property
         }
         // Check exact times only for the listings that passed the search filters.
         return (new PropertyAvailability($this->pdo))->filterAvailable($places, $day, $clock);
+    }
+
+    // Split the list in PHP, not with LIMIT in the SQL. A date search removes booked places after the query,
+    // so LIMIT would give short pages and a wrong page count.
+    public static function pageOf(array $places, mixed $requested): array
+    {
+        $pageCount = max(1, (int) ceil(count($places) / self::PAGE_SIZE));
+        // Anything that is not a positive number shows page 1.
+        $page = is_string($requested) && ctype_digit($requested) ? max(1, (int) $requested) : 1;
+        $page = min($page, $pageCount);
+        return [
+            'places' => array_slice($places, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE),
+            'page' => $page,
+            'page_count' => $pageCount,
+        ];
     }
 
     // Builds SQL that removes common spelling differences, so "اربد" finds "إربد" and "عمان" finds "عمّان".

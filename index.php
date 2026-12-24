@@ -45,8 +45,18 @@ if ($sort !== 'newest' && isset(Property::SORTS[$sort])) {
 }
 
 $property = new Property($pdo);
-$properties = $property->getVisible($categoryId, $filters);
-$lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php");
+$results = Property::pageOf($property->getVisible($categoryId, $filters), $_GET['page'] ?? null);
+// From here on, only the places of this page are loaded and shown.
+$properties = $results['places'];
+$page = $results['page'];
+$pageCount = $results['page_count'];
+// The forms leave out the page number, so a new search, category or sort starts at page 1.
+$formFilters = $filters;
+if ($page > 1) {
+    $filters['page'] = $page;
+}
+$lang = array_merge($lang, require __DIR__ . "/languages/reviews_$locale.php",
+    require __DIR__ . "/languages/reservations_$locale.php");
 // Load the ratings together before rendering the cards.
 $reviewRatings = (new PropertyReview($pdo))->ratingsForProperties(array_column($properties, 'id'));
 $category = new Category($pdo);
@@ -188,7 +198,7 @@ require __DIR__ . '/includes/layout/header.php';
         </div>
         <div class="result-controls d-flex flex-wrap align-items-center justify-content-between">
             <form class="categories d-flex flex-wrap align-items-center" method="get" action="#results">
-                <?php foreach ($filters as $key => $value): ?>
+                <?php foreach ($formFilters as $key => $value): ?>
                     <?php if ($key !== 'category'): ?>
                         <input type="hidden" name="<?= $key ?>" value="<?= escapeHtml($value) ?>">
                     <?php endif; ?>
@@ -202,7 +212,7 @@ require __DIR__ . '/includes/layout/header.php';
                 <?php endforeach; ?>
             </form>
             <form class="sort-form" method="get" action="#results">
-                <?php foreach ($filters as $key => $value): ?>
+                <?php foreach ($formFilters as $key => $value): ?>
                     <?php if ($key !== 'sort'): ?>
                         <input type="hidden" name="<?= $key ?>" value="<?= escapeHtml($value) ?>">
                     <?php endif; ?>
@@ -222,6 +232,7 @@ require __DIR__ . '/includes/layout/header.php';
             <p class="empty"><?= $isFiltered ? $lang['no_match'] : $lang['no_properties'] ?></p>
         <?php endif; ?>
         <?php require __DIR__ . '/includes/properties/stay-cards.php'; ?>
+        <?php require __DIR__ . '/includes/properties/property-pages.php'; ?>
     </section>
 </main>
 <script src="assets/js/home.js?v=<?= filemtime(__DIR__ . '/assets/js/home.js') ?>" defer></script>
