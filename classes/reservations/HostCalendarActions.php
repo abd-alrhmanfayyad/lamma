@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../payments/Payment.php';
+require_once __DIR__ . '/../PhoneNumber.php';
 
 class HostCalendarActions
 {
@@ -234,11 +235,13 @@ class HostCalendarActions
         $day = Property::bookingDate($input['booking_day']);
         $guests = filter_var($input['guests'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => (int) $place['capacity']]]);
         $name = $this->optional($input['guest_name'], 120);
-        $phone = $this->optional($input['phone'], 40);
+        $phone = PhoneNumber::clean($input['phone']);
         $notes = $this->optional($input['notes'], 500);
-        if (!$name || !$phone || !preg_match('/\A[+() .\p{Nd}-]+\z/u', $phone)
-            || preg_match_all('/\p{Nd}/u', $phone) < 3 || $notes === false) {
+        if (!$name || $notes === false) {
             return 'host_action_bad_guest';
+        }
+        if ($phone === null) {
+            return 'bad_phone';
         }
         if ($guests === false) {
             return 'booking_bad_guests';

@@ -177,9 +177,15 @@ $month = $calendar->month($owner, $place, Property::bookingDate(substr($date, 0,
     array_column($properties->getOptions($id), null, 'booking_type'), Property::bookingDate($date), $now);
 check($month['days'][$date]['day_use']['status'] === 'held', 'host calendar shows guest hold');
 $manual = ['type' => 'day_use', 'booking_day' => $date, 'guests' => '2', 'guest_name' => 'Visitor',
-    'phone' => '123456', 'notes' => '', 'payment' => 'deposit', 'method' => 'cash', 'reference' => '',
+    'phone' => '079 123 4567', 'notes' => '', 'payment' => 'deposit', 'method' => 'cash', 'reference' => '',
     'payment_notes' => '', 'payment_received' => '1'];
 check($actions->manualQuote($owner, $id, $manual) === 'booking_unavailable', 'manual booking respects guest hold');
+foreach (['', '   ', '---', '123', '123456', '0751234567', '079123456', '07912345678', '0791234abc'] as $wrong) {
+    check($actions->manualQuote($owner, $id, ['phone' => $wrong] + $manual) === 'bad_phone', "manual guest phone '$wrong' refused");
+}
+check($actions->manualQuote($owner, $id, ['guest_name' => ''] + $manual) === 'host_action_bad_guest'
+    && $actions->manualQuote($owner, $id, ['notes' => str_repeat('a', 501)] + $manual) === 'host_action_bad_guest',
+    'a missing name and long notes keep the general guest message');
 check(!$guestBookings->findForUser($reservation, $owner) && !$host->findForOwner($guest, $reservation, $now)
     && $host->findForOwner($owner, $reservation, $now), 'guest and host ownership');
 $pdo->exec("UPDATE properties SET name_en = 'Renamed' WHERE id = $id");
@@ -256,6 +262,8 @@ check($actions->book($owner, $id, $manual, $customQuote) === 'host_action_quote_
     'changing payment requires a new review');
 check($actions->book($owner, $id, $manual, $manualQuote) === 'host_action_booked'
     && !$properties->getVisible(null, $filters), 'manual booking blocks guest search');
+check($manualQuote['phone'] === '+962791234567' && $pdo->query("SELECT manual_guest_phone FROM reservations
+    WHERE booking_source = 'manual'")->fetchAll(PDO::FETCH_COLUMN) === ['+962791234567'], 'manual guest phone saved in one form');
 
 $nightDate = $now->modify('+5 days')->format('Y-m-d');
 $checkoutDate = $now->modify('+6 days')->format('Y-m-d');

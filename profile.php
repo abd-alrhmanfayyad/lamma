@@ -117,7 +117,7 @@ require __DIR__ . '/includes/layout/header.php';
                 <div class="profile-field">
                     <label for="phone"><?= escapeHtml($lang['phone']) ?></label>
                     <input class="form-control" type="tel" id="phone" name="phone" value="<?= escapeHtml($phone) ?>"
-                           maxlength="20" autocomplete="tel" dir="ltr" aria-describedby="phone-hint">
+                           autocomplete="tel" dir="ltr" aria-describedby="phone-hint">
                     <small id="phone-hint"><?= escapeHtml($lang['phone_optional']) ?></small>
                 </div>
                 <button type="submit" class="profile-submit"><?= escapeHtml($lang['save_profile']) ?></button>

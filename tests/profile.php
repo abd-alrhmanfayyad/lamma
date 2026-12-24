@@ -25,7 +25,9 @@ try {
     $before = $row($id);
 
     check($auth->updateProfile($id, 'سارة', '+962 79 000 0000') === null
-        && $row($id)['name'] === 'سارة' && $row($id)['phone'] === '+962 79 000 0000', 'profile name and phone saved');
+        && $row($id)['name'] === 'سارة' && $row($id)['phone'] === '+962790000000', 'profile name and phone saved');
+    check($auth->updateProfile($id, 'سارة', '٠٧٩١٢٣٤٥٦٧') === null && $row($id)['phone'] === '+962791234567',
+        'a phone in Arabic digits is saved in the same form');
     check($auth->updateProfile($id, 'Sara', '') === null && $row($id)['phone'] === null, 'empty phone stored as NULL');
 
     $saved = $row($id);
@@ -33,9 +35,19 @@ try {
         && $auth->updateProfile($id, str_repeat('a', 101), '0790000000') === 'bad_name'
         && $auth->updateProfile($id, "\xff", '0790000000') === 'bad_name'
         && $row($id) === $saved, 'empty, too long and invalid names refused');
-    check($auth->updateProfile($id, 'New', '07900abc00') === 'bad_phone'
-        && $auth->updateProfile($id, 'New', '079000') === 'bad_phone'
-        && $row($id) === $saved, 'letters and too short phone refused');
+    foreach (['07900abc00', '079000', '1111111', '0751234567', '---'] as $wrong) {
+        check($auth->updateProfile($id, 'New', $wrong) === 'bad_phone' && $row($id) === $saved, "profile phone $wrong refused");
+    }
+
+    // Numbers saved before the shared rule stay as they are until the user types a new one.
+    foreach (['1111111', '079 000 0000'] as $old) {
+        $pdo->prepare('UPDATE users SET phone = ? WHERE id = ?')->execute([$old, $id]);
+        check($auth->updateProfile($id, 'Renamed', $old) === null && $row($id)['name'] === 'Renamed'
+            && $row($id)['phone'] === $old, "changing only the name keeps the old phone $old");
+        check($auth->updateProfile($id, 'Sara', '2222222') === 'bad_phone' && $row($id)['phone'] === $old,
+            'a new phone must follow the rule');
+    }
+    check($auth->updateProfile($id, 'Sara', '') === null && $row($id)['phone'] === null, 'an old phone can be removed');
 
     check($row($other) === $otherBefore, 'other users are unchanged');
     check(array_diff_key($row($id), ['name' => 1, 'phone' => 1])

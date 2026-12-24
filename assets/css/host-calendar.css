@@ -131,7 +131,8 @@
 .host-booking-dialog-body .host-actions { margin: 0; }
 .host-booking-dialog-body .host-booking { padding: 0; border: 0; border-radius: 0; }
 .host-booking-dialog-body .host-booking > p { margin: 0 0 8px; }
-.host-booking-dialog-body .host-action-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* Fields start at the top, so an error under one field does not push its neighbour down. */
+.host-booking-dialog-body .host-action-form { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 .host-booking-dialog-body .host-action-form:first-of-type { margin-block-start: 0; }
 .host-booking-dialog-body [data-manual-place-form] label { grid-column: 1 / -1; }
 .host-booking-dialog-body [data-manual-place-form] button { display: none; }

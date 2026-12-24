@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../PhoneNumber.php';
+
 class Auth
 {
     // Visible ASCII only, shared by PHP and the HTML password fields.
@@ -48,11 +50,18 @@ class Auth
         if (!mb_check_encoding($name, 'UTF-8') || $name === '' || mb_strlen($name, 'UTF-8') > 100) {
             return 'bad_name';
         }
-        if ($phone !== '' && !preg_match('/\A\+?[0-9 ]{7,20}\z/', $phone)) {
-            return 'bad_phone';
+        // The form always sends the phone. If the user did not change it, keep an older number exactly as it was saved.
+        $savedPhone = $this->users->findById($id)['phone'] ?? null;
+        if ($phone === '') {
+            $phone = null;
+        } elseif ($phone !== $savedPhone) {
+            $phone = PhoneNumber::clean($phone);
+            if ($phone === null) {
+                return 'bad_phone';
+            }
         }
 
-        $this->users->updateProfile($id, $name, $phone === '' ? null : $phone);
+        $this->users->updateProfile($id, $name, $phone);
         return null;
     }
 

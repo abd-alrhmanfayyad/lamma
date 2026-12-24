@@ -103,7 +103,7 @@ return [
     'host_action_closure_conflict' => 'This period overlaps an existing temporary closure.',
     'host_action_booking_conflict' => 'This period overlaps a confirmed booking or an active hold.',
     'host_action_closure_changed' => 'This closure has changed or ended. Select an active closure again.',
-    'host_action_bad_guest' => 'Enter a guest name and valid phone number. Notes must be 500 characters or fewer.',
+    'host_action_bad_guest' => 'Enter a guest name. Notes must be 500 characters or fewer.',
     'host_action_bad_amount' => 'Choose a valid payment amount up to the total price. A recorded payment must be greater than zero.',
     'host_action_bad_method' => 'Check the payment method, transfer reference and notes.',
     'host_action_choose_method' => 'Choose a method',

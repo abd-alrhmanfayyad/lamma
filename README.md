@@ -221,6 +221,7 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | --- | --- |
 | `classes/Database.php` | Opens the PDO connection using the local settings |
 | `classes/Site.php` | Knows the address of the site, whether it is a demo, and the Esri key |
+| `classes/PhoneNumber.php` | Checks a phone number and returns it in one form, such as +962791234567. The profile and the manual reservation use it |
 | `classes/AttemptLimit.php` | Limits wrong passwords, new accounts and photo uploads from one network |
 | `classes/accounts/` | User accounts and authentication |
 | `classes/admin/` | Admin statistics, properties, reservations, and calendar |

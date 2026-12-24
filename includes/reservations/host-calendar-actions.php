@@ -43,6 +43,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
             data-error-field="<?= match ($flash['message']) {
                 'host_action_bad_amount' => 'amount',
                 'booking_bad_guests' => 'guests',
+                'bad_phone' => 'phone',
                 default => '',
             } ?>" role="<?= $flash['success'] ? 'status' : 'alert' ?>"><?= $lang[$flash['message']] ?></p>
     <?php endif; ?>
@@ -146,7 +147,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                         <input name="guest_name" maxlength="120" value="<?= $formValue($manualInput, 'guest_name') ?>" dir="auto" required>
                     </label>
                     <label><?= $lang['host_action_phone'] ?>
-                        <input type="tel" name="phone" maxlength="40" value="<?= $formValue($manualInput, 'phone') ?>" dir="ltr" required>
+                        <input type="tel" name="phone" placeholder="0791234567" value="<?= $formValue($manualInput, 'phone') ?>" dir="ltr" required>
                     </label>
                     <label><?= $lang['booking_guests'] ?>
                         <input type="number" name="guests" min="1" max="<?= (int) $places[$propertyId]['capacity'] ?>" value="<?= $formValue($manualInput, 'guests', '1') ?>" required>
