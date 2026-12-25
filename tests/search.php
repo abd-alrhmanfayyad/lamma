@@ -93,6 +93,23 @@ try {
     $day = Property::bookingClock()->modify('+3 days')->format('Y-m-d');
     check($ids(['sort' => 'price_high', 'type' => 'day_use', 'date' => $day]) === [$amman, $irbid, $aqaba],
         'sort works with a date');
+    check($ids(['city' => 'nowhere', 'type' => 'day_use', 'date' => $day]) === [], 'a date search without matching places is empty');
+
+    // A long list: every third place is closed on the day, and every fourth has a closed weekday.
+    $pdo->exec("INSERT INTO properties (owner_id, category_id, name_ar, name_en, description_ar, description_en,
+        city_ar, city_en, address_ar, address_en, capacity, approval_status)
+        SELECT $user, 1, 'كثير', 'Many', 'وصف', 'Test', 'معان', 'Maan', 'شارع', 'Street', 4, 'approved' FROM seq_1_to_1100");
+    $many = array_reverse($ids(['city' => 'Maan']));
+    $from = $many[0];
+    $weekday = (int) (new DateTime($day))->format('N') - 1;
+    $pdo->exec("INSERT INTO booking_options (property_id, booking_type, price, check_in, check_out)
+        SELECT id, 'day_use', 50, '10:00', '18:00' FROM properties WHERE id >= $from");
+    $pdo->exec("INSERT INTO blocked_dates (property_id, start_datetime, end_datetime)
+        SELECT id, '$day 12:00', '$day 13:00' FROM properties WHERE id >= $from AND id % 3 = 0");
+    $pdo->exec("INSERT INTO property_weekly_closures SELECT id, $weekday FROM properties WHERE id >= $from AND id % 4 = 0");
+    $open = array_filter(array_reverse($many), static fn (int $id): bool => $id % 3 && $id % 4);
+    check(count($many) === 1100 && $ids(['city' => 'Maan', 'type' => 'day_use', 'date' => $day]) === array_values($open),
+        'a date search checks every place of a long list and keeps the order');
 } finally {
     $pdo->rollBack();
 }

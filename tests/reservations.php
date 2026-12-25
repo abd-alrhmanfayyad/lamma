@@ -377,6 +377,13 @@ $pdo->exec("INSERT INTO reservations (user_id, booking_option_id, start_datetime
     SELECT IF(seq <= 102,$guest,$admin),$optionId,'2020-01-01' + INTERVAL seq DAY,
     '2020-01-02' + INTERVAL seq DAY,1,100,20,'full','confirmed' FROM seq_1_to_103");
 $firstDue = (int) $pdo->query("SELECT MIN(id) FROM reservations WHERE start_datetime < '2021-01-01'")->fetchColumn();
+// These must keep their status: an unpaid stay, a cancelled stay, and one that ends a second from now.
+$soon = $now->modify('+1 second')->format('Y-m-d H:i:s');
+$pdo->exec("INSERT INTO reservations (user_id, booking_option_id, start_datetime, end_datetime,
+    guests_count, total_price, deposit_amount, payment_type, status)
+    SELECT $guest,$optionId,'2020-06-01' + INTERVAL seq DAY, IF(seq = 3, '$soon', '2020-06-02' + INTERVAL seq DAY),
+    1,100,20,'full',ELT(seq,'pending','cancelled','confirmed') FROM seq_1_to_3");
+$notDue = $pdo->lastInsertId();
 $completed = static fn() => (int) $pdo->query("SELECT COUNT(*) FROM reservations
     WHERE status='completed' AND completed_at=end_datetime")->fetchColumn();
 Reservation::completeDue($pdo, $now, $admin, $firstDue);
@@ -384,11 +391,14 @@ check($completed() === 0, 'guest cannot complete another guest booking');
 Reservation::completeDue($pdo, $now, $guest, $firstDue);
 check($completed() === 1, 'single booking completion');
 Reservation::completeDue($pdo, $now, $guest);
-check($completed() === 102, 'guest completion spans batches and excludes other accounts');
+check($completed() === 102, 'guest completion finishes every due stay and excludes other accounts');
 Reservation::completeDue($pdo, $now, $guest, asHost: true);
 check($completed() === 102, 'unrelated host cannot complete stays');
 Reservation::completeDue($pdo, $now, $owner, asHost: true);
 check($completed() === 103, 'owner completes remaining due stays only');
+check($pdo->query("SELECT status FROM reservations WHERE id >= $notDue AND completed_at IS NULL ORDER BY id")->fetchAll(PDO::FETCH_COLUMN)
+    === ['pending', 'cancelled', 'confirmed'], 'an unpaid, cancelled or running stay is not completed');
+$pdo->exec("UPDATE reservations SET status = 'cancelled' WHERE id >= $notDue");
 $reviews = new PropertyReview($pdo);
 check($reviews->save($owner, $firstDue, 'create', '5', 'Test') === 'review_unavailable'
     && $reviews->save($guest, $replacement, 'create', '5', 'Test') === 'review_unavailable',

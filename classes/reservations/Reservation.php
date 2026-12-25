@@ -7,7 +7,6 @@ class Reservation
 {
     // Longer than a Stripe payment page, which stays open for 31 minutes.
     public const HOLD_MINUTES = 35;
-    private const COMPLETION_BATCH_SIZE = 100;
     // Upcoming stays only: confirmed, or pending while the payment hold is still open. Both ? are the current time.
     public const CANCELLABLE_SQL = "start_datetime > ? AND (status = 'confirmed' OR (status = 'pending' AND expires_at > ?))";
 
@@ -111,7 +110,6 @@ class Reservation
         ?int $reservationId = null, bool $asHost = false): void
     {
         $cutoff = $clock->format('Y-m-d H:i:s');
-        $limit = self::COMPLETION_BATCH_SIZE;
         // Only finish stays relevant to the account opening this page.
         $scope = $asHost
             ? 'JOIN booking_options o ON o.id = r.booking_option_id
@@ -123,22 +121,14 @@ class Reservation
             $params[] = $reservationId;
         }
         try {
-            $due = $pdo->prepare("SELECT r.id FROM reservations r $scope
-                AND r.status = 'confirmed' AND r.end_datetime <= ? ORDER BY r.end_datetime, r.id LIMIT $limit");
-            do {
-                $due->execute([...$params, $cutoff]);
-                $ids = $due->fetchAll(PDO::FETCH_COLUMN);
-                if (!$ids) {
-                    return;
-                }
-
-                // Lock only selected reservation rows and repeat the guard in the same write as the timestamp.
-                $placeholders = implode(', ', array_fill(0, count($ids), '?'));
-                $stmt = $pdo->prepare("UPDATE reservations FORCE INDEX (PRIMARY)
-                    SET status = 'completed', completed_at = end_datetime
-                    WHERE id IN ($placeholders) AND status = 'confirmed' AND end_datetime <= ?");
-                $stmt->execute([...$ids, $cutoff]);
-            } while (count($ids) === $limit && $stmt->rowCount() > 0);
+            $due = $pdo->prepare("SELECT r.id FROM reservations r $scope AND r.status = 'confirmed' AND r.end_datetime <= ?");
+            $due->execute([...$params, $cutoff]);
+            // Lock one reservation at a time, and check again in the same write that it is still confirmed.
+            $finish = $pdo->prepare("UPDATE reservations SET status = 'completed', completed_at = end_datetime
+                WHERE id = ? AND status = 'confirmed' AND end_datetime <= ?");
+            foreach ($due->fetchAll(PDO::FETCH_COLUMN) as $id) {
+                $finish->execute([$id, $cutoff]);
+            }
         } catch (PDOException $error) {
             // Readers can still derive the display status if a later request needs to retry the write.
             error_log($error->getMessage());

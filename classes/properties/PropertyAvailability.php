@@ -2,8 +2,6 @@
 
 class PropertyAvailability
 {
-    private const SEARCH_BATCH_SIZE = 500;
-
     public function __construct(private PDO $pdo)
     {
     }
@@ -25,21 +23,18 @@ class PropertyAvailability
 
     public function filterAvailable(array $places, DateTimeImmutable $day, DateTimeImmutable $clock): array
     {
-        $available = [];
         // Include the checkout day for overnight stays. Test each exact slot below.
         $start = $day->format('Y-m-d H:i:s');
         $end = $day->modify('+2 days')->format('Y-m-d H:i:s');
-        // Fetch conflicts per batch instead of querying each search result.
-        foreach (array_chunk($places, self::SEARCH_BATCH_SIZE) as $batch) {
-            $conflicts = $this->conflictsByProperty(array_column($batch, 'id'), $start, $end, $clock);
-            foreach ($batch as $place) {
-                [$from, $until] = $this->bookingPeriod($day, $place);
-                $status = $this->periodStatus($day, $from, $until, $clock,
-                    $place['booking_window_days'], $conflicts[$place['id']]);
-                if ($status === 'available') {
-                    unset($place['booking_type'], $place['check_in'], $place['check_out']);
-                    $available[] = $place;
-                }
+        // Fetch the conflicts of all places together instead of querying each search result.
+        $conflicts = $this->conflictsByProperty(array_column($places, 'id'), $start, $end, $clock);
+        $available = [];
+        foreach ($places as $place) {
+            [$from, $until] = $this->bookingPeriod($day, $place);
+            $status = $this->periodStatus($day, $from, $until, $clock, $place['booking_window_days'], $conflicts[$place['id']]);
+            if ($status === 'available') {
+                unset($place['booking_type'], $place['check_in'], $place['check_out']);
+                $available[] = $place;
             }
         }
         return $available;
