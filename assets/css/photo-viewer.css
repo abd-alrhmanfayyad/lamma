@@ -19,7 +19,6 @@
     background: #34363b;
     color: white;
 }
-.photo-viewer button[hidden] { display: none; }
 .photo-viewer button:hover { background: #4a4c52; }
 .photo-viewer button:focus-visible { outline-color: white; }
 .photo-toolbar button { font: 28px/1 system-ui, sans-serif; }

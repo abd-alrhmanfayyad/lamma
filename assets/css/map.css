@@ -55,7 +55,6 @@
 }
 #location-results li:hover, #location-results li[aria-selected="true"] { background: var(--soft); }
 #location-results li[aria-selected="true"] { outline: 2px solid var(--link); }
-#location-results[hidden], .picker-map [hidden] { display: none; }
 /* Left and right, not start and end: the map itself is the same in both languages. */
 .map-tools {
     position: absolute;

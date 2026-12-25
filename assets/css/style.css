@@ -12,6 +12,17 @@
     --coral: #ec4233;
     --link: #b52b20;
     --shadow: 0 8px 28px #22253523;
+    /* Status colors of bookings and listings: the text and its background. */
+    --pending-text: #7a4d0a;
+    --pending-back: #fff0d8;
+    --confirmed-text: #237344;
+    --confirmed-back: #e5f4eb;
+    --ongoing-text: #523088;
+    --ongoing-back: #f0e6ff;
+    --completed-text: #234e84;
+    --completed-back: #e3efff;
+    --cancelled-text: #95271b;
+    --cancelled-back: #ffe5e1;
 }
 /* Override the shared colors for dark mode. */
 [data-theme="dark"] {
@@ -24,8 +35,20 @@
     --soft: #303136;
     --link: #ff887b;
     --shadow: 0 8px 28px #0004;
+    --pending-text: #f4cf8d;
+    --pending-back: #42321e;
+    --confirmed-text: #a9e3bd;
+    --confirmed-back: #20392a;
+    --ongoing-text: #ead9ff;
+    --ongoing-back: #3d2b57;
+    --completed-text: #cee2ff;
+    --completed-back: #283d56;
+    --cancelled-text: #ffc0b8;
+    --cancelled-back: #542d29;
 }
 * { box-sizing: border-box; }
+/* An element with the hidden attribute stays hidden, even when a class gives it a display value. */
+[hidden] { display: none !important; }
 body {
     margin: 0;
     background: var(--background);
@@ -59,16 +82,11 @@ a { color: inherit; text-decoration: none; }
 .badge { line-height: inherit; white-space: normal; text-align: inherit; }
 /* Booking status colors for the guest, host and admin pages. */
 .reservation-status { color: var(--text); background: var(--soft); }
-.reservation-status[data-status="pending"] { color: #7a4d0a; background: #fff0d8; }
-.reservation-status[data-status="confirmed"] { color: #237344; background: #e5f4eb; }
-.reservation-status[data-status="ongoing"] { color: #523088; background: #f0e6ff; }
-.reservation-status[data-status="completed"] { color: #234e84; background: #e3efff; }
-.reservation-status[data-status="cancelled"] { color: #95271b; background: #ffe5e1; }
-[data-theme="dark"] .reservation-status[data-status="pending"] { color: #f4cf8d; background: #42321e; }
-[data-theme="dark"] .reservation-status[data-status="confirmed"] { color: #a9e3bd; background: #20392a; }
-[data-theme="dark"] .reservation-status[data-status="ongoing"] { color: #ead9ff; background: #3d2b57; }
-[data-theme="dark"] .reservation-status[data-status="completed"] { color: #cee2ff; background: #283d56; }
-[data-theme="dark"] .reservation-status[data-status="cancelled"] { color: #ffc0b8; background: #542d29; }
+.reservation-status[data-status="pending"] { color: var(--pending-text); background: var(--pending-back); }
+.reservation-status[data-status="confirmed"] { color: var(--confirmed-text); background: var(--confirmed-back); }
+.reservation-status[data-status="ongoing"] { color: var(--ongoing-text); background: var(--ongoing-back); }
+.reservation-status[data-status="completed"] { color: var(--completed-text); background: var(--completed-back); }
+.reservation-status[data-status="cancelled"] { color: var(--cancelled-text); background: var(--cancelled-back); }
 .alert { --bs-alert-bg: var(--soft); }
 .btn-booking {
     --bs-btn-bg: var(--link);

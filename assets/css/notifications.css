@@ -170,7 +170,6 @@
     gap: 2px;
     overflow-wrap: anywhere;
 }
-.notification-entry-title { font-weight: 700; }
 .notification-property { color: var(--text); }
 .notification-detail, .notification-time {
     color: var(--muted);
@@ -202,7 +201,6 @@
     padding-block-end: 12px;
     border-bottom: 1px solid var(--line);
 }
-.notification-category { display: flex; align-items: center; gap: 8px; }
 .notification-category select, .notification-more {
     border: 1px solid var(--line);
     background: var(--surface);
@@ -218,7 +216,6 @@
 }
 .notifications-page .notification-row:last-child, .notification-preview .notification-row:last-child { border-bottom: 0; }
 .notification-more { display: block; margin: 20px auto 0; }
-.notification-bell [hidden], .notifications-page [hidden] { display: none !important; }
 
 /* Dock the preview at the bottom and leave room for the phone's home indicator. */
 @media (max-width: 640px) {

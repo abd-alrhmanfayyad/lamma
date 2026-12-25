@@ -17,7 +17,6 @@
     margin-block-start: 12px;
 }
 .host-action-form label { display: grid; gap: 4px; min-width: 0; }
-.host-action-form label[hidden] { display: none; }
 .host-action-form label input:not([type="checkbox"]),
 .host-action-form select,
 .host-action-form textarea {
@@ -33,7 +32,6 @@
 }
 .host-action-form .host-action-wide,
 .host-action-form .host-action-checkbox { grid-column: 1 / -1; }
-.host-action-form .host-action-checkbox { display: flex; align-items: center; gap: 8px; }
 .host-action-form button { justify-self: start; }
 [data-theme="dark"] .host-action-form { color-scheme: dark; }
 
@@ -51,7 +49,6 @@
 }
 .host-booking-dialog[open] { display: flex; flex-direction: column; }
 .host-booking-dialog::backdrop { background: rgb(18 20 25 / .62); }
-.host-booking-dialog [hidden] { display: none; }
 .host-booking-dialog-header, .host-booking-dialog-footer { padding: 12px 20px; }
 .host-booking-dialog-header {
     gap: 12px;
@@ -102,6 +99,7 @@
     container-type: inline-size;
     --month-good: #08785d;
     --month-booked: #945200;
+    --month-ongoing: #6b429e;
     --month-held: #8c5a04;
     --month-blocked: #d73528;
     --month-quiet: #727581;
@@ -113,11 +111,11 @@
 [data-theme="dark"] .host-monthly {
     --month-good: #68dcba;
     --month-booked: #f5be6b;
+    --month-ongoing: #d9b7ff;
     --month-held: #fddd8b;
     --month-blocked: #ff8c7c;
     --month-quiet: #b5b6bf;
 }
-.host-monthly [hidden] { display: none; }
 .host-monthly :is(h2,h3,h4,p) { margin: 0; }
 .host-monthly :is(.monthly-top,.monthly-nav,.monthly-nav nav,.monthly-top p,.monthly-panel-title,.monthly-slot,.monthly-slot h4,.monthly-state,.monthly-buttons) {
     display: flex; align-items: center; gap: 8px;
@@ -157,8 +155,7 @@
 .monthly-guide { text-align: center; }
 .host-monthly [data-status="available"] { --month-signal: var(--month-good); }
 .host-monthly [data-status="confirmed"] { --month-signal: var(--month-booked); }
-.host-monthly [data-status="ongoing"] { --month-signal: #6b429e; }
-[data-theme="dark"] .host-monthly [data-status="ongoing"] { --month-signal: #d9b7ff; }
+.host-monthly [data-status="ongoing"] { --month-signal: var(--month-ongoing); }
 .host-monthly [data-status="held"] { --month-signal: var(--month-held); }
 .host-monthly [data-status="blocked"] { --month-signal: var(--month-blocked); }
 .host-monthly [data-status="outside"], .host-monthly [data-status="past"] { --month-signal: var(--month-quiet); }

@@ -6,7 +6,6 @@
     border-radius: 10px;
     padding: 7px 12px;
 }
-.reservation-actions [hidden] { display: none; }
 .reservation-actions button, .reservation-actions summary { color: var(--link); }
 /* A flex summary has no default marker, so nothing overlaps the text in RTL. */
 .reservation-date summary { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
@@ -48,7 +47,6 @@
     gap: 8px 14px;
 }
 .reservation-data dd { margin: 0; font-weight: 700; }
-.reservation-empty { display: block; }
 .reservation-empty a { color: var(--link); text-decoration: underline; }
 @media (max-width: 620px) {
     .reservation-card { grid-template-columns: minmax(0, 1fr); }

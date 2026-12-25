@@ -26,7 +26,7 @@ require __DIR__ . '/includes/layout/header.php';
             <button type="button" data-state="all" aria-pressed="true"><?= $notificationText['all'] ?></button>
             <button type="button" data-state="unread" aria-pressed="false"><?= $notificationText['unread'] ?></button>
         </div>
-        <label class="notification-category">
+        <label class="notification-category d-flex align-items-center gap-2">
             <?= $notificationText['category'] ?>
             <select data-group>
                 <?php foreach (['all', ...array_keys(NotificationInbox::GROUPS)] as $group): ?>

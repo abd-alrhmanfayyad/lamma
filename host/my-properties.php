@@ -136,7 +136,7 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                     <form class="booking-window-form d-flex flex-wrap align-items-end" method="post">
                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                         <input type="hidden" name="property_id" value="<?= (int) $place['id'] ?>">
-                        <label><?= $lang['booking_window_days'] ?>
+                        <label class="fw-bold"><?= $lang['booking_window_days'] ?>
                             <input class="form-control" name="booking_window_days" type="number" min="1" max="<?= Property::MAX_BOOKING_WINDOW ?>"
                                    value="<?= (int) $place['booking_window_days'] ?>" required>
                         </label>

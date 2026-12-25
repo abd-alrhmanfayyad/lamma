@@ -75,8 +75,8 @@ $label = $lang[$mine ? 'rv_edit' : 'rv_create'];
                 <small class="rv-counter"><bdi><span><?= mb_strlen($comment) ?></span> / 1000</bdi></small>
                 <small id="rv-note-<?= $id ?>"><?= $lang['rv_privacy'] ?></small>
                 <div class="rv-error" id="rv-error-<?= $id ?>" role="alert" data-error></div>
-                <button type="submit" class="rv-primary"><?= $lang[$mine ? 'rv_save' : 'rv_submit'] ?></button>
-                <button type="button" data-close><?= $lang['rv_cancel'] ?></button>
+                <button type="submit" class="rv-primary w-100"><?= $lang[$mine ? 'rv_save' : 'rv_submit'] ?></button>
+                <button type="button" class="w-100" data-close><?= $lang['rv_cancel'] ?></button>
             </form>
         </dialog>
     <?php endif; ?>

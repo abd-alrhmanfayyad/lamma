@@ -31,7 +31,6 @@
 }
 .host-payment-dialog[open] { display: flex; flex-direction: column; }
 .host-payment-dialog::backdrop { background: rgb(10 11 15 / .72); }
-.host-payment-dialog [hidden], .host-payment-entry label[hidden] { display: none; }
 .host-payment-dialog-header {
     gap: 12px;
     padding: 16px var(--payment-inset) 6px;

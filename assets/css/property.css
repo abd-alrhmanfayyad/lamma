@@ -1,5 +1,5 @@
 .stay-page { width: min(93%, 1160px); margin: 22px auto 72px; overflow-wrap: anywhere; }
-.stay-back, .stay-map-link, .stay-meta, .stay-meta span, .stay-rate-top, .stay-rate-name, .stay-amenities li {
+.stay-back, .stay-map-link, .stay-meta, .stay-meta span, .stay-amenities li {
     display: flex;
     align-items: center;
     gap: 8px;
@@ -106,8 +106,6 @@
 }
 .stay-rate:has(:checked) { border-color: var(--link); background: var(--soft); }
 .stay-rate input { margin: 0; width: 17px; height: 17px; accent-color: var(--link); }
-.stay-rate-top { justify-content: space-between; flex-wrap: wrap; }
-.stay-rate-name { font-weight: 700; }
 .stay-rate-name .icon { width: 18px; height: 18px; color: var(--link); }
 .stay-rate-times { gap: 4px 12px; margin-block-start: 5px; color: var(--muted); font-size: 14px; }
 .stay-rate-times bdi { color: var(--text); }
@@ -128,13 +126,11 @@
 .stay-booking-details dd { margin: 0; font-weight: 700; }
 .stay-booking-error, .stay-status { color: var(--link); font-weight: 700; }
 .stay-payment-link { display: block; text-align: center; margin-block: 12px; text-decoration: none; }
-.stay-payment-link[hidden] { display: none; }
 .stay-booking-submit {
     --bs-btn-padding-x: 12px;
     --bs-btn-padding-y: 8px;
     --bs-btn-font-weight: 800;
 }
-.stay-booking [hidden] { display: none; }
 .stay-calendar {
     --calendar-available-bg: #e5f5eb;
     --calendar-available-text: #205639;

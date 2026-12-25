@@ -95,7 +95,7 @@
         content.dataset.notificationId = item.id;
         content.addEventListener('click', () => update(view, 'open', item.id));
 
-        const heading = make('span', 'notification-entry-title', text.events[item.type] || text.title);
+        const heading = make('span', 'notification-entry-title fw-bold', text.events[item.type] || text.title);
         heading.append(make('span', 'notification-sr', ' · ' + text[item.read ? 'read' : 'unread']));
         const details = make('span', 'notification-entry-details');
         details.append(heading);

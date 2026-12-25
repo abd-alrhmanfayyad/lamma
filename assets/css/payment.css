@@ -35,7 +35,6 @@
     border-radius: 10px;
     background: var(--soft);
 }
-.payment-time[hidden] { display: none; }
 /* Keep the timer width steady as the digits change. */
 [data-countdown] { font-variant-numeric: tabular-nums; font-weight: 700; color: var(--link); }
 

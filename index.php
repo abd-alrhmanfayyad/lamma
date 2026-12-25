@@ -166,7 +166,7 @@ require __DIR__ . '/includes/layout/header.php';
         </div>
         <label class="date-field">
             <?php icon('date'); ?>
-            <span><?= $lang['date'] ?></span>
+            <span class="w-100"><?= $lang['date'] ?></span>
             <input type="date" name="date" min="<?= $today ?>" value="<?= $filters['date'] ?? '' ?>"
                    aria-label="<?= $lang['date'] ?>">
         </label>

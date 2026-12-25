@@ -45,7 +45,6 @@
 .rv-link, .rv-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 700; }
 .rv-more { border: 1px solid currentColor; border-radius: 10px; padding: 8px 22px; }
 .rv-more[aria-busy], .rv-primary:disabled { cursor: wait; opacity: .7; }
-.rv-own [hidden] { display: none; }
 .rv-primary:disabled::before, .rv-more[aria-busy]::before {
     content: "";
     width: 14px;
@@ -81,7 +80,6 @@ body:has(.rv-dialog[open]) { overflow: hidden; }
 .rv-dialog form { padding: 16px 24px 10px; }
 .rv-dialog button { min-height: 44px; min-width: 44px; }
 .rv-dialog .rv-heading button { font: 26px sans-serif; }
-.rv-dialog form > button { width: 100%; }
 .rv-place { gap: 12px; padding: 12px; margin-top: 10px; background: var(--soft); border-radius: 12px; }
 .rv-place img { width: 56px; height: 56px; object-fit: cover; border-radius: 9px; }
 .rv-dialog fieldset { text-align: center; padding: 2px 0 0; margin: 16px 0; border: 0; min-inline-size: 0; }

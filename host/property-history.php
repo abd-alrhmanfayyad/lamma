@@ -42,17 +42,17 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
         <a class="edit-link" href="edit-property.php?<?= escapeHtml($query) ?>"><?= $lang['edit_start'] ?></a>
     <?php else: ?>
         <div class="request-grid d-grid align-items-start">
-            <nav aria-label="<?= $pageTitle ?>">
+            <nav class="d-grid gap-2" aria-label="<?= $pageTitle ?>">
                 <?php foreach ($history as $row): ?>
-                    <a href="?<?= escapeHtml($query . '&request=' . $row['id']) ?>#changes"
+                    <a class="card" href="?<?= escapeHtml($query . '&request=' . $row['id']) ?>#changes"
                        <?= (int) $row['id'] === (int) $selected ? 'aria-current="page"' : '' ?>>
                         <strong><?= sprintf($lang['edit_number'], $row['id']) ?></strong>
                         <span class="badge status <?= escapeHtml($row['status']) ?>"><?= $lang['edit_' . $row['status']] ?></span>
-                        <small><bdi><?= escapeHtml($row['created_at']) ?></bdi></small>
+                        <small class="w-100"><bdi><?= escapeHtml($row['created_at']) ?></bdi></small>
                     </a>
                 <?php endforeach; ?>
             </nav>
-            <section id="changes">
+            <section class="card" id="changes">
                 <h2><?= sprintf($lang['edit_number'], $detail['id']) ?></h2>
                 <span class="badge status <?= escapeHtml($detail['status']) ?>"><?= $lang['edit_' . $detail['status']] ?></span>
                 <p class="muted"><?= $lang['edit_sent_at'] ?> <bdi><?= escapeHtml($detail['created_at']) ?></bdi></p>

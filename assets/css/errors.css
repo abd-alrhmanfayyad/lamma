@@ -9,7 +9,7 @@
     --error-bg: #421f26;
 }
 /* Only draw the alert box when it has a visible message. */
-body [role="alert"]:not([hidden]):not(:empty) {
+body [role="alert"]:not(:empty) {
     display: block;
     position: relative;
     padding: 12px 14px;
@@ -26,7 +26,7 @@ body [role="alert"]:not([hidden]):not(:empty) {
     line-height: 1.55;
     scroll-margin-block: 20vh;
 }
-body [role="alert"]:not([hidden]):not(:empty)::before {
+body [role="alert"]:not(:empty)::before {
     content: "!";
     position: absolute;
     inset-inline-start: 12px;
@@ -46,7 +46,7 @@ body :is(input, select, textarea)[aria-invalid="true"]:not([type="hidden"]) {
 
 body [role="alert"]:focus { outline: 2px solid var(--error-border); outline-offset: 3px; }
 body [role="alert"] a { color: inherit; text-decoration: underline; }
-body [role="alert"][hidden], body [role="alert"]:empty { display: none; }
+body [role="alert"]:empty { display: none; }
 body [data-payment-dialog-error] { margin: 0 var(--payment-inset) 16px; }
 /* Let the error span the full row even when fields sit side by side. */
 body [role="alert"].field-error { margin: 6px 0; grid-column: 1 / -1; }

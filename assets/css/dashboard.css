@@ -165,5 +165,4 @@
 
 .host-payment-actions { gap: 8px 16px; margin-block-start: 12px; }
 .host-payment-actions a, .host-payment-link { display: inline-flex; align-items: center; min-height: 44px; }
-.host-payment-actions [hidden] { display: none; }
 .host-payment-link { color: var(--link); text-decoration: underline; font-weight: 700; }

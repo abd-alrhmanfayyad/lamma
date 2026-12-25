@@ -31,15 +31,8 @@
     gap: 24px;
     margin-top: 24px;
 }
-.request-grid nav { display: grid; gap: 8px; }
-.request-grid nav a, .request-grid section {
-    padding: 16px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: var(--surface);
-}
+.request-grid .card { padding: 16px; }
 .request-grid nav a { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
-.request-grid nav small { width: 100%; }
 .request-grid nav a:hover { border-color: var(--link); }
 /* Highlight the request currently open in the details panel. */
 .request-grid a[aria-current] { box-shadow: inset 0 0 0 2px var(--link); }
@@ -52,7 +45,6 @@
     border-top: 1px solid var(--line);
 }
 .request-change strong { grid-column: 1 / -1; }
-.request-change small { display: block; }
 .request-change bdi, .edit-reason bdi { white-space: pre-line; }
 .request-gallery { grid-template-columns: repeat(auto-fill, minmax(min(135px, 100%), 1fr)); gap: 14px; }
 .request-gallery figure { margin: 0; font-size: 15px; }

@@ -98,8 +98,8 @@ if (!isset($booking)) {
                         <input type="hidden" name="quote[<?= escapeHtml($option['booking_type']) ?>]"
                                value="<?= escapeHtml(Reservation::quoteToken($place, $option, $quoteKey)) ?>">
                         <label class="stay-rate">
-                            <span class="stay-rate-top">
-                                <span class="stay-rate-name">
+                            <span class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+                                <span class="stay-rate-name d-flex align-items-center gap-2 fw-bold">
                                     <input type="radio" name="type" value="<?= escapeHtml($option['booking_type']) ?>"
                                            data-price="<?= displayAmount($option['price']) ?>"
                                            data-deposit="<?= displayAmount($option['deposit_amount']) ?>"

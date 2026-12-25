@@ -120,7 +120,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                         <input type="hidden" name="review_token" value="<?= escapeHtml($review['token']) ?>">
 <?php /* Only ask the host to confirm receipt when a payment is included. */ ?>
                         <?php if ($quote['method']): ?>
-                            <label class="host-action-checkbox"><input type="checkbox" name="payment_received" value="1" required> <?= $lang['host_action_payment_confirm'] ?></label>
+                            <label class="host-action-checkbox d-flex align-items-center gap-2"><input type="checkbox" name="payment_received" value="1" required> <?= $lang['host_action_payment_confirm'] ?></label>
                         <?php endif; ?>
                         <button class="btn btn-primary" type="submit"><?= $lang['host_action_book_save'] ?></button>
                         <button type="button" class="host-manual-edit" data-manual-edit><?= $lang['host_booking_edit'] ?></button>

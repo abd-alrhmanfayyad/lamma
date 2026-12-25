@@ -50,8 +50,8 @@ $after = $describe($detail['snapshot']);
     <?php if ($value === $before[$label]) { continue; } ?>
     <div class="request-change d-grid">
         <strong><?= escapeHtml($label) ?></strong>
-        <div><small><?= $lang['edit_base'] ?></small><bdi><?= escapeHtml($before[$label]) ?></bdi></div>
-        <div><small><?= $lang['edit_proposed'] ?></small><bdi><?= escapeHtml($value) ?></bdi></div>
+        <div><small class="d-block"><?= $lang['edit_base'] ?></small><bdi><?= escapeHtml($before[$label]) ?></bdi></div>
+        <div><small class="d-block"><?= $lang['edit_proposed'] ?></small><bdi><?= escapeHtml($value) ?></bdi></div>
     </div>
 <?php endforeach; ?>
 <?php if ($detail['base_snapshot']['photos'] !== $detail['snapshot']['photos']

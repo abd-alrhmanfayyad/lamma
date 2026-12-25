@@ -103,7 +103,7 @@ require __DIR__ . '/../includes/layout/header.php';
                 <tbody>
                     <?php foreach ($latest as $row): ?>
                         <tr>
-                            <td><bdi><?= escapeHtml((string) $row['guest_name']) ?></bdi></td>
+                            <td class="fw-bold"><bdi><?= escapeHtml((string) $row['guest_name']) ?></bdi></td>
                             <td><bdi><?= escapeHtml($row["name_$locale"]) ?></bdi></td>
                             <td data-label="<?= escapeHtml($lang['check_in']) ?>"><bdi><?= escapeHtml(substr($row['start_datetime'], 0, 16)) ?></bdi></td>
                             <td><span class="badge reservation-status" data-status="<?= $row['status'] ?>"><?= $lang['booking_status_' . $row['status']] ?></span></td>

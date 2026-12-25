@@ -239,7 +239,6 @@ header.admin-place { margin-block: 6px 20px; }
 .dash-latest { margin: 0; }
 .dash-latest :is(th, td) { text-align: start; vertical-align: middle; border-top: 1px solid var(--line); }
 .dash-latest th { color: var(--muted); }
-.dash-latest td:first-child { font-weight: 700; }
 /* Break a long status between words, not inside one. */
 .dash-latest .badge { overflow-wrap: normal; }
 

@@ -108,7 +108,7 @@ require __DIR__ . '/includes/layout/header.php';
         <?php endforeach; ?>
     </nav>
     <?php if (!$reservations): ?>
-        <section class="reservation-card reservation-empty card">
+        <section class="reservation-empty card">
             <p><?= $lang['reservation_empty'] ?></p>
             <a href="index.php?lang=<?= $locale ?>#results"><?= $lang['reservation_browse'] ?></a>
         </section>
