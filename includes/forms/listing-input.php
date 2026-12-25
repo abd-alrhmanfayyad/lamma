@@ -147,30 +147,22 @@ function readPhotos(array &$errors): array
     if (!$files) {
         return [];
     }
-    if (!is_array($files['error']) || count($files['error']) > 6) {
+    if (!is_array($files['error']) || count($files['error']) > UploadedPhoto::LIMIT) {
         $errors[] = 'bad_photos';
         return [];
     }
 
-    // Check the actual file contents instead of trusting the original filename.
-    $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-    $info = new finfo(FILEINFO_MIME_TYPE);
     foreach ($files['error'] as $index => $error) {
         if ($error === UPLOAD_ERR_NO_FILE) {
             continue;
         }
         $tmp = $files['tmp_name'][$index];
-        if ($error !== UPLOAD_ERR_OK || !is_uploaded_file($tmp) || filesize($tmp) > 5 * 1024 * 1024) {
+        $mime = $error === UPLOAD_ERR_OK && is_uploaded_file($tmp) ? UploadedPhoto::type($tmp) : null;
+        if ($mime === null) {
             $errors[] = 'bad_photos';
             return [];
         }
-        $mime = $info->file($tmp);
-        $image = @getimagesize($tmp);
-        if (!isset($extensions[$mime]) || !$image || $image['mime'] !== $mime) {
-            $errors[] = 'bad_photos';
-            return [];
-        }
-        $photos[] = ['tmp' => $tmp, 'extension' => $extensions[$mime], 'mime' => $mime];
+        $photos[] = ['tmp' => $tmp, 'mime' => $mime];
     }
     // A form with other mistakes is not saved, so its photos do not count.
     if ($photos && !$errors) {

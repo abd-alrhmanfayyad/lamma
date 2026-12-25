@@ -90,7 +90,7 @@ $pageTitle = $lang[$requestId ? 'edit_revision_title' : 'edit_request_title'];
 $hostSection = 'my-properties.php';
 $editActionUrl = 'edit-property.php?' . http_build_query($filters + ['lang' => $locale]);
 $usesMap = true;
-$editPhotoLimit = max(6, count($published['photos']));
+$editPhotoLimit = UploadedPhoto::limit(count($published['photos']));
 
 if (!$editLocked) {
     $categories = (new Category($pdo))->getAll();
@@ -131,7 +131,7 @@ if (!$editLocked) {
             $photoOrder = $snapshotKeys;
             $errors[] = 'invalid_photos';
         }
-        if (!is_array($removed) || !array_is_list($removed) || count($removed) > count($photoOrder) + 6
+        if (!is_array($removed) || !array_is_list($removed) || count($removed) > count($photoOrder) + UploadedPhoto::LIMIT
             || count(array_filter($removed, 'is_string')) !== count($removed)) {
             $removed = [];
             $errors[] = 'invalid_photos';

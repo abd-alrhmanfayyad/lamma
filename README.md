@@ -73,7 +73,7 @@ Listing names, descriptions and category names have one field for each language.
 
 ## Uploaded photos
 
-`UploadedPhoto::clean()` saves every uploaded photo again before it is stored. The new file has no GPS location or other hidden details. Phones often save a photo on its side with a note about how to turn it, so the photo itself is turned first. A photo longer than 3000 pixels is made smaller. A photo with more than 25 million pixels is refused, because opening it needs too much memory. Photos that were uploaded before this change stay as they are.
+`UploadedPhoto` holds the rules for every photo: JPEG, PNG or WebP, up to 5 MB each and up to 6 for one place. `UploadedPhoto::clean()` saves every uploaded photo again before it is stored. The new file has no GPS location or other hidden details. Phones often save a photo on its side with a note about how to turn it, so the photo itself is turned first. A photo longer than 3000 pixels is made smaller. A photo with more than 25 million pixels is refused, because opening it needs too much memory. Photos that were uploaded before this change stay as they are.
 
 ## Local setup
 

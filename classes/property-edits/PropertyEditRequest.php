@@ -263,7 +263,7 @@ class PropertyEditRequest
         }
 
         // Older listings with extra photos can keep them without raising the limit.
-        if (count($snapshot['photos']) > max(6, count($published['photos']))) {
+        if (count($snapshot['photos']) > UploadedPhoto::limit(count($published['photos']))) {
             return 'invalid_photos';
         }
         foreach ($snapshot['photos'] as $photo) {

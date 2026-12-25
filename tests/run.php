@@ -84,6 +84,9 @@ try {
     (static function (PDO $pdo): void {
         require __DIR__ . '/block-users.php';
     })($server);
+    (static function (PDO $pdo): void {
+        require __DIR__ . '/save-listing.php';
+    })($server);
     (static function (PDO $testConnection): void {
         require __DIR__ . '/sandbox-checkout.php';
     })($server);

@@ -55,6 +55,43 @@ $corners = static function () use ($file): string {
 };
 
 try {
+    // Which files are accepted. The name of a file is never used.
+    foreach (['image/jpeg' => $jpeg(1), 'image/png' => $png(1), 'image/webp' => $bytes('imagewebp', $draw())] as $mime => $photo) {
+        file_put_contents($file, $photo);
+        check(UploadedPhoto::type($file) === $mime, "$mime is accepted");
+    }
+    foreach (['a GIF' => $bytes('imagegif', $draw()), 'a PHP file' => '<?php echo 1;', 'an empty file' => '',
+        'only the start of a JPEG' => "\xff\xd8\xff\xe0"] as $label => $content) {
+        file_put_contents($file, $content);
+        clearstatcache();
+        check(UploadedPhoto::type($file) === null, "$label is refused");
+    }
+    $photo = $jpeg(1);
+    $most = 5 * 1024 * 1024;
+    file_put_contents($file, str_pad($photo, $most, 'x'));
+    clearstatcache();
+    check(UploadedPhoto::type($file) === 'image/jpeg', 'a photo of exactly 5 MB is accepted');
+    file_put_contents($file, str_pad($photo, $most + 1, 'x'));
+    clearstatcache();
+    check(UploadedPhoto::type($file) === null, 'a photo over 5 MB is refused');
+    check(UploadedPhoto::limit(0) === 6 && UploadedPhoto::limit(6) === 6 && UploadedPhoto::limit(9) === 9,
+        'a place can have six photos, or as many as it already has');
+    check(preg_match('/^[a-f0-9]{32}\.webp$/D', UploadedPhoto::newName('image/webp')) === 1
+        && UploadedPhoto::newName('image/png') !== UploadedPhoto::newName('image/png'), 'every photo gets a new random name');
+
+    // Only a photo that the site saved itself can be deleted.
+    $own = 'uploads/' . UploadedPhoto::newName('image/jpeg');
+    $kept = 'uploads/' . bin2hex(random_bytes(8)) . '.jpg';
+    foreach ([$own, $kept] as $path) {
+        file_put_contents(dirname(__DIR__) . '/' . $path, 'test');
+    }
+    foreach ([$own, $own, $kept, 'uploads/../' . $own, 'assets/images/chalet.jpg'] as $path) {
+        UploadedPhoto::remove($path);
+    }
+    $left = [is_file(dirname(__DIR__) . '/' . $own), is_file(dirname(__DIR__) . '/' . $kept)];
+    unlink(dirname(__DIR__) . '/' . $kept);
+    check($left === [false, true] && is_file(__DIR__ . '/../assets/images/chalet.jpg'), 'only photos with a random name are deleted');
+
     file_put_contents($file, $jpeg(6));
     check((exif_read_data($file, null, true)['GPS']['GPSLatitudeRef'] ?? '') === 'N', 'the test photo has a GPS part');
     check(UploadedPhoto::clean($file, 'image/jpeg'), 'a phone photo is accepted');

@@ -58,7 +58,7 @@ function stagePropertyEditFiles(
     }
     $codes = $upload['error'] ?? null;
     $paths = $upload['tmp_name'] ?? null;
-    if (!is_array($codes) || !array_is_list($codes) || count($codes) > 6
+    if (!is_array($codes) || !array_is_list($codes) || count($codes) > UploadedPhoto::LIMIT
         || !is_array($paths) || array_keys($codes) !== array_keys($paths)) {
         $errors[] = 'bad_photos';
         return [];

@@ -129,13 +129,10 @@ class PropertyEditPublication
             $file = $stmt->fetchColumn() ? $store->findForUser($id, $adminId) : null;
             // Verify the private copy before making it public.
             if (!$file || filesize($file['path']) !== $file['size']
-                || (@getimagesize($file['path'])['mime'] ?? null) !== $file['mime']) {
+                || UploadedPhoto::type($file['path']) !== $file['mime']) {
                 return null;
             }
-            $extension = match ($file['mime']) {
-                'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp',
-            };
-            $path = 'uploads/' . bin2hex(random_bytes(16)) . '.' . $extension;
+            $path = 'uploads/' . UploadedPhoto::newName($file['mime']);
             $target = @fopen(dirname(__DIR__, 2) . '/' . $path, 'xb');
             if (!$target) {
                 throw new RuntimeException('Cannot publish the proposed photo.');
@@ -186,17 +183,13 @@ class PropertyEditPublication
 
     public function finish(bool $committed): void
     {
-        // The database cannot roll back files. Never remove a shared image or a bundled asset.
+        // The database cannot roll back files. Never remove a photo that another place still uses.
         foreach ($committed ? $this->removed : $this->created as $path) {
-            if (!preg_match('~^uploads/[a-f0-9]{32}\.(jpg|png|webp)$~D', $path)) {
-                continue;
-            }
             try {
                 $stmt = $this->pdo->prepare('SELECT 1 FROM property_images WHERE image_path = ? LIMIT 1');
                 $stmt->execute([$path]);
-                $file = dirname(__DIR__, 2) . '/' . $path;
-                if (!$stmt->fetchColumn() && is_file($file) && !@unlink($file)) {
-                    error_log('Could not remove a property edit photo.');
+                if (!$stmt->fetchColumn()) {
+                    UploadedPhoto::remove($path);
                 }
             } catch (Throwable $error) {
                 error_log($error->getMessage());

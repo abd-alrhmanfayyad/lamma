@@ -38,21 +38,13 @@ class PropertyEditPhotos
     // Accept a PHP upload temporary path, never a client-provided name or storage key.
     public function stage(int $propertyId, int $ownerId, string $tmp): ?int
     {
-        if (!is_uploaded_file($tmp) || !filesize($tmp) || filesize($tmp) > 5 * 1024 * 1024) {
-            return null;
-        }
-        $extensions = ['image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'];
-        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($tmp);
-        // Check that the image header agrees with the detected file type.
-        if (!isset($extensions[$mime]) || (@getimagesize($tmp)['mime'] ?? null) !== $mime) {
-            return null;
-        }
-        if (!UploadedPhoto::clean($tmp, $mime)) {
+        $mime = is_uploaded_file($tmp) ? UploadedPhoto::type($tmp) : null;
+        if ($mime === null || !UploadedPhoto::clean($tmp, $mime)) {
             return null;
         }
         $size = filesize($tmp);
 
-        $key = bin2hex(random_bytes(16)) . '.' . $extensions[$mime];
+        $key = UploadedPhoto::newName($mime);
         $path = $this->directory . $key;
         $moved = false;
         $this->pdo->beginTransaction();
