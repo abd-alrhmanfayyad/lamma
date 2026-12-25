@@ -73,6 +73,6 @@ if (!isset($isRegister)) {
     <?php endif; ?>
 </p>
 </main>
-<script src="<?= $asset('assets/js/profile.js') ?>" defer></script>
+<script src="<?= $asset('assets/js/password-toggle.js') ?>" defer></script>
 </body>
 </html>

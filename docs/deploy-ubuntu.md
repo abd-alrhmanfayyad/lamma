@@ -153,7 +153,7 @@ cp config/stripe.example.php config/stripe.local.php
 nano config/stripe.local.php
 ```
 
-In `nano`, paste your Stripe **test** key, then save with Ctrl+O, Enter, Ctrl+X. The [Stripe guide](../database/stripe-sandbox.md) explains how to get one. The key stops after 7 days unless you claim the sandbox.
+In `nano`, paste your Stripe **test** key, then save with Ctrl+O, Enter, Ctrl+X. The [Stripe guide](stripe-sandbox.md) explains how to get one. The key stops after 7 days unless you claim the sandbox.
 
 Then let only you and Apache read the settings.
 
@@ -171,13 +171,13 @@ php -l config/site.local.php
 
 ### Optional: the satellite map
 
-Hosts choose their place on a map, and every property page shows it. Without an Esri key, the demo shows only the street map, and everything works. For the satellite map, make a key that works only on your site:
+Hosts choose their place on a map, and every property page shows it. Without an Esri key, the demo shows only the street map, and everything works. For the satellite map, make a key that can only load map tiles:
 
 1. Make a free account at [location.arcgis.com](https://location.arcgis.com), sign in and click **My portal**.
 2. Click **Content > My content > New item > Developer credentials > API key credentials**, then **Next**.
 3. Choose **Public application**, then **No item access**.
-4. Under **Privileges**, choose only **Basemaps > Static basemap tiles**.
-5. Choose an expiration date, one year at most. In **Referrers**, write your address, such as `https://lamma.example.com`. Write only the domain, with `https://` and without a page name. This is what limits the key to your site.
+4. Under **Privileges**, choose only **Basemaps > Static basemap tiles**. The key can then load map tiles and nothing else.
+5. Choose an expiration date, one year at most. In **Referrers**, write your address, such as `https://lamma.example.com`. Write only the domain, with `https://` and without a page name. This does not protect the key: a test showed that Esri still sends the satellite images to other sites.
 6. Save, choose to generate the key, and copy it. Esri shows it only once.
 
 Open the settings, paste the key between the quotes of `esri_key`, and save:
@@ -186,16 +186,20 @@ Open the settings, paste the key between the quotes of `esri_key`, and save:
 nano /var/www/lamma/config/site.local.php
 ```
 
-The browser needs the key to load the map, so visitors can see it. The **Referrers** limit and the single privilege keep it safe. If you change either one later, Esri cancels the key and you make a new one. Esri gives 2 million map pictures a month for free. Leave pay-as-you-go off in your Esri account, so you cannot go over that and pay.
+The browser needs the key to load the map, so visitors can see it and use it on another site. Two things limit the harm:
 
-**Check:** the first line prints `image/jpeg`. The second line pretends to be another website, so it must not print `image/jpeg`. If it does, look at **Referrers** again.
+- **One privilege.** The key can only load map tiles. It cannot open or change anything in your Esri account.
+- **No payment.** Esri gives 2 million map tiles a month for free. Pay-as-you-go must stay off in your Esri account, so nobody can make you pay for more. If someone else uses up the free tiles, the satellite map can stop until the next month.
+
+If you change the privileges or **Referrers** later, Esri cancels the key and you make a new one.
+
+**Check:** the command prints `image/jpeg`. Then open your Esri account: the key has only the privilege **Static basemap tiles**, and pay-as-you-go is off.
 
 ```bash
 cd /var/www/lamma
 ESRI_KEY=$(php -r 'echo (require "config/site.local.php")["esri_key"];')
 TILE="https://ibasemaps-api.arcgis.com/arcgis/rest/services/World_Imagery/MapServer/tile/10/416/614?token=$ESRI_KEY"
 curl -s -o /dev/null -w '%{content_type}\n' -H "Referer: https://$DOMAIN/" "$TILE"
-curl -s -o /dev/null -w '%{content_type}\n' -H "Referer: https://example.org/" "$TILE"
 ```
 
 ## 8. Set PHP
@@ -498,7 +502,7 @@ sudo a2ensite lamma-le-ssl && sudo systemctl reload apache2
 | --- | --- |
 | An empty page | `sudo tail -n 20 /var/log/apache2/lamma-error.log` |
 | "Too many attempts" at sign-in, sign-up or photos | One network can enter 10 wrong passwords in 15 minutes, open 20 accounts in an hour and send 60 photos in an hour. A class on one Wi-Fi counts as one network. Wait, or run `sudo systemctl restart apache2` to start the counts again. The numbers are in `classes/AttemptLimit.php` |
-| The satellite map is empty | The Esri key is older than its expiration date, or its **Referrers** do not match your address. Make a new key (step 7), or empty `esri_key` to use the street map |
+| The satellite map is empty | The Esri key is older than its expiration date, or the free tiles of this month are used up. Make a new key (step 7), wait for the next month, or empty `esri_key` to use the street map |
 | Photos cannot be saved | `php -m` must list `gd` and `exif` (step 2). Photos with more than 25 million pixels are refused |
 | Stripe refuses the key | The key is older than 7 days. Put a new one in `config/stripe.local.php` |
 | The guest is signed out after paying | The address in `config/site.local.php` is not the one in the browser |

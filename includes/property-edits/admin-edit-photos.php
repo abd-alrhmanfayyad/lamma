@@ -20,7 +20,7 @@ $photoUrl = static function (array $photo) use ($publishedImages, $status): ?str
     $id = (int) $photo['id'];
     // New uploads are available for preview while the request is pending.
     if ($photo['kind'] === 'upload') {
-        return $status === 'pending' ? '../host/edit-photo.php?id=' . $id : null;
+        return $status === 'pending' ? '../host/proposed-photo.php?id=' . $id : null;
     }
     return isset($publishedImages[$id]) ? '../' . $publishedImages[$id] : null;
 };

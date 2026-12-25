@@ -48,7 +48,7 @@ function propertyEditPublishedCards(PDO $pdo, int $propertyId): array
 
 function propertyEditUploadCard(int $id): array
 {
-    return ['ref' => ['kind' => 'upload', 'id' => $id], 'src' => 'edit-photo.php?id=' . $id];
+    return ['ref' => ['kind' => 'upload', 'id' => $id], 'src' => 'proposed-photo.php?id=' . $id];
 }
 
 function propertyEditUploadKeys(array $sources): array

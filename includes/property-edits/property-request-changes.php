@@ -66,7 +66,7 @@ $after = $describe($detail['snapshot']);
             } else {
                 // Only the current version of a pending request can preview new uploads.
                 $url = $detail['status'] === 'pending' && (int) $detail['version'] === (int) $detail['current_version']
-                    ? 'edit-photo.php?id=' . $id : null;
+                    ? 'proposed-photo.php?id=' . $id : null;
             }
             if (!$url) {
                 $missing = true;

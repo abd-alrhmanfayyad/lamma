@@ -1,5 +1,7 @@
 <?php
 /**
+ * Sends one photo of an edit request that is not published yet.
+ *
  * @var PDO $pdo
  * @var array $user
  */

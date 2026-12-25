@@ -32,7 +32,7 @@ The column `users.blocked_at` holds the time of the block, and `NULL` means that
 - **Listings.** They become inactive in the same transaction. Unblocking does not turn them on again.
 - **Bookings and payments.** They stay as they are. The confirmation shows how many upcoming bookings the user has as a guest and as a host.
 - **Open requests.** Every page and AJAX request checks the account first. Saving a new booking, listing or payment checks it again inside its own transaction, because an admin can block the user in between.
-- **Open Stripe pages.** Lamma saves the block first and then asks Stripe about them. The [Stripe guide](database/stripe-sandbox.md#when-a-guest-is-blocked) explains it.
+- **Open Stripe pages.** Lamma saves the block first and then asks Stripe about them. The [Stripe guide](docs/stripe-sandbox.md#when-a-guest-is-blocked) explains it.
 
 ## Property map
 
@@ -54,7 +54,7 @@ Every new listing needs a pin on the map. An older listing can still be edited w
 - **Address.** The form no longer asks for one. New listings save an empty text, and old addresses stay in the database.
 - **Services.** [Leaflet](https://leafletjs.com) 1.9.4 is included in `assets/vendor/leaflet`. The street map comes from [OpenStreetMap](https://www.openstreetmap.org/copyright), the satellite images from Esri, and the search suggestions from [Photon](https://photon.komoot.io). On XAMPP the site calls them without a key. They need an internet connection. If the search is down, the host can still click the map.
 - **Esri terms.** The maps use Esri [World Imagery](https://www.arcgis.com/home/item.html?id=10df2279f9684e4a9f6a7f08febac2a9) and World Boundaries and Places. Their [terms](https://goto.arcgis.com/termsofuse/viewtermsofuse) belong to the Esri Master License Agreement. Every map must show "Powered by Esri" and the data sources, so do not remove that line. The images must not be downloaded for offline use. The tiles load without a key, but Esri [asks apps](https://github.com/Esri/esri-leaflet#terms) to license their use with an API key or an ArcGIS account.
-- **Esri key.** A public site puts its key in `esri_key` in `config/site.local.php`. The maps then use [Esri's addresses for keys](https://developers.arcgis.com/rest/basemap-styles/service-data/). The browser sees the key, so limit it to your site as the [Ubuntu guide](docs/deploy-ubuntu.md#optional-the-satellite-map) explains.
+- **Esri key.** A public site puts its key in `esri_key` in `config/site.local.php`. The maps then use [Esri's addresses for keys](https://developers.arcgis.com/rest/basemap-styles/service-data/). Visitors can see the key, and Esri does not stop other sites from using it. So the key must only be able to load map tiles, and pay-as-you-go must stay off. The [Ubuntu guide](docs/deploy-ubuntu.md#optional-the-satellite-map) shows how.
 - **Zoom.** Esri has no image at the closest zoom in some areas. The map then enlarges the image from one level out.
 - **Current location.** Browsers only allow it on `localhost` or HTTPS.
 - **Weather.** `assets/js/weather.js` shows the [Open-Meteo](https://open-meteo.com) forecast for the chosen date under the map. It reads the point from the map element, covers the next 16 days, needs no key, and stays hidden if the service fails.
@@ -251,7 +251,7 @@ Some things have more than one name. This list shows what each word means.
 | `database/` | Schema, migrations, and demo seeder |
 | `uploads/` | Published property photos |
 | `tests/` | Tests that run on a temporary database |
-| `docs/` | Guide for a public server |
+| `docs/` | Guides for a public server and for Stripe test payments |
 
 ### Classes
 
@@ -286,7 +286,7 @@ Some actions are in the other classes: `Category` saves the categories, `User` c
 
 - **Existing installations.** The schema includes every migration. Back up your database and follow the [migration guide](database/migrations/README.md) to apply only missing updates. Keep the schema in sync with future database changes.
 - **Demo data.** Follow the [seeder guide](database/seeders/README.md) to add sample listings. The cleanup tracking table and trigger change are only needed if you use the demo seeder.
-- **Test payments with Stripe.** Follow the [Stripe setup guide](database/stripe-sandbox.md) to add a test key. The key stops working after 7 days, and the guide shows how to renew it. The site works without a key, but guests cannot pay online. Prices and saved payments stay in JOD, and Stripe charges in USD at a fixed rate of 1 USD = 0.709 JOD. Cancelling a paid booking does not refund it automatically.
+- **Test payments with Stripe.** Follow the [Stripe setup guide](docs/stripe-sandbox.md) to add a test key. The key stops working after 7 days, and the guide shows how to renew it. The site works without a key, but guests cannot pay online. Prices and saved payments stay in JOD, and Stripe charges in USD at a fixed rate of 1 USD = 0.709 JOD. Cancelling a paid booking does not refund it automatically.
 - **If cURL does not load in XAMPP.** Stripe payments need the PHP extension `curl`. Copy `C:\xampp\php\brotlidec.dll` to `C:\xampp\apache\bin` and restart Apache.
 - **Photo storage.** Apache needs write access to `uploads/` for published photos. Private photos for proposed edits default to `C:\xampp\lamma-private\property-edits`. To change the location, set `LAMMA_EDIT_PHOTOS_DIR` to a writable directory outside the web root.
 
