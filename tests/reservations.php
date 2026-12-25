@@ -170,8 +170,38 @@ check(!$properties->getVisible(null, $filters), 'search hides held property');
 check($guestBookings->countByUser($guest, 'pending', $now) === 1
     && $guestBookings->getByUser($guest, 'pending', $now, 1)[0]['id'] === $reservation, 'guest booking list and count');
 $actions = new HostCalendarActions($pdo, $availability);
-check($actions->close($guest, $id, ['close_mode' => 'day', 'first_day' => $date, 'reason' => '']) === 'host_action_inactive',
+// The monthly calendar sends every change in one list, so one refused change must undo all of them.
+$closeDay = static fn (string $day): array => ['action' => 'close', 'close_mode' => 'days',
+    'first_day' => $day, 'last_day' => $day, 'reason' => 'Repairs'];
+$closed = static fn (): array => $pdo->query("SELECT id, start_datetime, end_datetime, reason FROM blocked_dates
+    WHERE property_id = $id ORDER BY start_datetime")->fetchAll(PDO::FETCH_ASSOC);
+$freeDay = $now->modify('+6 days')->format('Y-m-d');
+$dayAfter = $now->modify('+7 days')->format('Y-m-d');
+check($actions->saveCalendarChanges($guest, $id, [$closeDay($freeDay)]) === 'host_action_inactive' && !$closed(),
     'calendar changes require ownership');
+check($actions->saveCalendarChanges($owner, $id, [$closeDay($freeDay), $closeDay($date)]) === 'host_action_booking_conflict'
+    && !$closed(), 'a change over a guest hold is refused and the rest of the list is not saved');
+foreach ([[], [['action' => 'delete']], [['action' => 'close']], ['close' => $closeDay($freeDay)]] as $wrong) {
+    check(in_array($actions->saveCalendarChanges($owner, $id, $wrong), ['host_monthly_invalid', 'host_action_bad_range'], true)
+        && !$closed(), 'a broken list of changes is refused');
+}
+check($actions->saveCalendarChanges($owner, $id, [$closeDay($freeDay)]) === 'host_monthly_saved'
+    && [$closed()[0]['start_datetime'], $closed()[0]['end_datetime'], $closed()[0]['reason']]
+        === ["$freeDay 00:00:00", "$dayAfter 00:00:00", 'Repairs'], 'the owner closes a day');
+check($actions->saveCalendarChanges($owner, $id, [$closeDay($freeDay)]) === 'host_action_closure_conflict',
+    'a closed day cannot be closed again');
+$reopen = static fn (string $mode, array $range = ['', '']): array => ['action' => 'reopen', 'reopen_mode' => $mode,
+    'closure' => (string) $closed()[0]['id'], 'original_start' => $closed()[0]['start_datetime'],
+    'original_end' => $closed()[0]['end_datetime'], 'open_start' => $range[0], 'open_end' => $range[1]];
+check($actions->saveCalendarChanges($owner, $id, [['original_end' => "$date 00:00:00"] + $reopen('whole')])
+    === 'host_action_closure_changed' && count($closed()) === 1, 'a closure that changed meanwhile is not reopened');
+check($actions->saveCalendarChanges($owner, $id, [$reopen('partial', ["{$freeDay}T10:00", "{$freeDay}T12:00"])]) === 'host_monthly_saved'
+    && array_map(static fn (array $block): array => [$block['start_datetime'], $block['end_datetime']], $closed())
+        === [["$freeDay 00:00:00", "$freeDay 10:00:00"], ["$freeDay 12:00:00", "$dayAfter 00:00:00"]],
+    'reopening some hours keeps the rest of the day closed');
+check($actions->saveCalendarChanges($owner, $id, [$reopen('whole')]) === 'host_monthly_saved' && count($closed()) === 1
+    && $actions->saveCalendarChanges($owner, $id, [$reopen('whole')]) === 'host_monthly_saved' && !$closed(),
+    'the owner reopens the day');
 $calendar = new HostCalendar($availability, $host, $actions);
 $month = $calendar->month($owner, $place, Property::bookingDate(substr($date, 0, 7) . '-01'),
     array_column($properties->getOptions($id), null, 'booking_type'), Property::bookingDate($date), $now);

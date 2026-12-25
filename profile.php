@@ -92,7 +92,7 @@ require __DIR__ . '/includes/layout/header.php';
 
         <?php if ($shared): ?>
         <section class="profile-card card">
-            <p class="m-0"><?= escapeHtml($lang['shared_account']) ?></p>
+            <p><?= escapeHtml($lang['shared_account']) ?></p>
         </section>
         <?php else: ?>
         <section class="profile-card card" aria-labelledby="profile-edit">

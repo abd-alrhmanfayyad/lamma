@@ -52,7 +52,7 @@ $scope = ['owner' => $ownerId, 'property' => $propertyId, 'day' => $day];
 $flashKey = $manualFragment ? 'host_manual_booking_flash' : 'host_calendar_flash';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = formField('action');
-    if ($manualFragment && !in_array($action, ['review', 'book'], true)) {
+    if (!in_array($action, $manualFragment ? ['review', 'book'] : ['save_calendar'], true)) {
         http_response_code(400);
         exit;
     }
@@ -67,13 +67,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header('Location: ' . $actionUrl, true, 303);
         exit;
     }
-    $fields = match ($action) {
-        'close' => ['close_mode', 'first_day', 'last_day', 'range_start', 'range_end', 'type', 'reason'],
-        'reopen' => ['closure', 'original_start', 'original_end', 'reopen_mode', 'open_start', 'open_end', 'reopen_confirm'],
-        'review' => ['booking_day', 'type', 'guests', 'guest_name', 'phone', 'notes',
-            'payment', 'amount', 'method', 'reference', 'payment_notes'],
-        default => [],
-    };
+    $fields = $action === 'review' ? ['booking_day', 'type', 'guests', 'guest_name', 'phone', 'notes',
+        'payment', 'amount', 'method', 'reference', 'payment_notes'] : [];
     $input = [];
     foreach ($fields as $field) {
         $input[$field] = substr(formField($field), 0, 4001);
@@ -83,13 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $review = $_SESSION['host_calendar_review'] ?? null;
     unset($_SESSION['host_calendar_review']);
     if ($activePlace) {
-        $message = match ($action) {
-            'close' => $actions->close($ownerId, $propertyId, $input),
-            'reopen' => $actions->reopen($ownerId, $propertyId, $input),
-            'review' => $actions->manualQuote($ownerId, $propertyId, $input),
-            'book' => 'host_action_review_expired',
-            default => 'host_action_failed',
-        };
+        $message = $action === 'review' ? $actions->manualQuote($ownerId, $propertyId, $input) : 'host_action_review_expired';
         if ($action === 'review' && is_array($message)) {
             $_SESSION['host_calendar_review'] = [
                 'scope' => $scope, 'token' => bin2hex(random_bytes(32)), 'expires' => time() + 900,
@@ -102,10 +91,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $message = $actions->book($ownerId, $propertyId, $input + ['payment_received' => formField('payment_received')], $review['quote']);
         }
     }
-    $success = in_array($message, ['host_action_closed', 'host_action_reopened', 'host_action_booked'], true);
+    $success = $message === 'host_action_booked';
     $_SESSION[$flashKey] = ['scope' => $scope, 'message' => $message, 'success' => $success,
         'action' => $action, 'input' => $success ? [] : $input];
-    header('Location: ' . $actionUrl . ($manualFragment ? '' : '#host-calendar-actions'), true, 303);
+    header('Location: ' . $actionUrl, true, 303);
     exit;
 }
 $flash = $_SESSION[$flashKey] ?? [];

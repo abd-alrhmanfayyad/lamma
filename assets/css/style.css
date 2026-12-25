@@ -142,7 +142,7 @@ a { color: inherit; text-decoration: none; }
     .header-tools #theme { width: 44px; justify-content: center; }
 }
 .navbar a:not(.brand,.btn-primary):hover, .navbar button:hover { color: var(--link); }
-.navbar .host-link, .navbar .language, #theme, .menu summary { min-height: 44px; }
+.navbar .language, #theme, .menu summary { min-height: 44px; }
 [data-theme="light"] #theme svg:last-child, [data-theme="dark"] #theme svg:first-child { display: none; }
 .menu { position: relative; }
 .menu summary { list-style: none; }

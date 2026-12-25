@@ -5,8 +5,6 @@ require_once __DIR__ . '/../PhoneNumber.php';
 
 class HostCalendarActions
 {
-    public const PAYMENT_METHODS = Payment::HOST_METHODS;
-
     public function __construct(private PDO $pdo, private PropertyAvailability $availability)
     {
     }
@@ -23,23 +21,16 @@ class HostCalendarActions
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function close(int $ownerId, int $propertyId, array $input): string
-    {
-        return $this->change($ownerId, $propertyId, fn (DateTimeImmutable $clock) =>
-            $this->closeLocked($propertyId, $input, $clock));
-    }
-
-    private function closeLocked(int $propertyId, array $input, DateTimeImmutable $clock): string
+    // Returns null when the period was closed, otherwise a language key.
+    private function closeLocked(int $propertyId, array $input, DateTimeImmutable $clock): ?string
     {
         $reason = $this->optional($input['reason'], 255);
         if ($reason === false) {
             return 'host_action_bad_text';
         }
-        if (in_array($input['close_mode'], ['day', 'days'], true)) {
-            $first = Property::bookingDate($input['first_day']);
-            $last = $input['close_mode'] === 'day' ? $first : Property::bookingDate($input['last_day']);
-            $start = $first?->format('Y-m-d H:i:s');
-            $end = $last?->modify('+1 day')->format('Y-m-d H:i:s');
+        if ($input['close_mode'] === 'days') {
+            $start = Property::bookingDate($input['first_day'])?->format('Y-m-d H:i:s');
+            $end = Property::bookingDate($input['last_day'])?->modify('+1 day')->format('Y-m-d H:i:s');
         } elseif ($input['close_mode'] === 'option') {
             $day = Property::bookingDate($input['first_day']);
             $option = $this->availability->findActiveOption($propertyId, $input['type']);
@@ -67,16 +58,11 @@ class HostCalendarActions
                 ? 'host_action_closure_conflict' : 'host_action_booking_conflict';
         }
         $this->insertClosure($propertyId, $start, $end, $reason ?? '');
-        return 'host_action_closed';
+        return null;
     }
 
-    public function reopen(int $ownerId, int $propertyId, array $input): string
-    {
-        return $this->change($ownerId, $propertyId, fn (DateTimeImmutable $clock) =>
-            $this->reopenLocked($propertyId, $input, $clock));
-    }
-
-    private function reopenLocked(int $propertyId, array $input, DateTimeImmutable $clock): string
+    // Returns null when the period was reopened, otherwise a language key.
+    private function reopenLocked(int $propertyId, array $input, DateTimeImmutable $clock): ?string
     {
         $closureId = filter_var($input['closure'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($closureId === false) {
@@ -90,9 +76,6 @@ class HostCalendarActions
         if (!$block || $block['start_datetime'] !== $input['original_start']
             || $block['end_datetime'] !== $input['original_end'] || $block['end_datetime'] <= $clock->format('Y-m-d H:i:s')) {
             return 'host_action_closure_changed';
-        }
-        if ($input['reopen_confirm'] !== '1') {
-            return 'host_action_reopen_confirm';
         }
         $first = $block['start_datetime'];
         $last = $block['end_datetime'];
@@ -122,7 +105,7 @@ class HostCalendarActions
         if ($end < $last) {
             $this->insertClosure($propertyId, $end, $last, $block['reason']);
         }
-        return 'host_action_reopened';
+        return null;
     }
 
     public function saveCalendarChanges(int $ownerId, int $propertyId, array $changes): string
@@ -152,11 +135,11 @@ class HostCalendarActions
                         return 'host_monthly_invalid';
                     }
                 }
-                $result = $action === 'close'
+                $error = $action === 'close'
                     ? $this->closeLocked($propertyId, $input, $clock)
-                    : $this->reopenLocked($propertyId, $input + ['reopen_confirm' => '1'], $clock);
-                if (!in_array($result, ['host_action_closed', 'host_action_reopened'], true)) {
-                    return $result;
+                    : $this->reopenLocked($propertyId, $input, $clock);
+                if ($error !== null) {
+                    return $error;
                 }
             }
             return 'host_monthly_saved';
@@ -323,7 +306,7 @@ class HostCalendarActions
                 return 'host_action_inactive';
             }
             $result = $write(Property::bookingClock(), $place);
-            if (in_array($result, ['host_action_closed', 'host_action_reopened', 'host_action_booked', 'host_monthly_saved'], true)) {
+            if (in_array($result, ['host_action_booked', 'host_monthly_saved'], true)) {
                 $this->pdo->commit();
             }
             return $result;

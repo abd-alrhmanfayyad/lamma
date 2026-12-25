@@ -61,7 +61,7 @@ $temporaryLabels = [
             tabindex="-1" role="<?= $flash['success'] ? 'status' : 'alert' ?>"><?= $lang[$flash['message']] ?></p>
     <?php endif; ?>
     <div class="monthly-layout d-grid align-items-start">
-        <div class="monthly-main">
+        <div>
             <div class="monthly-nav">
                 <h3><?= $months[(int) $month->format('n')] ?> <bdi><?= $month->format('Y') ?></bdi></h3>
                 <nav aria-label="<?= $lang['host_calendar'] ?>">

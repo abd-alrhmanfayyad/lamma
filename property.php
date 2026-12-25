@@ -213,9 +213,9 @@ require __DIR__ . '/includes/layout/header.php';
                            target="_blank" rel="noopener noreferrer"><?php icon('pin'); ?> <?= $lang['map_google'] ?></a>
                     </section>
                     <section class="stay-weather" aria-live="polite" hidden>
-                        <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">
-                            <h2 class="mb-0"><?= $lang['weather_title'] ?></h2>
-                            <bdi class="stay-muted mb-0" data-weather-date></bdi>
+                        <div class="d-flex align-items-baseline flex-wrap gap-2">
+                            <h2><?= $lang['weather_title'] ?></h2>
+                            <bdi class="stay-muted" data-weather-date></bdi>
                         </div>
                         <p class="stay-muted" data-weather-later hidden><?= $lang['weather_later'] ?></p>
                         <div data-weather-forecast>

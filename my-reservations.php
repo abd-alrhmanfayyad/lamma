@@ -113,7 +113,7 @@ require __DIR__ . '/includes/layout/header.php';
             <a href="index.php?lang=<?= $locale ?>#results"><?= $lang['reservation_browse'] ?></a>
         </section>
     <?php endif; ?>
-    <div class="reservation-list d-grid gap-3">
+    <div class="d-grid gap-3">
         <?php foreach ($reservations as $row): ?>
             <?php
             $id = (int) $row['id'];

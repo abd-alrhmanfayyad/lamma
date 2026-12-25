@@ -184,8 +184,6 @@
     font-weight: 900;
     line-height: 1.3;
 }
-.host-payment-entry .btn-primary, .host-payment-buttons .btn-primary, .host-payment-dialog-footer .btn-primary { background: #c23428; }
-.host-payment-entry .btn-primary:hover, .host-payment-buttons .btn-primary:hover, .host-payment-dialog-footer .btn-primary:hover { background: #a72c22; }
 .host-payment-secondary { background: var(--payment-secondary); }
 .host-payment-secondary:hover { background: var(--payment-secondary-hover); }
 /* Fit as many totals on each row as the panel allows. */

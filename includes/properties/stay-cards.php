@@ -48,7 +48,7 @@ if (!isset($properties)) {
             </a>
 <?php /* Only the favorites page shows price drops beside each listing. */ ?>
             <?php if ($favoritePage === 'favorites' && !empty($priceAlerts[$row['id']])): ?>
-                <div class="price-alerts">
+                <div>
                     <?php foreach ($priceAlerts[$row['id']] as $alert): ?>
                         <form class="price-alert d-flex flex-wrap align-items-center justify-content-between" method="post" action="my-favorites.php?lang=<?= $locale ?>#stay-<?= (int) $row['id'] ?>">
                             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">

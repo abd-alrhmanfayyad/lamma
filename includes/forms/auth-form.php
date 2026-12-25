@@ -13,7 +13,7 @@ if (!isset($isRegister)) {
 ?>
 <h1><?= escapeHtml($pageTitle) ?></h1>
 <?php if (activeFavoriteIntent($authQuery) !== null): ?>
-    <p class="favorite-intent"><?= escapeHtml($lang[$isRegister ? 'favorite_register' : 'favorite_login']) ?></p>
+    <p><?= escapeHtml($lang[$isRegister ? 'favorite_register' : 'favorite_login']) ?></p>
 <?php endif; ?>
 
 <?php if ($error !== null): ?>

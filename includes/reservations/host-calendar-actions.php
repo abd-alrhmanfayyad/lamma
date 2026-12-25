@@ -6,7 +6,6 @@
  * @var array|null $review
  * @var string $today
  * @var string $day
- * @var bool $manualFragment
  * @var array $manualPlaces
  * @var bool $manualNeedsPlace
  * @var int|null $propertyId
@@ -36,9 +35,9 @@ foreach ($options as $key => $option) {
 $firstFutureDay = max($today, $day);
 $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
 ?>
-<section class="dashboard-section host-actions d-grid" id="host-calendar-actions"
-    <?= $manualFragment ? 'data-manual-booking-fragment' : '' ?> <?= $manualSuccess ? 'data-manual-booking-success' : '' ?>>
-    <?php if ($manualFragment && isset($flash['message'])): ?>
+<section class="dashboard-section host-actions d-grid" data-manual-booking-fragment
+    <?= $manualSuccess ? 'data-manual-booking-success' : '' ?>>
+    <?php if (isset($flash['message'])): ?>
         <p class="host-action-message" tabindex="-1"
             data-error-field="<?= match ($flash['message']) {
                 'host_action_bad_amount' => 'amount',
@@ -47,17 +46,17 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                 default => '',
             } ?>" role="<?= $flash['success'] ? 'status' : 'alert' ?>"><?= $lang[$flash['message']] ?></p>
     <?php endif; ?>
-    <?php if ($manualFragment && !$manualPlaces): ?>
+    <?php if (!$manualPlaces): ?>
         <p role="status"><?= $lang['host_no_bookable_place'] ?></p>
     <?php endif; ?>
-    <?php if ($manualFragment && $manualPlaces && !$manualSuccess): ?>
+    <?php if ($manualPlaces && !$manualSuccess): ?>
             <?php $canEnterManual = !$manualNeedsPlace && isset($manualPlaces[$propertyId]); ?>
             <div class="host-booking card" id="host-manual-booking">
                 <?php if (count($manualPlaces) > 1 || !$canEnterManual): ?>
                     <form action="calendar.php#host-manual-booking" method="get" class="host-action-form" data-manual-place-form>
                         <input type="hidden" name="lang" value="<?= $locale ?>">
                         <input type="hidden" name="open" value="manual">
-                        <?php if ($manualFragment): ?><input type="hidden" name="view" value="manual"><?php endif; ?>
+                        <input type="hidden" name="view" value="manual">
                         <input type="hidden" name="month" value="<?= $monthValue ?>">
                         <input type="hidden" name="day" value="<?= $day ?>">
                         <input type="hidden" name="type" value="<?= escapeHtml($manualNeedsPlace ? $manualPlaceType : ($type ?? '')) ?>">
@@ -124,13 +123,11 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                             <label class="host-action-checkbox"><input type="checkbox" name="payment_received" value="1" required> <?= $lang['host_action_payment_confirm'] ?></label>
                         <?php endif; ?>
                         <button class="btn btn-primary" type="submit"><?= $lang['host_action_book_save'] ?></button>
-                        <?php if ($manualFragment): ?>
-                            <button type="button" class="host-manual-edit" data-manual-edit><?= $lang['host_booking_edit'] ?></button>
-                        <?php endif; ?>
+                        <button type="button" class="host-manual-edit" data-manual-edit><?= $lang['host_booking_edit'] ?></button>
                     </form>
                     </div>
                 <?php endif; ?>
-                <form action="<?= escapeHtml($actionUrl) ?>" method="post" class="host-action-form" data-mode-form data-manual-booking-form <?= $review && $manualFragment ? 'hidden' : '' ?>>
+                <form action="<?= escapeHtml($actionUrl) ?>" method="post" class="host-action-form" data-mode-form data-manual-booking-form <?= $review ? 'hidden' : '' ?>>
                     <input type="hidden" name="csrf" value="<?= $csrf ?>">
                     <input type="hidden" name="action" value="review">
                     <label><?= $lang['host_action_check_in_date'] ?>
@@ -165,7 +162,7 @@ $manualSuccess = ($flash['message'] ?? '') === 'host_action_booked';
                     <label data-modes="deposit full custom"><?= $lang['host_payment_method'] ?>
                         <select name="method" data-required>
                             <option value=""><?= $lang['host_action_choose_method'] ?></option>
-                            <?php foreach (HostCalendarActions::PAYMENT_METHODS as $method): ?>
+                            <?php foreach (Payment::HOST_METHODS as $method): ?>
                                 <option value="<?= $method ?>"<?= $selected($manualInput['method'] ?? '', $method) ?>><?= $lang['host_method_' . $method] ?></option>
                             <?php endforeach; ?>
                         </select>
