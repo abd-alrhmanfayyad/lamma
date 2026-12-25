@@ -108,10 +108,14 @@ function icon(string $name): void
         <link rel="stylesheet" href="<?= $asset('assets/css/host-payment.css') ?>">
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'payment-adjustment.php'], true)): ?>
+        <script src="<?= $asset('assets/js/host-dialog.js') ?>" defer></script>
         <script src="<?= $asset('assets/js/host-payment.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php'], true)): ?>
         <link rel="stylesheet" href="<?= $asset('assets/css/host-calendar.css') ?>">
+        <script src="<?= $asset('assets/js/host-booking-dialog.js') ?>" defer></script>
+    <?php endif; ?>
+    <?php if (($hostSection ?? '') === 'calendar.php'): ?>
         <script src="<?= $asset('assets/js/host-calendar.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['my-properties.php', 'reservations.php', 'earnings.php'], true)): ?>

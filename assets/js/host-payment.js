@@ -27,7 +27,6 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
     const footer = hostPaymentDialog.querySelector('[data-payment-dialog-footer]');
     const heading = hostPaymentDialog.querySelector('h2');
     let opener;
-    let busy = false;
     let saved = false;
 
     function refreshCards(panel) {
@@ -48,18 +47,8 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
         });
     }
 
-    async function loadPanel(url, options) {
-        if (busy) return;
-        busy = true;
-        loading.hidden = false;
-        error.hidden = true;
-        body.setAttribute('aria-busy', 'true');
-        try {
-            const response = await fetch(url, options);
-            if (!response.ok) throw new Error('Payment panel unavailable');
-            const page = new DOMParser().parseFromString(await response.text(), 'text/html');
-            const panel = page.querySelector('[data-host-payment-panel]');
-            if (!panel) throw new Error('Payment panel unavailable');
+    function loadPanel(url, request) {
+        loadIntoDialog({body, loading, error}, url, request, '[data-host-payment-panel]', (panel) => {
             saved = panel.hasAttribute('data-payment-recorded');
             refreshCards(panel);
             heading.textContent = panel.dataset.paymentTitle;
@@ -69,14 +58,7 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
             body.scrollTop = 0;
             const focus = panel.querySelector('[role="status"], [role="alert"]') || heading;
             if (!showFormError(panel)) focus.focus({preventScroll: true});
-        } catch {
-            error.hidden = false;
-            fallback.focus();
-        } finally {
-            busy = false;
-            body.removeAttribute('aria-busy');
-            loading.hidden = true;
-        }
+        });
     }
 
     document.addEventListener('click', (event) => {
@@ -97,15 +79,15 @@ if (hostPaymentDialog && typeof hostPaymentDialog.showModal === 'function') {
 
     hostPaymentDialog.addEventListener('submit', (event) => {
         const form = event.target;
-        if (form.getAttribute('method') === 'dialog' && !busy) return;
+        if (form.getAttribute('method') === 'dialog' && !isDialogBusy(body)) return;
         event.preventDefault();
-        if (busy) return;
+        if (isDialogBusy(body)) return;
         const url = new URL(form.getAttribute('action'), window.location.href);
         const data = new FormData(form, event.submitter);
         loadPanel(url, {method: 'POST', body: new URLSearchParams(data)});
     });
     hostPaymentDialog.addEventListener('cancel', (event) => {
-        if (busy) event.preventDefault();
+        if (isDialogBusy(body)) event.preventDefault();
     });
     hostPaymentDialog.addEventListener('close', () => {
         document.documentElement.classList.remove('host-payment-modal-open');

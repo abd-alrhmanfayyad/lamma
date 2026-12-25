@@ -235,6 +235,7 @@ require __DIR__ . '/includes/layout/header.php';
         <?php require __DIR__ . '/includes/layout/page-links.php'; ?>
     </section>
 </main>
-<script src="assets/js/home.js?v=<?= filemtime(__DIR__ . '/assets/js/home.js') ?>" defer></script>
+<script src="<?= $asset('assets/js/home.js') ?>" defer></script>
+<script src="<?= $asset('assets/js/destination-search.js') ?>" defer></script>
 </body>
 </html>
