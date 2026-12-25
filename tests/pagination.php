@@ -31,9 +31,14 @@ $showListLinks = static function (int $page, bool $hasNext, ?int $pageCount = nu
     require __DIR__ . '/../includes/layout/page-links.php';
     return ob_get_clean();
 };
+$arrow = static function (string $name): string {
+    ob_start();
+    icon($name);
+    return ob_get_clean();
+};
 // Returns the parameters of each link, and checks that the link goes to the results.
 $linkQueries = static function (string $html): array {
-    preg_match_all('/href="([^"]+)"/', $html, $matches);
+    preg_match_all('/<a href="([^"]+)"/', $html, $matches);
     return array_map(static function (string $link): array {
         $link = html_entity_decode($link);
         check(str_starts_with($link, 'index.php?') && str_ends_with($link, '#results'), 'a page link goes to the results');
@@ -90,9 +95,9 @@ try {
     check($linkQueries($middle) == [$expected(1, 'en'), $expected(3, 'en')], 'page links keep every filter, the category, the sort and the language');
     check(substr_count($middle, 'aria-current="page"') === 1 && str_contains($middle, '<bdi aria-current="page">2 / 3</bdi>'),
         'the current page is marked');
-    check(str_contains($middle, '[left] Previous page') && str_contains($middle, 'Next page [right]'), 'English arrows');
+    check(str_contains($middle, $arrow('left') . ' Previous page') && str_contains($middle, 'Next page ' . $arrow('right')), 'English arrows');
     $middle = $showLinks(Property::pageOf($places, '2'), $filters, 'ar');
-    check(str_contains($middle, '[right] الصفحة السابقة') && str_contains($middle, 'الصفحة التالية [left]'), 'Arabic arrows');
+    check(str_contains($middle, $arrow('right') . ' الصفحة السابقة') && str_contains($middle, 'الصفحة التالية ' . $arrow('left')), 'Arabic arrows');
     check($linkQueries($middle) == [$expected(1, 'ar'), $expected(3, 'ar')], 'Arabic links keep the filters too');
     check($linkQueries($showLinks(Property::pageOf($places, '1'), [], 'en')) == [['page' => '2', 'lang' => 'en']]
         && $linkQueries($showLinks(Property::pageOf($places, '3'), [], 'en')) == [['page' => '2', 'lang' => 'en']],
@@ -106,7 +111,7 @@ try {
     check(str_contains($links, 'href="reservations.php?filter=all&amp;page=1&amp;lang=en"')
         && str_contains($links, 'href="reservations.php?filter=all&amp;page=3&amp;lang=en"'), 'a host list links to the page before and after');
     check(str_contains($links, '<bdi aria-current="page">2</bdi>') && str_contains($links, 'class="d-flex flex-wrap host-pages" aria-label="Booking pages"')
-        && !str_contains($links, '[left]') && !str_contains($links, '[right]'), 'a host list shows only the page number and no arrows');
+        && !str_contains($links, 'icons.svg'), 'a host list shows only the page number and no arrows');
     check(substr_count($showListLinks(1, true), '<a ') === 1 && substr_count($showListLinks(3, false), '<a ') === 1
         && $showListLinks(1, false) === '', 'the first and last page of a host list have one link and a single page has none');
     check(str_contains($showListLinks(2, true, 3), '<bdi aria-current="page">2 / 3</bdi>'), 'a list that knows its page count shows it');

@@ -97,48 +97,22 @@ if (!$editLocked) {
     $amenities = $host->getAmenities();
     $snapshot = $details['snapshot'] ?? $published;
     // A request from before the map has no coordinates, so take them from the published listing.
-    $form = $snapshot['place'] + $published['place'];
-    $form['city'] = JordanCity::keyOf($form);
+    $form = propertyEditFormValues($snapshot['place'] + $published['place'], $snapshot['options']);
     $cities = JordanCity::choices($published['place'], $snapshot['place']);
-    $form['deposit'] = $form['deposit_percentage'];
     $selected = $snapshot['amenities'];
-    foreach ($snapshot['options'] as $type => $option) {
-        $form[$type] = '1';
-        $form[$type . '_price'] = $option['price'];
-        foreach (['in', 'out'] as $time) {
-            $value = $option[$time];
-            $form[$type . '_' . $time] = substr($value, 5) === ':00' ? substr($value, 0, 5) : $value;
-        }
-    }
 
-    $publishedCards = [];
-    foreach ((new Property($pdo))->getPhotos($propertyId) as $photo) {
-        $reference = ['kind' => 'existing', 'id' => (int) $photo['id']];
-        $publishedCards[propertyEditPhotoKey($reference)] = ['ref' => $reference, 'src' => '../' . $photo['image_path']];
-    }
+    $publishedCards = propertyEditPublishedCards($pdo, $propertyId);
     $snapshotKeys = array_map('propertyEditPhotoKey', $snapshot['photos']);
-    $selectedPhotoKeys = $snapshotKeys;
     $photoOrder = $snapshotKeys;
     $coverKey = $snapshot['cover'] !== null ? propertyEditPhotoKey($snapshot['cover']) : '';
     $removed = [];
     if ($posting) {
         $form = array_filter($_POST, 'is_string');
-        $photoOrder = $_POST['photo_refs'] ?? [];
-        $removed = $_POST['remove_photos'] ?? [];
-        if (!is_array($photoOrder) || !array_is_list($photoOrder)
-            || count($photoOrder) > count($publishedCards) + 2 * $editPhotoLimit
-            || count(array_filter($photoOrder, 'is_string')) !== count($photoOrder)) {
-            $photoOrder = $snapshotKeys;
-            $errors[] = 'invalid_photos';
-        }
-        if (!is_array($removed) || !array_is_list($removed) || count($removed) > count($photoOrder) + UploadedPhoto::LIMIT
-            || count(array_filter($removed, 'is_string')) !== count($removed)) {
-            $removed = [];
-            $errors[] = 'invalid_photos';
-        }
-        $selectedPhotoKeys = array_values(array_filter($photoOrder, static fn ($key) => !in_array($key, $removed, true)));
+        $photoOrder = readPropertyEditPhotoKeys('photo_refs', count($publishedCards) + 2 * $editPhotoLimit, $snapshotKeys, $errors);
+        $removed = readPropertyEditPhotoKeys('remove_photos', count($photoOrder) + UploadedPhoto::LIMIT, [], $errors);
         $coverKey = formField('photo_cover');
     }
+    $selectedPhotoKeys = array_values(array_diff($photoOrder, $removed));
 
     // Retry keeps the available published references. Closed requests no longer own live uploads.
     $uploadKeys = $retryId && !$posting ? [] : propertyEditUploadKeys([...$snapshotKeys, ...$photoOrder]);
@@ -176,11 +150,7 @@ if (!$editLocked) {
         }
         $staged = stagePropertyEditFiles($pdo, $propertyId, $ownerId, $removed, $editPhotoLimit - count($retained), $errors);
         foreach ($staged as $key) {
-            [, $id] = explode(':', $key);
-            $availableCards[$key] = [
-                'ref' => ['kind' => 'upload', 'id' => (int) $id],
-                'src' => 'edit-photo.php?id=' . (int) $id,
-            ];
+            $availableCards[$key] = propertyEditUploadCard((int) explode(':', $key)[1]);
             $selectedPhotoKeys[] = $key;
             $photoOrder[] = $key;
         }
@@ -221,7 +191,7 @@ if (!$editLocked) {
 
     $editPhotoCards = [];
     foreach ([...$photoOrder, ...array_keys($publishedCards)] as $key) {
-        if (!is_string($key) || !isset($availableCards[$key])) {
+        if (!isset($availableCards[$key])) {
             continue;
         }
         // The pending snapshot can restore its own images. Removed unsubmitted uploads can expire.

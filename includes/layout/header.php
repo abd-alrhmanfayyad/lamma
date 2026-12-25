@@ -60,12 +60,6 @@ $asset = static fn (string $path): string => $base . $path . '?v=' . filemtime(d
 if ($currentUser && !isset($notificationText)) {
     $notificationText = require __DIR__ . "/../../languages/notifications_$locale.php";
 }
-
-function icon(string $name): void
-{
-    global $base;
-    echo '<svg class="icon" aria-hidden="true"><use href="' . $base . 'assets/images/icons.svg#' . $name . '"></use></svg>';
-}
 ?>
 <!doctype html>
 <html lang="<?= $locale ?>" dir="<?= $dir ?>" data-date-locale="<?= $lang['date_locale'] ?>">

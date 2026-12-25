@@ -2,6 +2,7 @@
 /**
  * @var array $existingPhotos
  * @var array $removePhotos
+ * @var bool $hostPanel
  * @var array $lang
  * @var string $pageTitle
  * @var bool $editing
@@ -20,6 +21,9 @@
  * @var Closure $asset
  * @var array|null $owners Admin add page only: the hosts to choose from.
  * @var bool|null $hidePhotos Admin edit page only: photos are changed by the host.
+ * @var string|null $editBackUrl Admin and edit request pages: where the link at the top goes.
+ * @var string|null $editBackText Admin pages only: the text of that link.
+ * @var string|null $formHint Admin edit page only: the text under the title.
  * @var array|null $place The listing being edited, or null for a new one.
  * @var array $published Edit request only: the published listing.
  * @var array $snapshot Edit request only: the version that the form opened with.
@@ -36,6 +40,9 @@ $oldPlaces = $propertyEditForm ? [$published['place'], $snapshot['place'] ?? nul
 $textErrors = array_filter($errors, 'is_string', ARRAY_FILTER_USE_KEY);
 $errors = array_diff_key($errors, $textErrors);
 $photosLost = !empty($photos) && !$propertyEditForm;
+$editBackUrl = $editBackUrl ?? 'my-properties.php';
+$editBackText = $editBackText ?? $lang['my_properties'];
+$formHint = $formHint ?? $lang[$propertyEditForm ? 'edit_request_hint' : ($editing ? 'edit_hint' : 'review_hint')];
 $coverPath = $editCoverPath ?? '../assets/images/chalet.jpg';
 $hasCover = false;
 if ($propertyEditForm) {
@@ -52,9 +59,9 @@ if ($propertyEditForm) {
 }
 ?>
 <main class="host-page">
-    <a class="back d-inline-flex align-items-center" href="<?= escapeHtml($editBackUrl ?? 'my-properties.php') ?>"><?= $lang['my_properties'] ?></a>
+    <a class="back d-inline-flex align-items-center" href="<?= escapeHtml($editBackUrl) ?>"><?= $editBackText ?></a>
     <h1><?= $pageTitle ?></h1>
-    <p class="muted"><?= $lang[$propertyEditForm ? 'edit_request_hint' : ($editing ? 'edit_hint' : 'review_hint')] ?></p>
+    <p class="muted"><?= $formHint ?></p>
     <?php if ($propertyEditForm): ?>
         <a class="back d-inline-flex align-items-center" href="<?= escapeHtml($editHistoryUrl) ?>"><?= $lang['edit_request_history'] ?></a>
         <?php if ($retryId && !empty($details['reason'])): ?>
@@ -206,32 +213,7 @@ if ($propertyEditForm) {
             <section>
                 <h2><?= $lang['photos'] ?></h2>
 <?php /* Edit requests let the host choose a cover from saved and newly uploaded photos. */ ?>
-                <?php if ($propertyEditForm): ?>
-                    <?php require __DIR__ . '/../property-edits/property-edit-form-photos.php'; ?>
-                <?php else: ?>
-                <?php if ($existingPhotos): ?>
-                    <div class="saved-photos d-grid">
-                        <?php foreach ($existingPhotos as $photo): ?>
-                            <label>
-                                <img src="../<?= escapeHtml($photo['image_path']) ?>" alt="">
-                                <span>
-                                    <input type="checkbox" name="remove_photos[]" value="<?= (int) $photo['id'] ?>"
-                                           <?= in_array((int) $photo['id'], $removePhotos, true) ? 'checked' : '' ?>>
-                                    <?= $lang['remove_photo'] ?>
-                                </span>
-                            </label>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-                <p class="muted"><?= $lang['photo_hint'] ?></p>
-                <label class="upload">
-                    <input id="photos" type="file" name="photos[]" accept="image/jpeg,image/png,image/webp"
-                           data-error="<?= escapeHtml($lang['bad_photos']) ?>"
-                           data-limit-error="<?= escapeHtml($lang['too_many_photos']) ?>" multiple>
-                    <span><?= $lang['pick_photos'] ?></span>
-                </label>
-                <div id="thumbnails"></div>
-                <?php endif; ?>
+                <?php require __DIR__ . ($propertyEditForm ? '/../property-edits/property-edit-form-photos.php' : '/listing-photos.php'); ?>
             </section>
             <?php endif; ?>
             <button class="btn btn-primary" type="submit"><?= $lang[($propertyEditForm ? $requestId : $editing) ? 'save_changes' : 'submit'] ?></button>
@@ -252,7 +234,8 @@ if ($propertyEditForm) {
     </form>
     <?php endif; ?>
 </main>
-</div>
+<?php /* host-sidebar.php opened this one on the host pages. */ ?>
+<?php if ($hostPanel): ?></div><?php endif; ?>
 <?php if (empty($editLocked)): ?>
 <script src="<?= $asset('assets/js/listing-form.js') ?>"></script>
 <script src="<?= $asset('assets/js/language-fields.js') ?>"></script>

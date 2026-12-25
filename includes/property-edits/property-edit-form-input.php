@@ -6,6 +6,51 @@ function propertyEditPhotoKey(array $photo): string
     return $photo['kind'] . ':' . $photo['id'];
 }
 
+// Fills the form with the version that the host opened. $place has a city name, but the form needs the key of the city.
+function propertyEditFormValues(array $place, array $options): array
+{
+    $form = $place;
+    $form['city'] = JordanCity::keyOf($place);
+    $form['deposit'] = $place['deposit_percentage'];
+    foreach ($options as $type => $option) {
+        $form[$type] = '1';
+        $form[$type . '_price'] = $option['price'];
+        foreach (['in', 'out'] as $time) {
+            $value = $option[$time];
+            $form[$type . '_' . $time] = substr($value, 5) === ':00' ? substr($value, 0, 5) : $value;
+        }
+    }
+    return $form;
+}
+
+// Reads a list of photo keys from the form. A broken list gives an error and $fallback.
+function readPropertyEditPhotoKeys(string $field, int $most, array $fallback, array &$errors): array
+{
+    $keys = $_POST[$field] ?? [];
+    if (!is_array($keys) || !array_is_list($keys) || count($keys) > $most
+        || count(array_filter($keys, 'is_string')) !== count($keys)) {
+        $errors[] = 'invalid_photos';
+        return $fallback;
+    }
+    return $keys;
+}
+
+// The photo cards of the form: "ref" names the photo and "src" shows it.
+function propertyEditPublishedCards(PDO $pdo, int $propertyId): array
+{
+    $cards = [];
+    foreach ((new Property($pdo))->getPhotos($propertyId) as $photo) {
+        $reference = ['kind' => 'existing', 'id' => (int) $photo['id']];
+        $cards[propertyEditPhotoKey($reference)] = ['ref' => $reference, 'src' => '../' . $photo['image_path']];
+    }
+    return $cards;
+}
+
+function propertyEditUploadCard(int $id): array
+{
+    return ['ref' => ['kind' => 'upload', 'id' => $id], 'src' => 'edit-photo.php?id=' . $id];
+}
+
 function propertyEditUploadKeys(array $sources): array
 {
     $ids = [];
@@ -41,10 +86,7 @@ function propertyEditUploadCards(
         if ($store->findForUser((int) $id, $ownerId) === null) {
             continue;
         }
-        $cards['upload:' . $id] = [
-            'ref' => ['kind' => 'upload', 'id' => (int) $id],
-            'src' => 'edit-photo.php?id=' . (int) $id,
-        ];
+        $cards['upload:' . $id] = propertyEditUploadCard((int) $id);
     }
     return $cards;
 }

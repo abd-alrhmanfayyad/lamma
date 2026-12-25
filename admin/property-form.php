@@ -75,14 +75,8 @@ $editBackUrl = 'property-list.php?lang=' . $locale;
 $adminPage = true;
 $usesMap = true;
 $pageTitle = $editing ? $lang['edit_listing'] : $lang['admin_property_add'];
-require __DIR__ . '/../includes/layout/header.php';
-
 // Same form as the host, with admin wording.
-$lang['my_properties'] = $lang['admin_property_title'];
-if ($editing) {
-    $lang['edit_hint'] = $lang['admin_property_edit_hint'];
-}
-?>
-<div>
-<?php
+$editBackText = $lang['admin_property_title'];
+$formHint = $editing ? $lang['admin_property_edit_hint'] : null;
+require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/forms/listing-form.php';

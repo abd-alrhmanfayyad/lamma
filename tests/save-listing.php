@@ -7,6 +7,8 @@ if (PHP_SAPI !== 'cli' || !isset($pdo)) {
 require_once __DIR__ . '/../classes/accounts/User.php';
 require_once __DIR__ . '/../classes/properties/HostProperty.php';
 require_once __DIR__ . '/../classes/property-edits/PropertyEditRequest.php';
+require_once __DIR__ . '/../classes/properties/JordanCity.php';
+require_once __DIR__ . '/../includes/property-edits/property-edit-form-input.php';
 
 $users = new User($pdo);
 $owner = $users->create('Photo host', 'photo-host@example.test', bin2hex(random_bytes(16)));
@@ -111,7 +113,31 @@ try {
     check(is_array($request) && $edits->approve($place, $request['request_id'], $admin, 1) === null
         && count($photos($place)) === 6, 'the edit is published with six photos');
     check(!is_file($root . reset($removed)) && is_file($root . $foreign), 'a photo that another place still uses stays on the disk');
+
+    // The edit request form starts with the saved values.
+    $form = propertyEditFormValues($data, ['day_use' => ['price' => '40.00', 'in' => '10:00:00', 'out' => '18:30:15']]);
+    check($form['city'] === 'Amman' && $form['deposit'] === '20' && $form['name_ar'] === 'دار' && $form['day_use'] === '1'
+        && $form['day_use_price'] === '40.00' && !isset($form['overnight']), 'the edit form shows the saved place and its booking types');
+    check($form['day_use_in'] === '10:00' && $form['day_use_out'] === '18:30:15', 'a time hides its seconds only when they are zero');
+    $cards = propertyEditPublishedCards($pdo, $place);
+    check(array_keys($cards) === array_map(static fn (int $id): string => "existing:$id", array_keys($photos($place)))
+        && array_column($cards, 'src') === array_map(static fn (string $path): string => '../' . $path, array_values($photos($place))),
+        'every published photo has a card in the edit form');
+
+    // Broken photo lists from a changed form are refused.
+    $errors = [];
+    $readKeys = static function (mixed $keys) use (&$errors): array {
+        $_POST = ['photo_refs' => $keys];
+        $errors = [];
+        return readPropertyEditPhotoKeys('photo_refs', 2, ['old'], $errors);
+    };
+    check($readKeys(['b', 'a']) === ['b', 'a'] && $errors === [] && $readKeys(null) === [] && $errors === [],
+        'the photo keys keep their order and may be missing');
+    foreach (['a text' => 'a', 'a named' => ['x' => 'a'], 'a nested' => [['a']], 'a long' => ['a', 'b', 'c']] as $label => $keys) {
+        check($readKeys($keys) === ['old'] && $errors === ['invalid_photos'], "$label photo list is refused");
+    }
 } finally {
+    $_POST = [];
     foreach (array_filter($files, 'is_file') as $file) {
         unlink($file);
     }

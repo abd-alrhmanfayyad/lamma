@@ -39,6 +39,14 @@ function escapeHtml(string $value): string
     return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
 
+// Prints one drawing from assets/images/icons.svg.
+function icon(string $name): void
+{
+    // header.php sets $base, the way back to the main folder.
+    global $base;
+    echo '<svg class="icon" aria-hidden="true"><use href="' . $base . 'assets/images/icons.svg#' . $name . '"></use></svg>';
+}
+
 // Prints an empty box that assets/js/map.js turns into a map.
 // "pin" shows an exact place, and "picker" is the map on the listing form.
 function placeMap(string $kind, string $latitude, string $longitude): void
