@@ -16,7 +16,7 @@ require_once __DIR__ . '/../classes/notifications/NotificationInbox.php';
 require_once __DIR__ . '/../classes/properties/PropertyReview.php';
 require_once __DIR__ . '/../classes/properties/HostProperty.php';
 require_once __DIR__ . '/../classes/reservations/HostCalendar.php';
-require_once __DIR__ . '/../classes/reservations/HostCalendarActions.php';
+require_once __DIR__ . '/../classes/reservations/ManualBooking.php';
 require_once __DIR__ . '/../includes/forms/listing-input.php';
 
 $users = new User($pdo);
@@ -186,7 +186,8 @@ $host = new HostReservation($pdo);
 check(!$properties->getVisible(null, $filters), 'search hides held property');
 check($guestBookings->countByUser($guest, 'pending', $now) === 1
     && $guestBookings->getByUser($guest, 'pending', $now, 1)[0]['id'] === $reservation, 'guest booking list and count');
-$actions = new HostCalendarActions($pdo, $availability);
+$closures = new HostClosures($pdo, $availability);
+$manualBooking = new ManualBooking($pdo, $availability);
 // The monthly calendar sends every change in one list, so one refused change must undo all of them.
 $closeDay = static fn (string $day): array => ['action' => 'close', 'close_mode' => 'days',
     'first_day' => $day, 'last_day' => $day, 'reason' => 'Repairs'];
@@ -194,44 +195,71 @@ $closed = static fn (): array => $pdo->query("SELECT id, start_datetime, end_dat
     WHERE property_id = $id ORDER BY start_datetime")->fetchAll(PDO::FETCH_ASSOC);
 $freeDay = $now->modify('+6 days')->format('Y-m-d');
 $dayAfter = $now->modify('+7 days')->format('Y-m-d');
-check($actions->saveCalendarChanges($guest, $id, [$closeDay($freeDay)]) === 'host_action_inactive' && !$closed(),
+check($closures->save($guest, $id, [$closeDay($freeDay)]) === 'host_action_inactive' && !$closed(),
     'calendar changes require ownership');
-check($actions->saveCalendarChanges($owner, $id, [$closeDay($freeDay), $closeDay($date)]) === 'host_action_booking_conflict'
+check($closures->save($owner, $id, [$closeDay($freeDay), $closeDay($date)]) === 'host_action_booking_conflict'
     && !$closed(), 'a change over a guest hold is refused and the rest of the list is not saved');
 foreach ([[], [['action' => 'delete']], [['action' => 'close']], ['close' => $closeDay($freeDay)]] as $wrong) {
-    check(in_array($actions->saveCalendarChanges($owner, $id, $wrong), ['host_monthly_invalid', 'host_action_bad_range'], true)
+    check(in_array($closures->save($owner, $id, $wrong), ['host_monthly_invalid', 'host_action_bad_range'], true)
         && !$closed(), 'a broken list of changes is refused');
 }
-check($actions->saveCalendarChanges($owner, $id, [$closeDay($freeDay)]) === 'host_monthly_saved'
+check($closures->save($owner, $id, [$closeDay($freeDay)]) === 'host_monthly_saved'
     && [$closed()[0]['start_datetime'], $closed()[0]['end_datetime'], $closed()[0]['reason']]
         === ["$freeDay 00:00:00", "$dayAfter 00:00:00", 'Repairs'], 'the owner closes a day');
-check($actions->saveCalendarChanges($owner, $id, [$closeDay($freeDay)]) === 'host_action_closure_conflict',
+check($closures->save($owner, $id, [$closeDay($freeDay)]) === 'host_action_closure_conflict',
     'a closed day cannot be closed again');
 $reopen = static fn (string $mode, array $range = ['', '']): array => ['action' => 'reopen', 'reopen_mode' => $mode,
     'closure' => (string) $closed()[0]['id'], 'original_start' => $closed()[0]['start_datetime'],
     'original_end' => $closed()[0]['end_datetime'], 'open_start' => $range[0], 'open_end' => $range[1]];
-check($actions->saveCalendarChanges($owner, $id, [['original_end' => "$date 00:00:00"] + $reopen('whole')])
+check($closures->save($owner, $id, [['original_end' => "$date 00:00:00"] + $reopen('whole')])
     === 'host_action_closure_changed' && count($closed()) === 1, 'a closure that changed meanwhile is not reopened');
-check($actions->saveCalendarChanges($owner, $id, [$reopen('partial', ["{$freeDay}T10:00", "{$freeDay}T12:00"])]) === 'host_monthly_saved'
+check($closures->save($owner, $id, [$reopen('partial', ["{$freeDay}T10:00", "{$freeDay}T12:00"])]) === 'host_monthly_saved'
     && array_map(static fn (array $block): array => [$block['start_datetime'], $block['end_datetime']], $closed())
         === [["$freeDay 00:00:00", "$freeDay 10:00:00"], ["$freeDay 12:00:00", "$dayAfter 00:00:00"]],
     'reopening some hours keeps the rest of the day closed');
-check($actions->saveCalendarChanges($owner, $id, [$reopen('whole')]) === 'host_monthly_saved' && count($closed()) === 1
-    && $actions->saveCalendarChanges($owner, $id, [$reopen('whole')]) === 'host_monthly_saved' && !$closed(),
+check($closures->save($owner, $id, [$reopen('whole')]) === 'host_monthly_saved' && count($closed()) === 1
+    && $closures->save($owner, $id, [$reopen('whole')]) === 'host_monthly_saved' && !$closed(),
     'the owner reopens the day');
-$calendar = new HostCalendar($availability, $host, $actions);
+// Close the hours of one booking type, and hours that the host typed.
+$closeOption = ['action' => 'close', 'close_mode' => 'option', 'first_day' => $freeDay, 'type' => 'day_use', 'reason' => ''];
+$closeHours = static fn (string $start, string $end): array => ['action' => 'close', 'close_mode' => 'custom',
+    'range_start' => $start, 'range_end' => $end, 'reason' => ''];
+check($closures->save($owner, $id, [['type' => 'camping'] + $closeOption]) === 'host_action_bad_range'
+    && $closures->save($owner, $id, [['range_start' => "{$freeDay}T01:00", 'range_end' => "{$freeDay}T02:00"] + $closeOption])
+        === 'host_action_quote_changed' && !$closed(), 'an unknown booking type and old hours are refused');
+check($closures->save($owner, $id, [$closeOption]) === 'host_monthly_saved'
+    && [$closed()[0]['start_datetime'], $closed()[0]['end_datetime'], $closed()[0]['reason']]
+        === ["$freeDay 10:00:00", "$freeDay 18:00:00", ''], 'the owner closes the hours of one booking type');
+check($closures->save($owner, $id, [$reopen('partial', ["{$freeDay}T09:00", "{$freeDay}T12:00"])]) === 'host_action_bad_range'
+    && $closures->save($owner, $id, [$reopen('partial', ["{$freeDay}T10:00", "{$freeDay}T18:00"])]) === 'host_action_partial_required'
+    && $closures->save($owner, $id, [$reopen('other')]) === 'host_action_bad_range' && count($closed()) === 1,
+    'hours outside the closure and the whole closure are not a part of it');
+check($closures->save($owner, $id, [$reopen('whole'), $closeHours("{$freeDay}T08:00", "{$freeDay}T09:30:15")]) === 'host_monthly_saved'
+    && [$closed()[0]['start_datetime'], $closed()[0]['end_datetime']] === ["$freeDay 08:00:00", "$freeDay 09:30:15"],
+    'two changes are saved together, and the owner can type the hours');
+check($closures->save($owner, $id, [$reopen('whole')]) === 'host_monthly_saved' && !$closed(), 'the owner reopens the typed hours');
+$yesterday = $now->modify('-1 day')->format('Y-m-d');
+foreach ([$closeHours("{$freeDay}T10:00", "{$freeDay}T09:00"), $closeHours("$freeDay 10:00", "$freeDay 11:00"),
+    $closeHours("{$freeDay}T25:00", "{$dayAfter}T09:00"), $closeHours("{$yesterday}T09:00", "{$freeDay}T09:00"), $closeDay($yesterday)] as $wrong) {
+    check($closures->save($owner, $id, [$wrong]) === 'host_action_bad_range' && !$closed(), 'wrong hours or a past day are refused');
+}
+check($closures->save($owner, $id, [['reason' => str_repeat('أ', 256)] + $closeDay($freeDay)]) === 'host_action_bad_text'
+    && $closures->save($owner, $id, [['reason' => "\xff"] + $closeDay($freeDay)]) === 'host_action_bad_text'
+    && $closures->save($owner, $id, array_fill(0, 101, $closeDay($freeDay))) === 'host_monthly_invalid' && !$closed(),
+    'a long reason, broken text and more than 100 changes are refused');
+$calendar = new HostCalendar($availability, $host, $closures);
 $month = $calendar->month($owner, $place, Property::bookingDate(substr($date, 0, 7) . '-01'),
     array_column($properties->getOptions($id), null, 'booking_type'), Property::bookingDate($date), $now);
 check($month['days'][$date]['day_use']['status'] === 'held', 'host calendar shows guest hold');
 $manual = ['type' => 'day_use', 'booking_day' => $date, 'guests' => '2', 'guest_name' => 'Visitor',
     'phone' => '079 123 4567', 'notes' => '', 'payment' => 'deposit', 'method' => 'cash', 'reference' => '',
     'payment_notes' => '', 'payment_received' => '1'];
-check($actions->manualQuote($owner, $id, $manual) === 'booking_unavailable', 'manual booking respects guest hold');
+check($manualBooking->quote($owner, $id, $manual) === 'booking_unavailable', 'manual booking respects guest hold');
 foreach (['', '   ', '---', '123', '123456', '0751234567', '079123456', '07912345678', '0791234abc'] as $wrong) {
-    check($actions->manualQuote($owner, $id, ['phone' => $wrong] + $manual) === 'bad_phone', "manual guest phone '$wrong' refused");
+    check($manualBooking->quote($owner, $id, ['phone' => $wrong] + $manual) === 'bad_phone', "manual guest phone '$wrong' refused");
 }
-check($actions->manualQuote($owner, $id, ['guest_name' => ''] + $manual) === 'host_action_bad_guest'
-    && $actions->manualQuote($owner, $id, ['notes' => str_repeat('a', 501)] + $manual) === 'host_action_bad_guest',
+check($manualBooking->quote($owner, $id, ['guest_name' => ''] + $manual) === 'host_action_bad_guest'
+    && $manualBooking->quote($owner, $id, ['notes' => str_repeat('a', 501)] + $manual) === 'host_action_bad_guest',
     'a missing name and long notes keep the general guest message');
 check(!$guestBookings->findForUser($reservation, $owner) && !$host->findForOwner($guest, $reservation, $now)
     && $host->findForOwner($owner, $reservation, $now), 'guest and host ownership');
@@ -297,17 +325,32 @@ check($receipt['remaining_amount'] === '0.000' && Payment::mills($ownerReceipt['
     && Payment::mills($ownerReceipt['paid_amount']) === 17875,
     'guest and host agree after refund');
 $custom = ['payment' => 'custom'] + $manual;
-check($actions->manualQuote($owner, $id, ['amount' => '100'] + $custom) === 'host_action_bad_amount',
+check($manualBooking->quote($owner, $id, ['amount' => '100'] + $custom) === 'host_action_bad_amount',
     'manual payment cannot exceed total');
-$customQuote = $actions->manualQuote($owner, $id, ['amount' => '15.125'] + $custom);
+$customQuote = $manualBooking->quote($owner, $id, ['amount' => '15.125'] + $custom);
 check($customQuote['amount'] === '15.125' && $customQuote['remaining'] === '84.865',
     'manual custom payment uses exact balance');
-$manualQuote = $actions->manualQuote($owner, $id, $manual);
+$manualQuote = $manualBooking->quote($owner, $id, $manual);
 check($manualQuote['total'] === '99.990' && $manualQuote['amount'] === '20.000'
     && $manualQuote['remaining'] === '79.990', 'manual deposit after cancellation');
-check($actions->book($owner, $id, $manual, $customQuote) === 'host_action_quote_changed',
+check($manualBooking->book($owner, $id, $manual, $customQuote) === 'host_action_quote_changed',
     'changing payment requires a new review');
-check($actions->book($owner, $id, $manual, $manualQuote) === 'host_action_booked'
+// The other answers of the review and booking steps.
+foreach (['host_action_inactive' => [$guest, []], 'booking_bad_guests' => [$owner, ['guests' => '999']],
+    'host_action_bad_range' => [$owner, ['type' => 'camping']], 'host_action_bad_amount' => [$owner, ['payment' => 'later']],
+    'host_action_bad_method' => [$owner, ['method' => 'card']]] as $expected => [$person, $change]) {
+    check($manualBooking->quote($person, $id, $change + $manual) === $expected, "the manual booking review answers $expected");
+}
+$unpaid = $manualBooking->quote($owner, $id, ['payment' => 'none', 'method' => '', 'guest_name' => ' Visitor ', 'notes' => ' '] + $manual);
+check($unpaid['amount'] === '0.000' && $unpaid['remaining'] === '99.990' && $unpaid['method'] === null
+    && $unpaid['name'] === 'Visitor' && $unpaid['notes'] === null, 'a booking without a payment needs no method');
+check($manualBooking->quote($owner, $id, ['payment' => 'full'] + $manual)['remaining'] === '0.000', 'a full payment leaves nothing to pay');
+check($manualBooking->book($owner, $id, ['payment_received' => ''] + $manual, $manualQuote) === 'host_action_payment_confirm'
+    && $manualBooking->book($guest, $id, $manual, $manualQuote) === 'host_action_inactive'
+    && $manualBooking->book($owner, $id, $manual, ['terms' => 'old'] + $manualQuote) === 'host_action_quote_changed'
+    && !$pdo->query("SELECT 1 FROM reservations WHERE booking_source = 'manual'")->fetchColumn(),
+    'no booking without the payment tick, for another person or with old terms');
+check($manualBooking->book($owner, $id, $manual, $manualQuote) === 'host_action_booked'
     && !$properties->getVisible(null, $filters), 'manual booking blocks guest search');
 check($manualQuote['phone'] === '+962791234567' && $pdo->query("SELECT manual_guest_phone FROM reservations
     WHERE booking_source = 'manual'")->fetchAll(PDO::FETCH_COLUMN) === ['+962791234567'], 'manual guest phone saved in one form');

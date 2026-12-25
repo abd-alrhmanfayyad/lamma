@@ -266,7 +266,7 @@ Some things have more than one name. This list shows what each word means.
 | `classes/admin/` | Admin statistics, properties, reservations, calendar, and users |
 | `classes/properties/` | Properties, uploaded photos, map locations, cities, categories, availability, and reviews |
 | `classes/property-edits/` | Edit requests, revision history, photos, and publication |
-| `classes/reservations/` | Guest and host reservations, calendars, and cancellations |
+| `classes/reservations/` | Guest and host reservations, calendars, and cancellations. `HostClosures` closes and reopens days, `ManualBooking` saves a booking that the host took by phone, and both save under the lock of `HostPlace` |
 | `classes/payments/` | Payments, host earnings, and sandbox checkout |
 | `classes/favorites/` and `classes/notifications/` | Favorites, price alerts, and notifications |
 

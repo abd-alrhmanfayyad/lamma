@@ -1,10 +1,11 @@
 <?php
 
 require_once __DIR__ . '/HostReservation.php';
+require_once __DIR__ . '/HostClosures.php';
 
 class HostCalendar
 {
-    public function __construct(private PropertyAvailability $availability, private HostReservation $reservations, private HostCalendarActions $actions)
+    public function __construct(private PropertyAvailability $availability, private HostReservation $reservations, private HostClosures $closures)
     {
     }
 
@@ -20,7 +21,7 @@ class HostCalendar
         // The preview can remove a manual block, but it cannot remove a booking.
         $withoutBlocks = $conflicts;
         $withoutBlocks['ranges'] = array_values(array_filter($conflicts['ranges'], static fn ($row) => $row['status'] !== 'blocked'));
-        $blocks = $this->actions->closures($ownerId, $id, $start, $end);
+        $blocks = $this->closures->between($ownerId, $id, $start, $end);
         $days = [];
         $window = (int) $place['booking_window_days'];
         $now = $clock->format('Y-m-d H:i:s');

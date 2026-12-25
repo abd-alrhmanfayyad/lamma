@@ -9,7 +9,7 @@ $hostSection = 'calendar.php';
 require_once __DIR__ . '/../includes/setup/host.php';
 require_once __DIR__ . '/../includes/setup/host-panel.php';
 require_once __DIR__ . '/../classes/reservations/HostCalendar.php';
-require_once __DIR__ . '/../classes/reservations/HostCalendarActions.php';
+require_once __DIR__ . '/../classes/reservations/ManualBooking.php';
 
 $places = array_column($host->getByOwner($ownerId), null, 'id');
 $propertyId = filter_input(INPUT_GET, 'property', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -47,7 +47,8 @@ $filters = ['property' => $propertyId, 'month' => $monthValue, 'type' => $type, 
 $actionUrl = '?' . http_build_query($filters + ['lang' => $locale, 'view' => $manualFragment ? 'manual' : null]);
 $activePlace = $propertyId !== null && $places[$propertyId]['approval_status'] === 'approved' && $places[$propertyId]['is_active'];
 $availability = new PropertyAvailability($pdo);
-$actions = new HostCalendarActions($pdo, $availability);
+$hostClosures = new HostClosures($pdo, $availability);
+$manualBooking = new ManualBooking($pdo, $availability);
 $scope = ['owner' => $ownerId, 'property' => $propertyId, 'day' => $day];
 $flashKey = $manualFragment ? 'host_manual_booking_flash' : 'host_calendar_flash';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -61,7 +62,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $payload = formField('changes');
         $changes = strlen($payload) <= 100000 ? json_decode($payload, true, 8) : null;
         $message = !$activePlace ? 'host_action_inactive' : (is_array($changes)
-            ? $actions->saveCalendarChanges($ownerId, $propertyId, $changes) : 'host_monthly_invalid');
+            ? $hostClosures->save($ownerId, $propertyId, $changes) : 'host_monthly_invalid');
         $_SESSION[$flashKey] = ['scope' => $scope, 'message' => $message, 'success' => $message === 'host_monthly_saved',
             'action' => $action, 'input' => []];
         header('Location: ' . $actionUrl, true, 303);
@@ -78,7 +79,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $review = $_SESSION['host_calendar_review'] ?? null;
     unset($_SESSION['host_calendar_review']);
     if ($activePlace) {
-        $message = $action === 'review' ? $actions->manualQuote($ownerId, $propertyId, $input) : 'host_action_review_expired';
+        $message = $action === 'review' ? $manualBooking->quote($ownerId, $propertyId, $input) : 'host_action_review_expired';
         if ($action === 'review' && is_array($message)) {
             $_SESSION['host_calendar_review'] = [
                 'scope' => $scope, 'token' => bin2hex(random_bytes(32)), 'expires' => time() + 900,
@@ -88,7 +89,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } elseif ($action === 'book' && $review && $review['scope'] === $scope
             && $review['expires'] >= time() && hash_equals($review['token'], formField('review_token'))) {
             $input = $review['input'];
-            $message = $actions->book($ownerId, $propertyId, $input + ['payment_received' => formField('payment_received')], $review['quote']);
+            $message = $manualBooking->book($ownerId, $propertyId, $input + ['payment_received' => formField('payment_received')], $review['quote']);
         }
     }
     $success = $message === 'host_action_booked';
@@ -115,7 +116,7 @@ if ($manualFragment) {
 }
 $selectionStart = Property::bookingDate($day);
 $calendarOptions = array_replace(array_intersect_key(['day_use' => [], 'overnight' => []], $options), $options);
-$calendar = $propertyId === null ? null : (new HostCalendar($availability, $hostReservations, $actions))
+$calendar = $propertyId === null ? null : (new HostCalendar($availability, $hostReservations, $hostClosures))
     ->month($ownerId, $places[$propertyId], $month, $calendarOptions, $selectionStart, $clock);
 $calendarUrl = static fn (array $changes) => '?' . escapeHtml(http_build_query($changes + $filters + ['lang' => $locale]));
 $addBookingFilters = ['month' => $monthValue, 'day' => $day, 'type' => $type];

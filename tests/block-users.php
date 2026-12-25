@@ -12,7 +12,7 @@ require_once __DIR__ . '/../classes/admin/AdminProperty.php';
 require_once __DIR__ . '/../classes/admin/AdminReservation.php';
 require_once __DIR__ . '/../classes/payments/SandboxCheckout.php';
 require_once __DIR__ . '/../classes/properties/HostProperty.php';
-require_once __DIR__ . '/../classes/reservations/HostCalendarActions.php';
+require_once __DIR__ . '/../classes/reservations/HostClosures.php';
 
 $users = new User($pdo);
 $auth = new Auth($users);
@@ -133,7 +133,7 @@ $form = ['category_id' => 1, 'name_ar' => 'جديد', 'name_en' => 'New', 'descr
 check((new HostProperty($pdo))->save($host, $form, [], [], []) === 'listing_disabled', 'a blocked host cannot add a listing');
 $closeDay = ['action' => 'close', 'close_mode' => 'days', 'first_day' => $clock->modify('+20 days')->format('Y-m-d'),
     'last_day' => $clock->modify('+20 days')->format('Y-m-d'), 'reason' => ''];
-check((new HostCalendarActions($pdo, new PropertyAvailability($pdo)))->saveCalendarChanges($host, $place, [$closeDay])
+check((new HostClosures($pdo, new PropertyAvailability($pdo)))->save($host, $place, [$closeDay])
     === 'host_action_inactive', 'a blocked host cannot change the calendar');
 check(!in_array($host, array_column($adminPlaces->getOwners(), 'id')) && in_array($otherHost, array_column($adminPlaces->getOwners(), 'id')),
     'a blocked host is not offered as the owner of a new listing');
