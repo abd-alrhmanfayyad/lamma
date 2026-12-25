@@ -1,8 +1,8 @@
-const areaMap = document.querySelector('[data-map="area"]');
+const placeMap = document.querySelector('[data-map="pin"]');
 const weather = document.querySelector('.stay-weather');
 const checkIn = document.querySelector('[data-native-date] input');
 
-if (areaMap && weather && checkIn) {
+if (placeMap && weather && checkIn) {
     const forecastDays = 16;
     const dateFormat = new Intl.DateTimeFormat(document.documentElement.dataset.dateLocale, {
         dateStyle: 'long', timeZone: 'UTC',
@@ -67,7 +67,7 @@ if (areaMap && weather && checkIn) {
     }
 
     async function loadWeather() {
-        const { latitude, longitude } = areaMap.dataset;
+        const { latitude, longitude } = placeMap.dataset;
         if (!latitude || !longitude) return;
 
         const query = new URLSearchParams({

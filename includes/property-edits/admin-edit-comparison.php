@@ -121,7 +121,7 @@ $groups[$lang['review_amenities']] = [[
 <?php if ($newLocation !== null && $newLocation !== $oldLocation): ?>
     <section class="admin-edit-map">
         <h2><?= $lang['map_location'] ?> · <?= $afterLabel ?></h2>
-        <?php placeMap('pin', $right['latitude'], $right['longitude']); ?>
+        <?php pinMap($right); ?>
         <a class="edit-link" href="<?= escapeHtml(MapLocation::googleMapsUrl($right)) ?>"
            target="_blank" rel="noopener noreferrer"><?= $lang['map_google'] ?></a>
     </section>

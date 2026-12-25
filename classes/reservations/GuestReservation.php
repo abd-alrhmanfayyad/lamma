@@ -140,7 +140,7 @@ class GuestReservation
         return $this->readWithPayments($stmt)[0] ?? null;
     }
 
-    // The exact place is only for this guest, and only while the booking is confirmed and not finished.
+    // The reservation page shows the map only while the booking is confirmed and not finished.
     public function confirmedLocation(int $id, int $userId, DateTimeImmutable $clock): ?array
     {
         $stmt = $this->pdo->prepare(

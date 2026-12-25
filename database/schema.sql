@@ -50,7 +50,7 @@ CREATE TABLE `properties` (
   `city_en` varchar(80) NOT NULL,
   `address_ar` varchar(255) NOT NULL,
   `address_en` varchar(255) NOT NULL,
-  -- Exact place, only for the host, admins and confirmed guests. NULL means no pin yet.
+  -- Exact place, shown to everyone on the property page. NULL means no pin yet.
   `latitude` decimal(9,6) DEFAULT NULL,
   `longitude` decimal(9,6) DEFAULT NULL,
   `capacity` int(11) NOT NULL,

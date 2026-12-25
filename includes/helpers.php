@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../classes/Site.php';
+
 // Keep the original HTTP status when a request ends before the layout is available.
 function showPageError(string $message): never
 {
@@ -35,14 +37,41 @@ function escapeHtml(string $value): string
 }
 
 // Prints an empty box that assets/js/map.js turns into a map.
-// "area" draws a circle, "pin" an exact place, and "picker" is the map on the listing form.
+// "pin" shows an exact place, and "picker" is the map on the listing form.
 function placeMap(string $kind, string $latitude, string $longitude): void
 {
     global $lang;
     ?>
     <div class="place-map" dir="ltr" role="region" aria-label="<?= escapeHtml($lang['map_location']) ?>"
          data-map="<?= $kind ?>" data-latitude="<?= escapeHtml($latitude) ?>" data-longitude="<?= escapeHtml($longitude) ?>"
+         data-esri-key="<?= escapeHtml(Site::esriKey()) ?>"
          data-zoom-in="<?= escapeHtml($lang['map_zoom_in']) ?>" data-zoom-out="<?= escapeHtml($lang['map_zoom_out']) ?>"></div>
+    <?php
+}
+
+// The two buttons over a map. A public demo without an Esri key has only the street map, so there is nothing to switch.
+function mapSwitch(): void
+{
+    global $lang;
+    if (!Site::hasSatelliteMap()) {
+        return;
+    }
+    ?>
+    <div class="map-switch" role="group" aria-label="<?= escapeHtml($lang['map_type']) ?>">
+        <button type="button" data-map-view="satellite" aria-pressed="true"><?= $lang['map_satellite'] ?></button>
+        <button type="button" data-map-view="streets" aria-pressed="false"><?= $lang['map_streets'] ?></button>
+    </div>
+    <?php
+}
+
+// The exact place of a property, with its two buttons.
+function pinMap(array $place): void
+{
+    ?>
+    <div class="pin-map">
+        <?php placeMap('pin', $place['latitude'], $place['longitude']); ?>
+        <div class="map-tools"><?php mapSwitch(); ?></div>
+    </div>
     <?php
 }
 

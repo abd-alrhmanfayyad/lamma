@@ -14,43 +14,14 @@ if (locationPicker) {
     const cityByHand = locationPicker.querySelector('[name="city_by_hand"]');
     const nearestNote = locationPicker.querySelector('.location-nearest');
     const clearButton = locationPicker.querySelector('[data-location-clear]');
-    const viewButtons = locationPicker.querySelectorAll('[data-map-view]');
     const fingerHint = locationPicker.querySelector('.finger-hint');
     const mapBox = locationPicker.querySelector('[data-map="picker"]');
     const touchScreen = matchMedia('(pointer: coarse)').matches;
-    const PLACE_ZOOM = 18;
     const CITY_ZOOM = 13;
     const OPENING_ZOOM = 10;
 
-    // Satellite images. blankTile=false makes Esri send an error, not a grey picture, where it has no image.
-    // With a key, Esri uses other addresses: https://developers.arcgis.com/rest/basemap-styles/service-data/
-    const key = encodeURIComponent(texts.esriKey);
-    const imageAddress = key ? 'https://ibasemaps-api.arcgis.com/arcgis/rest/services/' : 'https://services.arcgisonline.com/ArcGIS/rest/services/';
-    const images = L.tileLayer(imageAddress + 'World_Imagery/MapServer/tile/{z}/{y}/{x}?blankTile=false' + (key && '&token=' + key), {
-        maxZoom: 19,
-        maxNativeZoom: 19,
-        attribution: 'Powered by <a href="https://www.esri.com">Esri</a>. Images: Esri, Vantor, Earthstar Geographics, and the GIS User Community',
-    });
-    // Without a key the names stop at zoom 16. Closer than 17 they would only be large blurred letters, so they disappear.
-    const openNames = L.tileLayer('https://services.arcgisonline.com/ArcGIS/rest/services/Reference/World_Boundaries_and_Places/MapServer/tile/{z}/{y}/{x}', {
-        maxZoom: 17,
-        maxNativeZoom: 16,
-        attribution: 'Names: Esri, HERE, Garmin, &copy; OpenStreetMap contributors, and the GIS user community',
-    });
-    // With a key each picture is 512 pixels, twice the usual size, so Leaflet asks for one zoom level less.
-    const keyNames = L.tileLayer('https://static-map-tiles-api.arcgis.com/arcgis/rest/services/static-basemap-tiles-service/v1/arcgis/imagery/labels/static/tile/{z}/{y}/{x}?token=' + key, {
-        tileSize: 512,
-        zoomOffset: -1,
-        minZoom: 1,
-        maxZoom: 19,
-        attribution: 'Names: Esri, TomTom, Garmin, FAO, NOAA, USGS, &copy; OpenStreetMap contributors, and the GIS User Community',
-    });
-    const views = { satellite: L.layerGroup([images, key ? keyNames : openNames]), streets: streetTiles() };
-    // The page leaves the two buttons out when it has no satellite map.
-    const openingView = viewButtons.length > 0 ? views.satellite : views.streets;
-
     // On a phone one finger scrolls the page and two fingers move the map, so scrolling never gets stuck.
-    const map = createMap(mapBox, cityCentre('Amman'), OPENING_ZOOM, openingView, { dragging: !touchScreen });
+    const { map, images } = createMap(mapBox, cityCentre('Amman'), OPENING_ZOOM, { dragging: !touchScreen });
     const pin = L.marker([0, 0], {
         draggable: true,
         alt: texts.pin,
@@ -69,27 +40,6 @@ if (locationPicker) {
 
     function insideJordan(lat, lng) {
         return lat >= jordan.south && lat <= jordan.north && lng >= jordan.west && lng <= jordan.east;
-    }
-
-    function showView(name) {
-        for (const button of viewButtons) {
-            const tiles = views[button.dataset.mapView];
-            const chosen = button.dataset.mapView === name;
-            button.setAttribute('aria-pressed', String(chosen));
-            if (chosen) {
-                tiles.addTo(map);
-            } else {
-                tiles.remove();
-            }
-        }
-    }
-
-    // No image at this zoom: enlarge the images from one zoom level out. Stop at 15, because then Esri itself is down.
-    function useWiderImages(event) {
-        if (event.coords.z > 15) {
-            images.options.maxNativeZoom = event.coords.z - 1;
-            images.redraw();
-        }
     }
 
     function showArea(lat, lng, zoom) {
@@ -368,10 +318,6 @@ if (locationPicker) {
     pin.on('dragend', () => setLocation(pin.getLatLng().lat, pin.getLatLng().lng));
     locationPicker.querySelector('[data-location-current]').addEventListener('click', useCurrentLocation);
     clearButton.addEventListener('click', clearLocation);
-    images.on('tileerror', useWiderImages);
-    for (const button of viewButtons) {
-        button.addEventListener('click', () => showView(button.dataset.mapView));
-    }
     if (touchScreen) {
         mapBox.addEventListener('touchmove', showFingerHint, { passive: true });
     }

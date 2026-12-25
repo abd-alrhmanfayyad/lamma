@@ -171,7 +171,7 @@ php -l config/site.local.php
 
 ### Optional: the satellite map
 
-Hosts choose their place on a map. Without an Esri key, the demo shows only the street map, and everything works. For the satellite map, make a key that works only on your site:
+Hosts choose their place on a map, and every property page shows it. Without an Esri key, the demo shows only the street map, and everything works. For the satellite map, make a key that works only on your site:
 
 1. Make a free account at [location.arcgis.com](https://location.arcgis.com), sign in and click **My portal**.
 2. Click **Content > My content > New item > Developer credentials > API key credentials**, then **Next**.

@@ -89,7 +89,7 @@ require __DIR__ . '/../includes/layout/header.php';
             <?php if ($usesMap): ?>
                 <section>
                     <h2><?= $lang['map_location'] ?></h2>
-                    <?php placeMap('pin', $place['latitude'], $place['longitude']); ?>
+                    <?php pinMap($place); ?>
                     <a class="edit-link" href="<?= escapeHtml(MapLocation::googleMapsUrl($place)) ?>"
                        target="_blank" rel="noopener noreferrer"><?= $lang['map_google'] ?></a>
                 </section>

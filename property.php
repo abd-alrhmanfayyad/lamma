@@ -7,6 +7,7 @@
 require_once __DIR__ . '/includes/setup/account.php';
 require_once __DIR__ . '/classes/properties/Property.php';
 require_once __DIR__ . '/classes/properties/PropertyReview.php';
+require_once __DIR__ . '/classes/properties/MapLocation.php';
 require_once __DIR__ . '/classes/favorites/Favorite.php';
 require_once __DIR__ . '/classes/reservations/GuestReservation.php';
 
@@ -147,7 +148,7 @@ if ($place) {
     http_response_code(404);
 }
 $favoritePage = 'property';
-$usesMap = $place && $place['area_latitude'] !== null;
+$usesMap = $place && MapLocation::text($place) !== null;
 header('Cache-Control: private, no-store');
 $favoriteStates = $place && $accountUser ? (new Favorite($pdo))->stateForProperties(
     (int) $accountUser['id'], [$id]
@@ -207,8 +208,9 @@ require __DIR__ . '/includes/layout/header.php';
                 <?php if ($usesMap): ?>
                     <section>
                         <h2><?= $lang['map_location'] ?></h2>
-                        <p class="stay-muted"><?= $lang['map_area_note'] ?></p>
-                        <?php placeMap('area', $place['area_latitude'], $place['area_longitude']); ?>
+                        <?php pinMap($place); ?>
+                        <a class="stay-map-link" href="<?= escapeHtml(MapLocation::googleMapsUrl($place)) ?>"
+                           target="_blank" rel="noopener noreferrer"><?php icon('pin'); ?> <?= $lang['map_google'] ?></a>
                     </section>
                     <section class="stay-weather" aria-live="polite" hidden>
                         <div class="d-flex align-items-baseline flex-wrap gap-2 mb-2">

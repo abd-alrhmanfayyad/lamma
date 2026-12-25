@@ -10,6 +10,7 @@ require_once __DIR__ . '/../classes/admin/AdminProperty.php';
 require_once __DIR__ . '/../classes/property-edits/PropertyEditRequest.php';
 require_once __DIR__ . '/../classes/reservations/GuestReservation.php';
 require_once __DIR__ . '/../includes/forms/listing-input.php';
+require_once __DIR__ . '/../includes/helpers.php';
 
 foreach (['Aqaba' => ['29.5267', '35.0000'], 'Tala Bay' => ['29.409', '34.978'], 'Umm Qais' => ['32.6535', '35.6870'],
     'Dead Sea' => ['31.7180', '35.5870'], 'Ruwaished' => ['32.5010', '38.2010']] as $name => $point) {
@@ -58,12 +59,38 @@ $stored = static fn (): array => $pdo->query("SELECT latitude, longitude FROM pr
 check($stored() === ['latitude' => '32.336789', 'longitude' => '35.754321'], 'the exact pin is stored');
 $pdo->exec("UPDATE properties SET approval_status = 'approved' WHERE id = $id");
 
-// The public page only ever gets the rounded point.
-$page = (new Property($pdo))->bookingPage($id);
-check($page['place']['area_latitude'] === '32.34' && $page['place']['area_longitude'] === '35.75',
-    'the public page gets rounded coordinates');
-check(!str_contains(json_encode($page), '32.3367') && !str_contains(json_encode($page), '35.7543'),
-    'the exact pin is not in the public page data');
+// Everyone sees the exact place on the public page, before booking.
+$place = (new Property($pdo))->bookingPage($id)['place'];
+check($place['latitude'] === '32.336789' && $place['longitude'] === '35.754321', 'the public page gets the exact pin');
+foreach (['pending', 'rejected'] as $status) {
+    $pdo->exec("UPDATE properties SET approval_status = '$status' WHERE id = $id");
+    check((new Property($pdo))->findVisible($id) === null, "a $status listing does not show its place");
+}
+$pdo->exec("UPDATE properties SET approval_status = 'approved' WHERE id = $id");
+
+$showPin = static function (string $language) use ($place): string {
+    global $lang;
+    $before = $lang;
+    $lang = require __DIR__ . "/../languages/$language.php";
+    ob_start();
+    pinMap($place);
+    $lang = $before;
+    return ob_get_clean();
+};
+foreach (['ar' => 'قمر صناعي', 'en' => 'Satellite'] as $language => $button) {
+    $map = $showPin($language);
+    check(str_contains($map, 'data-map="pin" data-latitude="32.336789" data-longitude="35.754321"')
+        && str_contains($map, 'data-esri-key=""'), "the map has the exact pin in $language");
+    check(str_contains($map, 'data-map-view="satellite" aria-pressed="true">' . $button)
+        && str_contains($map, 'data-map-view="streets" aria-pressed="false"'), "the map opens on satellite with a street button in $language");
+}
+Site::useSettings(['demo' => true]);
+check(!str_contains($showPin('en'), '<button') && str_contains($showPin('en'), 'data-map="pin"'),
+    'a demo without a key shows the pin on the street map, without buttons');
+Site::useSettings(['demo' => true, 'esri_key' => 'test-key']);
+check(str_contains($showPin('en'), 'data-map-view="satellite"') && str_contains($showPin('en'), 'data-esri-key="test-key"'),
+    'a demo with a key gives it to the pin map');
+Site::useSettings([]);
 
 // A host edit waits for the admin like every other change.
 $edits = new PropertyEditRequest($pdo);
@@ -92,7 +119,7 @@ $empty['place'] += ['latitude' => null, 'longitude' => null];
 check(PropertyEditSnapshot::matches($old, $empty) && MapLocation::text($old['place']) === null,
     'an old request without coordinates still works');
 
-// Only the guest of a confirmed booking sees the exact pin.
+// The reservation page shows the pin only to its guest, while the booking is confirmed.
 $clock = Property::bookingClock();
 $option = (int) $pdo->query("SELECT id FROM booking_options WHERE property_id = $id")->fetchColumn();
 $book = static function (string $status, string $start) use ($pdo, $guest, $option, $clock): int {
@@ -104,17 +131,17 @@ $book = static function (string $status, string $start) use ($pdo, $guest, $opti
 };
 $bookings = new GuestReservation($pdo);
 $confirmed = $book('confirmed', '+3 days');
-check($bookings->confirmedLocation($confirmed, $guest, $clock) === $stored(), 'a confirmed guest sees the exact pin');
+check($bookings->confirmedLocation($confirmed, $guest, $clock) === $stored(), 'a confirmed guest sees the pin on the reservation page');
 check($bookings->confirmedLocation($book('confirmed', '-1 hour'), $guest, $clock) !== null, 'the pin stays during the stay');
 check($bookings->confirmedLocation($confirmed, $stranger, $clock) === null, 'another user does not see the pin');
 foreach (['pending', 'cancelled', 'expired', 'completed'] as $status) {
-    check($bookings->confirmedLocation($book($status, '+4 days'), $guest, $clock) === null, "no exact pin for $status");
+    check($bookings->confirmedLocation($book($status, '+4 days'), $guest, $clock) === null, "no pin on the reservation page for $status");
 }
-check($bookings->confirmedLocation($book('confirmed', '-2 days'), $guest, $clock) === null, 'no exact pin after the stay');
+check($bookings->confirmedLocation($book('confirmed', '-2 days'), $guest, $clock) === null, 'no pin on the reservation page after the stay');
 
 // The admin form can remove the pin, and the public map disappears with it.
 $data = ['latitude' => null, 'longitude' => null] + $data;
 check((new AdminProperty($pdo))->update($id, $adminId, $data, $options, []) === null
     && $stored() === ['latitude' => null, 'longitude' => null], 'an admin can remove the pin');
-check((new Property($pdo))->findVisible($id)['area_latitude'] === null
+check(MapLocation::text((new Property($pdo))->findVisible($id)) === null
     && $bookings->confirmedLocation($confirmed, $guest, $clock) === null, 'no pin means no map');

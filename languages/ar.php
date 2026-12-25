@@ -52,7 +52,6 @@ return [
     'place_about' => 'عن المكان',
     'place_amenities' => 'المرافق',
     'map_location' => 'الموقع على الخريطة',
-    'map_area_note' => 'الدائرة بتبيّن المنطقة بشكل تقريبي. الموقع الدقيق بظهرلك بعد تأكيد الحجز.',
     'map_google' => 'افتح في خرائط Google',
     'map_type' => 'نوع الخريطة',
     'map_satellite' => 'قمر صناعي',

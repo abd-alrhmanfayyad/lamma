@@ -52,7 +52,6 @@ return [
     'place_about' => 'About this place',
     'place_amenities' => 'Amenities',
     'map_location' => 'Location on the map',
-    'map_area_note' => 'The circle shows the general area. You will see the exact location after your booking is confirmed.',
     'map_google' => 'Open in Google Maps',
     'map_type' => 'Map type',
     'map_satellite' => 'Satellite',

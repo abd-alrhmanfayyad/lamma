@@ -153,14 +153,13 @@ class Property
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    // Anyone can open this page, so the exact coordinates never leave the database here.
-    // Two decimals move the point by up to 740 metres.
+    // Anyone can open this page, and everyone sees the exact place on its map.
     public function findVisible(int $id): ?array
     {
         $stmt = $this->pdo->prepare(
             "SELECT p.id, p.category_id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.address_ar, p.address_en,
                     p.description_ar, p.description_en, p.capacity, p.deposit_percentage, p.booking_window_days,
-                    ROUND(p.latitude, 2) AS area_latitude, ROUND(p.longitude, 2) AS area_longitude,
+                    p.latitude, p.longitude,
                     c.name_ar AS category_ar, c.name_en AS category_en
              FROM properties p JOIN categories c ON c.id = p.category_id
              WHERE p.id = ? AND p.approval_status = 'approved' AND p.is_active = 1"

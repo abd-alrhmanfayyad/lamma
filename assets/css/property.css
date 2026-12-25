@@ -1,12 +1,12 @@
 .stay-page { width: min(93%, 1160px); margin: 22px auto 72px; overflow-wrap: anywhere; }
-.stay-back, .stay-meta, .stay-meta span, .stay-rate-top, .stay-rate-name, .stay-amenities li {
+.stay-back, .stay-map-link, .stay-meta, .stay-meta span, .stay-rate-top, .stay-rate-name, .stay-amenities li {
     display: flex;
     align-items: center;
     gap: 8px;
 }
-.stay-back { width: fit-content; min-height: 44px; color: var(--link); font-weight: 700; }
-.stay-back:hover { text-decoration: underline; text-underline-offset: 4px; }
-.stay-back .icon, .stay-meta .icon { width: 18px; height: 18px; }
+.stay-back, .stay-map-link { width: fit-content; min-height: 44px; color: var(--link); font-weight: 700; }
+.stay-back:hover, .stay-map-link:hover { text-decoration: underline; text-underline-offset: 4px; }
+.stay-back .icon, .stay-map-link .icon, .stay-meta .icon { width: 18px; height: 18px; }
 .stay-intro { margin-block: 20px 22px; }
 .stay-category {
     display: inline-block;

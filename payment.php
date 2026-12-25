@@ -127,7 +127,7 @@ require __DIR__ . '/includes/layout/header.php';
             <?php if ($location): ?>
                 <section class="payment-card g-col-4 card" aria-labelledby="payment-location">
                     <h2 id="payment-location"><?= $lang['map_location'] ?></h2>
-                    <?php placeMap('pin', $location['latitude'], $location['longitude']); ?>
+                    <?php pinMap($location); ?>
                     <a class="payment-link" href="<?= escapeHtml(MapLocation::googleMapsUrl($location)) ?>"
                        target="_blank" rel="noopener noreferrer"><?php icon('pin'); ?> <?= $lang['map_google'] ?></a>
                 </section>

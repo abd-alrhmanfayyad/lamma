@@ -17,7 +17,7 @@ return [
     'choose_city' => 'Choose a city',
     'city_nearest' => 'We chose the nearest city. You can change it.',
     'location_help' => 'Type your area, then click your place on the map.',
-    'location_privacy' => 'Guests see only the approximate area until their booking is confirmed.',
+    'location_privacy' => 'Everyone can see the exact location on your listing page, even before booking.',
     'location_search' => 'Search for your area or paste coordinates',
     'location_placeholder' => 'Search for your area',
     'location_results' => 'Suggested places',

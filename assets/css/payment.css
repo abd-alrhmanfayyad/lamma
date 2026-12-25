@@ -73,4 +73,5 @@
 .payment-success p { margin: 2px 0 0; }
 
 .payment-link { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; color: var(--link); font-weight: 700; }
-.payment-card .place-map { height: 260px; margin-block-start: 12px; }
+.payment-card .pin-map { margin-block-start: 12px; }
+.payment-card .place-map { height: 260px; }
