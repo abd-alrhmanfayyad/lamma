@@ -39,15 +39,8 @@ $lastCity = $newest ? JordanCity::keyOf($newest) : '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = array_filter($_POST, 'is_string');
-    $data = readListingPlace($form, $categories, $cities, $place, $errors);
-    $data['booking_window_days'] = Property::bookingWindowDays(formField('booking_window_days'));
-    if ($data['booking_window_days'] === null) {
-        $errors[] = 'bad_booking_window';
-    }
-
-    $selected = readListingIds('amenities', $amenities, 'bad_amenities', $errors);
+    [$data, $options, $selected] = readListingForm($form, $categories, $cities, $amenities, $place, $errors);
     $removePhotos = readListingIds('remove_photos', $existingPhotos, 'bad_photos', $errors);
-    $options = readOptions($form, $errors);
     $photos = readPhotos($errors);
 
     if (!$errors) {
@@ -70,18 +63,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     http_response_code(422);
 } elseif ($place) {
-    $form = $place;
-    $form['city'] = JordanCity::keyOf($place);
-    $form['deposit'] = $place['deposit_percentage'];
-    // Restore the saved choices when opening a pending listing.
+    $form = savedListingForm($place, $property->getOptions($editId));
     $selected = $host->getSelectedAmenities($editId);
-    foreach ($property->getOptions($editId) as $option) {
-        $type = $option['booking_type'];
-        $form[$type] = '1';
-        $form[$type . '_price'] = $option['price'];
-        $form[$type . '_in'] = substr($option['check_in'], 0, 5);
-        $form[$type . '_out'] = substr($option['check_out'], 0, 5);
-    }
 }
 
 $pageTitle = $editing ? $lang['edit_listing'] : $lang['host_add_property'];

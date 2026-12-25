@@ -143,13 +143,12 @@ require __DIR__ . '/../includes/layout/header.php';
         </div>
     <?php endif; ?>
 
-    <?php if ($pageCount > 1): ?>
-        <nav class="d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_pages'] ?>">
-            <?php if ($page > 1): ?><a class="edit-link" href="<?= escapeHtml($listUrl($filter, $page - 1)) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
-            <bdi><?= $page ?> / <?= $pageCount ?></bdi>
-            <?php if ($page < $pageCount): ?><a class="edit-link" href="<?= escapeHtml($listUrl($filter, $page + 1)) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
-        </nav>
-    <?php endif; ?>
+    <?php
+    $pagesFile = 'reservations.php';
+    $pagesLabel = $lang['reservation_pages'];
+    $pagesClass = 'admin-pages align-items-center gap-2';
+    require __DIR__ . '/../includes/layout/page-links.php';
+    ?>
 </main>
 </body>
 </html>

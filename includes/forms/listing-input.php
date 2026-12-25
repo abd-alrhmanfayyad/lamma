@@ -9,6 +9,36 @@ require_once __DIR__ . '/../../classes/LanguageText.php';
 const LISTING_FIELDS = ['name' => 150, 'description' => 5000];
 const LISTING_TIMES = ['day_use' => ['12:00', '22:00'], 'overnight' => ['12:00', '10:00']];
 
+// Reads the form that the host and the admin use to add or edit a listing.
+// Returns the listing, its booking options and the ids of its amenities.
+function readListingForm(
+    array $form, array $categories, array $cities, array $amenities, ?array $saved, array &$errors
+): array {
+    $place = readListingPlace($form, $categories, $cities, $saved, $errors);
+    $place['booking_window_days'] = Property::bookingWindowDays(formField('booking_window_days'));
+    if ($place['booking_window_days'] === null) {
+        $errors[] = 'bad_booking_window';
+    }
+    $selected = readListingIds('amenities', $amenities, 'bad_amenities', $errors);
+    return [$place, readOptions($form, $errors), $selected];
+}
+
+// Fills the same form with a saved listing.
+function savedListingForm(array $place, array $options): array
+{
+    $form = $place;
+    $form['city'] = JordanCity::keyOf($place);
+    $form['deposit'] = $place['deposit_percentage'];
+    foreach ($options as $option) {
+        $type = $option['booking_type'];
+        $form[$type] = '1';
+        $form[$type . '_price'] = $option['price'];
+        $form[$type . '_in'] = substr($option['check_in'], 0, 5);
+        $form[$type . '_out'] = substr($option['check_out'], 0, 5);
+    }
+    return $form;
+}
+
 // Both forms pass only string fields. Keep the database names in the result.
 // $cities comes from JordanCity::choices(). $saved is the listing being edited, or null for a new one.
 // $draft is an edit request that the host opened again.

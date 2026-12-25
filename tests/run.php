@@ -37,6 +37,7 @@ try {
     require __DIR__ . '/site.php';
     require __DIR__ . '/photos.php';
     require __DIR__ . '/phone.php';
+    require __DIR__ . '/amounts.php';
     // Keep fixture variables local. Run checkout last because it shadows tables.
     (static function (PDO $pdo): void {
         require __DIR__ . '/admin.php';
@@ -52,6 +53,9 @@ try {
     })($server);
     (static function (PDO $pdo): void {
         require __DIR__ . '/pagination.php';
+    })($server);
+    (static function (PDO $pdo): void {
+        require __DIR__ . '/lists.php';
     })($server);
     (static function (PDO $pdo): void {
         require __DIR__ . '/reservations.php';

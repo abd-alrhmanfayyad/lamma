@@ -10,10 +10,7 @@ class AdminProperty
     private const LISTED =
         'SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.approval_status, p.is_active,
                 u.name AS owner_name, c.name_ar AS category_ar, c.name_en AS category_en,
-                (SELECT MIN(price) FROM booking_options
-                 WHERE property_id = p.id AND is_active = 1) AS price,
-                (SELECT image_path FROM property_images WHERE property_id = p.id
-                 ORDER BY is_main DESC, id LIMIT 1) AS image_path
+                ' . Property::LOWEST_PRICE_SQL . ' AS price, ' . Property::COVER_PHOTO_SQL . ' AS image_path
          FROM properties p
          JOIN categories c ON c.id = p.category_id
          LEFT JOIN users u ON u.id = p.owner_id';

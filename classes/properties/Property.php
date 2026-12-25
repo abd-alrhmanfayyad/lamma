@@ -15,6 +15,10 @@ class Property
         'rating' => '(SELECT ROUND(AVG(r.stars), 1) FROM property_reviews r WHERE r.property_id = p.id) DESC, p.id DESC',
     ];
     public const PAGE_SIZE = 12;
+    // Two columns for the lists of places. The query must call the table properties "p".
+    public const COVER_PHOTO_SQL = '(SELECT image_path FROM property_images WHERE property_id = p.id
+        ORDER BY is_main DESC, id LIMIT 1)';
+    public const LOWEST_PRICE_SQL = '(SELECT MIN(price) FROM booking_options WHERE property_id = p.id AND is_active = 1)';
 
     public function __construct(private PDO $pdo)
     {
@@ -27,7 +31,7 @@ class Property
         $order = self::SORTS[$filters['sort'] ?? 'newest'] ?? self::SORTS['newest'];
         $optionJoin = '';
         // Without a selected type, the card shows the lowest active rate.
-        $price = '(SELECT MIN(o.price) FROM booking_options o WHERE o.property_id = p.id AND o.is_active = 1) AS price';
+        $price = self::LOWEST_PRICE_SQL . ' AS price';
         $day = isset($filters['date']) ? self::bookingDate($filters['date']) : null;
         if (isset($filters['date']) && (!$day || !isset($filters['type']))) {
             return [];
@@ -45,11 +49,9 @@ class Property
             $params[] = $favoriteUserId;
         }
 
+        $photo = self::COVER_PHOTO_SQL;
         $sql = "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.capacity, p.booking_window_days,
-                       c.name_ar AS category_ar, c.name_en AS category_en,
-                       (SELECT image_path FROM property_images WHERE property_id = p.id
-                        ORDER BY is_main DESC, id LIMIT 1) AS image_path,
-                       $price
+                       c.name_ar AS category_ar, c.name_en AS category_en, $photo AS image_path, $price
                 FROM properties p
                 JOIN categories c ON c.id = p.category_id
                 $optionJoin
@@ -134,11 +136,9 @@ class Property
     // Featured = best rated first, then newest; properties without reviews have a NULL rating and MariaDB sorts them last.
     public function getFeatured(int $limit = 5): array
     {
+        [$photo, $price] = [self::COVER_PHOTO_SQL, self::LOWEST_PRICE_SQL];
         $stmt = $this->pdo->prepare(
-            "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en,
-                    (SELECT image_path FROM property_images WHERE property_id = p.id
-                     ORDER BY is_main DESC, id LIMIT 1) AS image_path,
-                    (SELECT MIN(o.price) FROM booking_options o WHERE o.property_id = p.id AND o.is_active = 1) AS price,
+            "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, $photo AS image_path, $price AS price,
                     (SELECT AVG(r.stars) FROM property_reviews r WHERE r.property_id = p.id) AS rating
              FROM properties p
              WHERE p.approval_status = 'approved' AND p.is_active = 1
@@ -153,10 +153,9 @@ class Property
 
     public function destinations(): array
     {
+        $photo = self::COVER_PHOTO_SQL;
         $stmt = $this->pdo->query(
-            "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en,
-                    (SELECT image_path FROM property_images WHERE property_id = p.id
-                     ORDER BY is_main DESC, id LIMIT 1) AS image_path
+            "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, $photo AS image_path
              FROM properties p
              WHERE p.approval_status = 'approved' AND p.is_active = 1
              ORDER BY p.id DESC"

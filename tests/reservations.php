@@ -72,6 +72,23 @@ check($listings->save($guest, $data, $options, [], []) === 'listing_disabled'
 check($listings->save($owner, $data, $options, [], []) === null, 'save new listing');
 $id = (int) $pdo->query('SELECT id FROM properties')->fetchColumn();
 check($listings->findPending($id, $owner)['deposit_percentage'] === '12.50', 'new listing saves non-default deposit');
+// The form of a saved listing must show the saved values, and reading it again must accept them.
+$savedForm = savedListingForm($listings->findPending($id, $owner), (new Property($pdo))->getOptions($id));
+check($savedForm['city'] === 'Amman' && $savedForm['deposit'] === '12.50' && $savedForm['day_use'] === '1' && $savedForm['overnight'] === '1'
+    && $savedForm['day_use_in'] === '10:00' && $savedForm['overnight_out'] === '09:00', 'a saved listing fills the form');
+$readForm = static function (array $post) use ($savedForm, $categories, $listings): array {
+    $_POST = $post;
+    $errors = [];
+    $form = array_map('strval', array_filter($savedForm, 'is_scalar'));
+    $result = readListingForm($form, $categories, JordanCity::ALL, $listings->getAmenities(), null, $errors);
+    $_POST = [];
+    return [...$result, $errors];
+};
+[$again, $againOptions, $chosen, $errors] = $readForm(['booking_window_days' => '30', 'amenities' => ['2', '1']]);
+check($errors === [] && $again['booking_window_days'] === 30 && $again['name_en'] === 'House' && $chosen === [2, 1]
+    && array_keys($againOptions) === ['day_use', 'overnight'], 'the listing form reads the place, the options and the amenities');
+check($readForm(['booking_window_days' => '0', 'amenities' => ['999']])[3] === ['bad_booking_window', 'bad_amenities'],
+    'the listing form refuses a wrong booking window and an unknown amenity');
 check(!$listings->findPending($id, $guest)
     && $listings->save($guest, $data, $options, [], [], $id) === 'cannot_edit'
     && !$listings->updateBookingWindow($id, $guest, 2), 'non-owner cannot read or update pending property');

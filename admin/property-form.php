@@ -38,14 +38,7 @@ if (in_array($adminId, $ownerIds, true)) {
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $form = array_filter($_POST, 'is_string');
-    $data = readListingPlace($form, $categories, $cities, $place, $errors);
-    $data['booking_window_days'] = Property::bookingWindowDays(formField('booking_window_days'));
-    if ($data['booking_window_days'] === null) {
-        $errors[] = 'bad_booking_window';
-    }
-
-    $selected = readListingIds('amenities', $amenities, 'bad_amenities', $errors);
-    $options = readOptions($form, $errors);
+    [$data, $options, $selected] = readListingForm($form, $categories, $cities, $amenities, $place, $errors);
     if (!$editing) {
         $ownerId = (int) formField('owner_id');
         if (!in_array($ownerId, $ownerIds, true)) {
@@ -72,17 +65,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     http_response_code(422);
 } elseif ($editing) {
-    $form = $place;
-    $form['city'] = JordanCity::keyOf($place);
-    $form['deposit'] = $place['deposit_percentage'];
+    $form = savedListingForm($place, $property->getOptions($id));
     $selected = $hostProperties->getSelectedAmenities($id);
-    foreach ($property->getOptions($id) as $option) {
-        $type = $option['booking_type'];
-        $form[$type] = '1';
-        $form[$type . '_price'] = $option['price'];
-        $form[$type . '_in'] = substr($option['check_in'], 0, 5);
-        $form[$type . '_out'] = substr($option['check_out'], 0, 5);
-    }
 }
 
 $hidePhotos = $editing;

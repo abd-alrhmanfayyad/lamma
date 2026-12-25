@@ -46,9 +46,6 @@ if ($hasNext) {
 }
 $monthValue = $period === 'custom' ? $month->format('Y-m') : '';
 $filters = ['property' => $propertyId, 'period' => $period, 'month' => $monthValue, 'page' => $page];
-$pageUrl = static fn (int $number): string => '?' . escapeHtml(
-    http_build_query(['page' => $number, 'lang' => $locale] + $filters)
-);
 $pageTitle = $lang['host_earnings'];
 require __DIR__ . '/../includes/layout/header.php';
 require __DIR__ . '/../includes/layout/host-sidebar.php';
@@ -111,13 +108,12 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
-        <?php if ($page > 1 || $hasNext): ?>
-            <nav class="host-pages justify-content-center d-flex flex-wrap align-items-end" aria-label="<?= $lang['reservation_pages'] ?>">
-                <?php if ($page > 1): ?><a href="<?= $pageUrl($page - 1) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
-                <bdi><?= $page ?></bdi>
-                <?php if ($hasNext): ?><a href="<?= $pageUrl($page + 1) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
-            </nav>
-        <?php endif; ?>
+        <?php
+        $pagesFile = 'earnings.php';
+        $pagesLabel = $lang['reservation_pages'];
+        $pagesClass = 'host-pages justify-content-center align-items-end';
+        require __DIR__ . '/../includes/layout/page-links.php';
+        ?>
     </section>
 </main>
 </div>

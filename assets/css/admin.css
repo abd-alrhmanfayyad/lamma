@@ -1,5 +1,5 @@
 .admin-review :is(h1, h2, p, td) { overflow-wrap: anywhere; }
-.admin-review .edit-link {
+.admin-review .edit-link, .admin-pages a {
     display: inline-flex;
     align-items: center;
     min-block-size: 44px;

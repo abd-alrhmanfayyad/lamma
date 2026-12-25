@@ -21,6 +21,16 @@ $showLinks = static function (array $results, array $filters, string $locale): s
     require __DIR__ . '/../includes/layout/page-links.php';
     return ob_get_clean();
 };
+// Prints the page links of a reservation list. The host lists do not know the page count.
+$showListLinks = static function (int $page, bool $hasNext, ?int $pageCount = null): string {
+    $lang = array_merge(require __DIR__ . '/../languages/en.php', require __DIR__ . '/../languages/reservations_en.php');
+    [$locale, $dir] = ['en', 'ltr'];
+    $filters = ['filter' => 'all', 'page' => $page];
+    [$pagesFile, $pagesLabel, $pagesClass] = ['reservations.php', 'Booking pages', 'host-pages'];
+    ob_start();
+    require __DIR__ . '/../includes/layout/page-links.php';
+    return ob_get_clean();
+};
 // Returns the parameters of each link, and checks that the link goes to the results.
 $linkQueries = static function (string $html): array {
     preg_match_all('/href="([^"]+)"/', $html, $matches);
@@ -90,6 +100,16 @@ try {
     check($showLinks(Property::pageOf(array_slice($places, 0, 12), '1'), [], 'en') === ''
         && $showLinks($none, [], 'en') === ''
         && $showLinks(Property::pageOf(array_slice($places, 0, 13), '1'), [], 'en') !== '', 'one page has no page links');
+
+    // The host lists only know whether there is a next page.
+    $links = $showListLinks(2, true);
+    check(str_contains($links, 'href="reservations.php?filter=all&amp;page=1&amp;lang=en"')
+        && str_contains($links, 'href="reservations.php?filter=all&amp;page=3&amp;lang=en"'), 'a host list links to the page before and after');
+    check(str_contains($links, '<bdi aria-current="page">2</bdi>') && str_contains($links, 'class="d-flex flex-wrap host-pages" aria-label="Booking pages"')
+        && !str_contains($links, '[left]') && !str_contains($links, '[right]'), 'a host list shows only the page number and no arrows');
+    check(substr_count($showListLinks(1, true), '<a ') === 1 && substr_count($showListLinks(3, false), '<a ') === 1
+        && $showListLinks(1, false) === '', 'the first and last page of a host list have one link and a single page has none');
+    check(str_contains($showListLinks(2, true, 3), '<bdi aria-current="page">2 / 3</bdi>'), 'a list that knows its page count shows it');
 
     // Close and book places from the first page, so LIMIT 12 in the SQL would leave holes there.
     $day = Property::bookingClock()->modify('+3 days');

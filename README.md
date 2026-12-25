@@ -259,7 +259,7 @@ Some things have more than one name. This list shows what each word means.
 | --- | --- |
 | `classes/Database.php` | Opens the PDO connection using the local settings |
 | `classes/Site.php` | Knows the address of the site, whether it is a demo, and the Esri key |
-| `classes/PhoneNumber.php` | Checks a phone number and returns it in one form, such as +962791234567. The profile and the manual reservation use it |
+| `classes/PhoneNumber.php` | Checks a phone number and returns it in one form, such as +962791234567. The profile and the manual reservation use it. `Payment` uses its table of Arabic digits |
 | `classes/LanguageText.php` | Checks that an Arabic text has only Arabic letters and an English text only Latin letters. The listing forms and the categories use it |
 | `classes/AttemptLimit.php` | Limits wrong passwords, new accounts and photo uploads from one network |
 | `classes/accounts/` | User accounts and authentication |
@@ -302,7 +302,7 @@ The suite requires a local MariaDB account that can create and drop a test datab
 
 The runner creates a database with a random name starting with `lamma_test_`, imports the schema, and tests reservations, permissions, and payments using a fake Stripe. It never calls the internet and runs without the application database or a payment API key.
 
-The runner drops the test database even if a check fails. Forcibly stopping the process may leave the database behind. The earlier `tests/sandbox-checkout.php` command runs the same isolated suite.
+The runner drops the test database even if a check fails. Forcibly stopping the process may leave the database behind.
 
 ## Measuring search and reservation performance
 

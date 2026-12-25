@@ -7,6 +7,8 @@ require_once __DIR__ . '/../notifications/NotificationWriter.php';
 
 class GuestReservation
 {
+    public const PAGE_SIZE = 10;
+
     public function __construct(private PDO $pdo)
     {
     }
@@ -30,13 +32,12 @@ class GuestReservation
 
     private function withPaymentsAndPhoto(string $sql): string
     {
-        return "SELECT b.*, b.display_status AS status,
-                       (SELECT image_path FROM property_images WHERE property_id = b.property_id
-                        ORDER BY is_main DESC, id LIMIT 1) AS image_path,
+        $photo = Property::COVER_PHOTO_SQL;
+        return "SELECT b.*, b.display_status AS status, $photo AS image_path,
                        pay.amount AS payment_amount, pay.payment_method, pay.transaction_id, pay.currency, pay.paid_at, pay.entry_type, pay.corrected_amount,
                        CASE WHEN b.display_status = 'cancelled' THEN 0
                             ELSE b.total_price - b.deposit_amount END AS deposit_remaining
-                FROM ($sql) b
+                FROM ($sql) b JOIN properties p ON p.id = b.property_id
                 LEFT JOIN payment_ledger pay ON pay.reservation_id = b.id";
     }
 
@@ -113,7 +114,8 @@ class GuestReservation
     // Limit bookings before joining payments so one busy booking cannot fill a page.
     public function getByUser(int $userId, string $filter, DateTimeImmutable $clock, int $page): array
     {
-        $offset = ($page - 1) * 10;
+        $limit = self::PAGE_SIZE;
+        $offset = ($page - 1) * $limit;
         $order = "CASE b.display_status WHEN 'pending' THEN 0 WHEN 'ongoing' THEN 1 WHEN 'confirmed' THEN 2 ELSE 3 END,
                      CASE WHEN b.display_status = 'pending' THEN LEAST(b.start_datetime, b.expires_at) END,
                      CASE WHEN b.display_status = 'ongoing' THEN b.end_datetime END,
@@ -121,7 +123,7 @@ class GuestReservation
                      CASE WHEN b.display_status NOT IN ('pending', 'ongoing', 'confirmed') THEN b.start_datetime END DESC,
                      b.id DESC";
         $sql = $this->withPaymentsAndPhoto("SELECT * FROM ({$this->userRows()}) b {$this->listCondition($filter)}
-            ORDER BY $order LIMIT 10 OFFSET $offset");
+            ORDER BY $order LIMIT $limit OFFSET $offset");
         $stmt = $this->pdo->prepare("$sql ORDER BY $order, pay.paid_at, pay.adjustment_id, pay.payment_id");
         $stmt->execute([$clock->format('Y-m-d H:i:s'), $userId]);
         return $this->readWithPayments($stmt);

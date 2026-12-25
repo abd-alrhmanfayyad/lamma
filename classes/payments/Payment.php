@@ -1,7 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../PhoneNumber.php';
 require_once __DIR__ . '/../notifications/NotificationWriter.php';
-
 require_once __DIR__ . '/../properties/Property.php';
 
 class Payment
@@ -16,8 +16,7 @@ class Payment
 
     public static function mills(string $value): ?int
     {
-        $value = strtr($value, ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
-            '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9', '٫' => '.']);
+        $value = str_replace('٫', '.', PhoneNumber::englishDigits($value));
         if (!preg_match('/\A([0-9]{1,7})(?:\.([0-9]{1,3}))?\z/', $value, $parts)) {
             return null;
         }

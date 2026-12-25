@@ -83,7 +83,7 @@ $cancelNotice = $_SESSION['cancel_notice'] ?? null;
 unset($_SESSION['cancel_notice']);
 $dateNotice = $_SESSION['date_notice'] ?? null;
 unset($_SESSION['date_notice']);
-$pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / 10));
+$pageCount = max(1, (int) ceil($booking->countByUser($userId, $filter, $clock) / GuestReservation::PAGE_SIZE));
 $page = min($page, $pageCount);
 $reservations = $booking->getByUser($userId, $filter, $clock, $page);
 // Look up review eligibility for this page only.
@@ -212,13 +212,12 @@ require __DIR__ . '/includes/layout/header.php';
             </article>
         <?php endforeach; ?>
     </div>
-    <?php if ($pageCount > 1): ?>
-        <nav class="page-links justify-content-center d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['reservation_pages'] ?>">
-            <?php if ($page > 1): ?><a href="<?= escapeHtml($listUrl($filter, $page - 1)) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
-            <bdi><?= $page ?> / <?= $pageCount ?></bdi>
-            <?php if ($page < $pageCount): ?><a href="<?= escapeHtml($listUrl($filter, $page + 1)) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
-        </nav>
-    <?php endif; ?>
+    <?php
+    $pagesFile = 'my-reservations.php';
+    $pagesLabel = $lang['reservation_pages'];
+    $pagesClass = 'page-links justify-content-center align-items-center gap-2';
+    require __DIR__ . '/includes/layout/page-links.php';
+    ?>
 </main>
 <script src="<?= $asset('assets/js/payment.js') ?>" defer></script>
 </body>

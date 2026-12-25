@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../properties/Property.php';
+
 class PropertyEditHistory
 {
     public function __construct(private PDO $pdo)
@@ -48,11 +50,10 @@ class PropertyEditHistory
 
     public function getPendingForAdmin(int $adminId): array
     {
+        $photo = Property::COVER_PHOTO_SQL;
         return $this->query(
             "SELECT r.id, r.property_id, r.owner_id, r.current_version, r.created_at, r.updated_at,
-                    p.name_ar, p.name_en, owner.name AS owner_name,
-                    (SELECT image_path FROM property_images WHERE property_id = p.id
-                     ORDER BY is_main DESC, id LIMIT 1) AS image_path
+                    p.name_ar, p.name_en, owner.name AS owner_name, $photo AS image_path
              FROM property_edit_requests r
              JOIN properties p ON p.id = r.property_id AND p.owner_id = r.owner_id
              JOIN users owner ON owner.id = r.owner_id

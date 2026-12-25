@@ -1,13 +1,9 @@
 <?php
-// Keep the previous CLI command working while using the isolated test database.
-if (PHP_SAPI !== 'cli') {
+if (PHP_SAPI !== 'cli' || !isset($testConnection)) {
     http_response_code(404);
     exit;
 }
-if (!isset($testConnection)) {
-    require __DIR__ . '/run.php';
-    return;
-}
+
 require_once __DIR__ . '/../classes/payments/SandboxCheckout.php';
 require_once __DIR__ . '/../classes/reservations/HostReservation.php';
 require_once __DIR__ . '/../classes/reservations/GuestReservation.php';

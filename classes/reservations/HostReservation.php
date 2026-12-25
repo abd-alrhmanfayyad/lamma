@@ -7,6 +7,7 @@ require_once __DIR__ . '/../payments/PaymentLedger.php';
 
 class HostReservation
 {
+    public const PAGE_SIZE = 20;
     private const OWNER_BOOKINGS = 'FROM reservations r
         JOIN booking_options o ON o.id = r.booking_option_id
         JOIN properties p ON p.id = o.property_id';
@@ -71,9 +72,11 @@ class HostReservation
             $condition = ' WHERE status = ?';
             $parameters[] = $status;
         }
-        $offset = (min($page, intdiv(PHP_INT_MAX, 20)) - 1) * 20;
+        // One extra row tells the page whether there is a next one.
+        $limit = self::PAGE_SIZE + 1;
+        $offset = (min($page, intdiv(PHP_INT_MAX, self::PAGE_SIZE)) - 1) * self::PAGE_SIZE;
         $sql = "SELECT * FROM ($sql) b$condition ORDER BY b.start_datetime $direction, b.id $direction
-            LIMIT 21 OFFSET $offset";
+            LIMIT $limit OFFSET $offset";
         return $this->fetchBookings($sql, $parameters, $direction);
     }
 

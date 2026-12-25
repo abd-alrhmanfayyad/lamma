@@ -36,14 +36,11 @@ class HostProperty
     {
         $limitSql = $limit === null ? '' : " LIMIT $limit";
         $statusSql = $status === null ? '' : ' AND p.approval_status = ?';
+        [$photo, $price] = [Property::COVER_PHOTO_SQL, Property::LOWEST_PRICE_SQL];
         $stmt = $this->pdo->prepare(
             "SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.capacity,
                     p.approval_status, p.rejection_reason, p.is_active, p.booking_window_days,
-                    (SELECT image_path FROM property_images WHERE property_id = p.id
-                     ORDER BY is_main DESC, id LIMIT 1) AS image_path,
-                    c.name_ar AS category_ar, c.name_en AS category_en,
-                    (SELECT MIN(price) FROM booking_options
-                     WHERE property_id = p.id AND is_active = 1) AS price
+                    c.name_ar AS category_ar, c.name_en AS category_en, $photo AS image_path, $price AS price
              FROM properties p
              JOIN categories c ON c.id = p.category_id
              WHERE p.owner_id = ?$statusSql ORDER BY p.id DESC$limitSql"

@@ -34,7 +34,7 @@ if ($propertyId && !in_array($propertyId, array_map('intval', array_column($plac
 }
 // A notification can link straight to one booking outside the current filters.
 $reservations = $selected ? [$selected] : $hostReservations->getByOwner($ownerId, $propertyId, $filter, $clock, $page);
-$hasNext = count($reservations) > 20;
+$hasNext = count($reservations) > HostReservation::PAGE_SIZE;
 if ($hasNext) {
     array_pop($reservations);
 }
@@ -45,9 +45,6 @@ if ($selected) {
 $manualPlaces = $host->manualBookingPlaces($ownerId);
 $addBookingPropertyId = isset($manualPlaces[$propertyId]) ? $propertyId
     : (count($manualPlaces) === 1 ? array_key_first($manualPlaces) : null);
-$pageUrl = static fn (int $number): string => '?' . escapeHtml(
-    http_build_query(array_replace($filters, ['page' => $number, 'lang' => $locale]))
-);
 $pageTitle = $lang['incoming_reservations'];
 $hostSection = 'reservations.php';
 require __DIR__ . '/../includes/layout/header.php';
@@ -81,13 +78,14 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
     <?php else: ?>
         <p class="host-empty muted card"><?= $lang['host_no_reservations'] ?></p>
     <?php endif; ?>
-    <?php if (!$selected && ($page > 1 || $hasNext)): ?>
-        <nav class="host-pages justify-content-center d-flex flex-wrap align-items-end" aria-label="<?= $lang['reservation_pages'] ?>">
-            <?php if ($page > 1): ?><a href="<?= $pageUrl($page - 1) ?>"><?= $lang['reservation_previous_page'] ?></a><?php endif; ?>
-            <bdi><?= $page ?></bdi>
-            <?php if ($hasNext): ?><a href="<?= $pageUrl($page + 1) ?>"><?= $lang['reservation_next_page'] ?></a><?php endif; ?>
-        </nav>
-    <?php endif; ?>
+    <?php
+    if (!$selected) {
+        $pagesFile = 'reservations.php';
+        $pagesLabel = $lang['reservation_pages'];
+        $pagesClass = 'host-pages justify-content-center align-items-end';
+        require __DIR__ . '/../includes/layout/page-links.php';
+    }
+    ?>
     <?php require __DIR__ . '/../includes/payments/host-payment-dialog.php'; ?>
 </main>
 </div>
