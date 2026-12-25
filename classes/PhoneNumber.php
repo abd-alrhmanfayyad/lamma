@@ -6,10 +6,15 @@ class PhoneNumber
     private const ARABIC_DIGITS = ['٠' => '0', '١' => '1', '٢' => '2', '٣' => '3', '٤' => '4',
         '٥' => '5', '٦' => '6', '٧' => '7', '٨' => '8', '٩' => '9'];
 
+    public static function englishDigits(string $text): string
+    {
+        return strtr($text, self::ARABIC_DIGITS);
+    }
+
     // Returns the number in one form, such as +962791234567, or null when it is not valid.
     public static function clean(string $input): ?string
     {
-        $phone = strtr($input, self::ARABIC_DIGITS);
+        $phone = self::englishDigits($input);
         // Spaces, hyphens and brackets do not matter. Broken text gives null here, so treat it as empty.
         $phone = preg_replace('/[\s()\[\]-]+/u', '', $phone) ?? '';
         // 00 and + mean the same thing before a country code.

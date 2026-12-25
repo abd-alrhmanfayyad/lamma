@@ -12,7 +12,9 @@ if (!isset($pageCount)) {
     exit;
 }
 if ($pageCount === 1) return;
-$pageUrl = static fn (int $number): string => escapeHtml('index.php?'
+// The home page is the default. Another list gives its own file name in $pagesFile.
+$pagesFile = $pagesFile ?? 'index.php';
+$pageUrl = static fn (int $number): string => escapeHtml($pagesFile . '?'
     . http_build_query(array_replace($filters, ['page' => $number, 'lang' => $locale])) . '#results');
 ?>
 <nav class="page-links justify-content-center d-flex flex-wrap align-items-center gap-2" aria-label="<?= $lang['properties'] ?>">

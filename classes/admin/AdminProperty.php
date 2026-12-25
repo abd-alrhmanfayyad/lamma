@@ -1,27 +1,49 @@
 <?php
 
+require_once __DIR__ . '/../PhoneNumber.php';
 require_once __DIR__ . '/../properties/Property.php';
 require_once __DIR__ . '/../property-edits/PropertyEditPublication.php';
 
 class AdminProperty
 {
+    // What the admin lists show about a place.
+    private const LISTED =
+        'SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.approval_status, p.is_active,
+                u.name AS owner_name, c.name_ar AS category_ar, c.name_en AS category_en,
+                (SELECT MIN(price) FROM booking_options
+                 WHERE property_id = p.id AND is_active = 1) AS price,
+                (SELECT image_path FROM property_images WHERE property_id = p.id
+                 ORDER BY is_main DESC, id LIMIT 1) AS image_path
+         FROM properties p
+         JOIN categories c ON c.id = p.category_id
+         LEFT JOIN users u ON u.id = p.owner_id';
+
     public function __construct(private PDO $pdo)
     {
     }
 
-    public function getAll(): array
+    // The search is part of a place name, a city or a host name, or the exact place number, such as 12 or #12.
+    public function getAll(string $search = ''): array
     {
-        $stmt = $this->pdo->query(
-            'SELECT p.id, p.name_ar, p.name_en, p.city_ar, p.city_en, p.approval_status, p.is_active,
-                    u.name AS owner_name, c.name_ar AS category_ar, c.name_en AS category_en,
-                    (SELECT MIN(price) FROM booking_options
-                     WHERE property_id = p.id AND is_active = 1) AS price
-             FROM properties p
-             JOIN categories c ON c.id = p.category_id
-             LEFT JOIN users u ON u.id = p.owner_id
-             ORDER BY p.id DESC'
-        );
+        $where = '';
+        $params = [];
+        if ($search !== '') {
+            $where = ' WHERE (' . Property::containsText('p.name_ar, p.name_en, p.city_ar, p.city_en, u.name') . ' OR p.id = ?)';
+            // No place has the number 0.
+            $number = preg_match('/^#?([0-9]+)$/D', PhoneNumber::englishDigits($search), $match) ? (int) $match[1] : 0;
+            $params = [Property::searchText($search), $number];
+        }
+        $stmt = $this->pdo->prepare(self::LISTED . "$where ORDER BY p.id DESC");
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // One place with the same details as the list.
+    public function findListed(int $id): ?array
+    {
+        $stmt = $this->pdo->prepare(self::LISTED . ' WHERE p.id = ?');
+        $stmt->execute([$id]);
+        return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
     public function find(int $id): ?array

@@ -163,6 +163,30 @@
     color: var(--text);
     border-color: var(--line);
 }
+/* A place as a small card: the photo beside its details. The whole card is one link in the list. */
+.admin-places {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+.admin-place {
+    --bs-card-bg: var(--surface);
+    --bs-card-color: var(--text);
+    --bs-card-border-color: var(--line);
+    display: flex;
+    gap: 14px;
+    padding: 12px;
+}
+.admin-places .admin-place { height: 100%; }
+.admin-places .admin-place:hover { border-color: var(--link); box-shadow: var(--shadow); }
+header.admin-place { margin-block: 6px 20px; }
+.admin-place > div:last-child { flex: 1; min-width: 0; }
+.admin-place :is(h2, p) { margin-block: 0 4px; }
+.admin-places .admin-place h2 { font-size: 19px; }
+.admin-place :is(img, .no-photo) { flex: none; width: 96px; height: 96px; object-fit: cover; border-radius: 10px; }
 .admin-table { overflow-x: auto; }
 .admin-table table { --bs-table-bg: transparent; --bs-table-color: var(--text); }
 .admin-table :is(th, td) {

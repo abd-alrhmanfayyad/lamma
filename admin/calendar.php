@@ -1,11 +1,15 @@
 <?php
-/** @var string $locale */
+/**
+ * @var string $locale
+ * @var string $dir
+ */
 
 require_once __DIR__ . '/../includes/setup/admin.php';
 require_once __DIR__ . '/../classes/admin/AdminProperty.php';
 require_once __DIR__ . '/../classes/admin/AdminCalendar.php';
 require_once __DIR__ . '/../classes/properties/PropertyAvailability.php';
 
+$lang = array_merge($lang, require __DIR__ . "/../languages/reservations_$locale.php");
 $properties = new AdminProperty($pdo);
 $calendar = new AdminCalendar($pdo, new PropertyAvailability($pdo));
 $clock = Property::bookingClock();
@@ -15,15 +19,39 @@ $error = null;
 $firstDay = '';
 $lastDay = '';
 
-// The property comes only from the address, for both showing and saving.
+// The place comes only from the address, for both showing and saving.
 if (isset($_GET['property'])) {
     $propertyId = (int) filter_var($_GET['property'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
-    $property = $propertyId ? $properties->find($propertyId) : null;
+    $property = $propertyId ? $properties->findListed($propertyId) : null;
     if (!$property) {
         http_response_code(404);
         showPageError($lang['admin_calendar_missing']);
     }
 }
+
+$search = trim((string) filter_input(INPUT_GET, 'search'));
+// The database refuses broken text, so treat it as no search.
+if (!mb_check_encoding($search, 'UTF-8')) {
+    $search = '';
+}
+$page = filter_input(INPUT_GET, 'page', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]) ?: 1;
+if (!$property) {
+    $found = $properties->getAll($search);
+    $results = Property::pageOf($found, (string) $page);
+    $page = $results['page'];
+    $pageCount = $results['page_count'];
+    $closureCounts = $calendar->closureCounts(array_column($results['places'], 'id'), $clock);
+}
+
+// The search and the page stay in every link, form and redirect, so "Back to places" returns to the same list.
+$listFilters = [];
+if ($search !== '') {
+    $listFilters['search'] = $search;
+}
+if ($page > 1) {
+    $listFilters['page'] = $page;
+}
+$placeUrl = static fn (int $id): string => 'calendar.php?' . http_build_query(['property' => $id] + $listFilters + ['lang' => $locale]);
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && $property) {
     $action = formField('action');
@@ -39,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $property) {
     // A refused range shows the form again with the typed dates.
     if (!$error) {
         $_SESSION['admin_calendar_notice'] = $noticeKey;
-        header("Location: calendar.php?property=$propertyId&lang=$locale", true, 303);
+        header('Location: ' . $placeUrl($propertyId), true, 303);
         exit;
     }
     http_response_code(422);
@@ -47,11 +75,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && $property) {
 
 $notice = $_SESSION['admin_calendar_notice'] ?? null;
 unset($_SESSION['admin_calendar_notice']);
-$choices = $properties->getAll();
 $closures = $property ? $calendar->closures($propertyId, $clock) : [];
 $today = $clock->format('Y-m-d');
 $adminEditsPage = true;
-$filters = $property ? ['property' => $propertyId] : [];
+$filters = $property ? ['property' => $propertyId] + $listFilters : $listFilters;
 $pageTitle = $lang['admin_calendar_title'];
 require __DIR__ . '/../includes/layout/header.php';
 ?>
@@ -65,29 +92,56 @@ require __DIR__ . '/../includes/layout/header.php';
         <p class="alert notice" role="alert"><?= $lang[$error] ?></p>
     <?php endif; ?>
 
-    <section class="card admin-form">
-        <form method="get" action="calendar.php">
-            <input type="hidden" name="lang" value="<?= $locale ?>">
-            <label><?= $lang['admin_calendar_property'] ?>
-                <select class="form-select" name="property" required>
-                    <option value=""><?= $lang['admin_calendar_choose'] ?></option>
-                    <?php foreach ($choices as $choice): ?>
-                        <option value="<?= (int) $choice['id'] ?>" <?= (int) $choice['id'] === $propertyId ? 'selected' : '' ?>>
-                            #<?= (int) $choice['id'] ?> <?= escapeHtml($choice["name_$locale"]) ?><?= $choice['is_active'] ? '' : ' (' . $lang['inactive'] . ')' ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </label>
-            <button class="btn btn-primary"><?= $lang['admin_calendar_show'] ?></button>
-        </form>
-    </section>
-
     <?php if (!$property): ?>
-        <p class="muted"><?= $lang['admin_calendar_hint'] ?></p>
-    <?php else: ?>
-        <h2><bdi><?= escapeHtml($property["name_$locale"]) ?></bdi></h2>
         <section class="card admin-form">
-            <form method="post" action="calendar.php?property=<?= $propertyId ?>&amp;lang=<?= $locale ?>">
+            <form method="get" action="calendar.php" role="search">
+                <input type="hidden" name="lang" value="<?= $locale ?>">
+                <label><?= $lang['admin_calendar_search'] ?>
+                    <input class="form-control" type="search" name="search" value="<?= escapeHtml($search) ?>" aria-describedby="search-hint">
+                </label>
+                <button class="btn btn-primary"><?= $lang['search'] ?></button>
+            </form>
+            <small id="search-hint"><?= sprintf($lang['admin_calendar_search_hint'], '<bdi>#12</bdi>') ?></small>
+        </section>
+
+        <div id="results">
+            <p class="d-flex flex-wrap align-items-center gap-3">
+                <?php if ($found): ?>
+                    <span><?= $lang['admin_calendar_count'] ?>: <bdi><?= count($found) ?></bdi></span>
+                <?php elseif ($search !== ''): ?>
+                    <span><?= sprintf($lang['admin_calendar_no_match'], '<bdi>' . escapeHtml($search) . '</bdi>') ?></span>
+                <?php else: ?>
+                    <span><?= $lang['admin_calendar_no_places'] ?></span>
+                <?php endif; ?>
+                <?php if ($search !== ''): ?>
+                    <a class="back d-inline-flex align-items-center" href="calendar.php?lang=<?= $locale ?>"><?= $lang['admin_calendar_clear'] ?></a>
+                <?php endif; ?>
+            </p>
+            <ul class="admin-places">
+                <?php foreach ($results['places'] as $listed): ?>
+                    <?php $closureCount = $closureCounts[$listed['id']] ?? 0; ?>
+                    <li>
+                        <a class="card admin-place" href="<?= escapeHtml($placeUrl((int) $listed['id'])) ?>">
+                            <?php require __DIR__ . '/../includes/properties/admin-place.php'; ?>
+                        </a>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+            <?php $pagesFile = 'calendar.php'; ?>
+            <?php require __DIR__ . '/../includes/properties/property-pages.php'; ?>
+        </div>
+    <?php else: ?>
+        <a class="back d-inline-flex align-items-center gap-2" href="calendar.php?<?= escapeHtml(http_build_query($listFilters + ['lang' => $locale])) ?>">
+            <?php icon($dir === 'rtl' ? 'right' : 'left'); ?> <?= $lang['admin_calendar_back'] ?>
+        </a>
+        <header class="card admin-place">
+            <?php $listed = $property; ?>
+            <?php require __DIR__ . '/../includes/properties/admin-place.php'; ?>
+        </header>
+
+        <section class="card admin-form">
+            <h2><?= $lang['admin_calendar_close_title'] ?></h2>
+            <form method="post" action="<?= escapeHtml($placeUrl($propertyId)) ?>">
                 <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                 <input type="hidden" name="action" value="close">
                 <label><?= $lang['admin_calendar_first_day'] ?>
@@ -100,6 +154,7 @@ require __DIR__ . '/../includes/layout/header.php';
             </form>
         </section>
 
+        <h2><?= $lang['admin_calendar_list_title'] ?></h2>
         <?php if (!$closures): ?>
             <p class="muted"><?= $lang['admin_calendar_empty'] ?></p>
         <?php else: ?>
@@ -121,7 +176,7 @@ require __DIR__ . '/../includes/layout/header.php';
                                 <td data-label="<?= escapeHtml($lang['admin_calendar_until']) ?>" class="admin-nowrap"><bdi><?= escapeHtml(substr($closure['end_datetime'], 0, 16)) ?></bdi></td>
                                 <td data-label="<?= escapeHtml($lang['admin_calendar_reason']) ?>"><bdi><?= escapeHtml($closure['reason'] ?: '—') ?></bdi></td>
                                 <td data-label="<?= escapeHtml($lang['admin_calendar_actions']) ?>">
-                                    <form method="post" action="calendar.php?property=<?= $propertyId ?>&amp;lang=<?= $locale ?>"
+                                    <form method="post" action="<?= escapeHtml($placeUrl($propertyId)) ?>"
                                           data-confirm="<?= escapeHtml(sprintf($lang['admin_calendar_confirm_reopen'], $from)) ?>"
                                           onsubmit="return confirm(this.dataset.confirm)">
                                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">

@@ -20,6 +20,22 @@ class AdminCalendar
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
+    // Counts the same closures for many properties with one query. A property without closures is left out.
+    public function closureCounts(array $propertyIds, DateTimeImmutable $clock): array
+    {
+        if (!$propertyIds) {
+            return [];
+        }
+        $marks = implode(', ', array_fill(0, count($propertyIds), '?'));
+        $stmt = $this->pdo->prepare(
+            "SELECT property_id, COUNT(*) FROM blocked_dates
+             WHERE property_id IN ($marks) AND end_datetime > ?
+             GROUP BY property_id"
+        );
+        $stmt->execute([...$propertyIds, $clock->format('Y-m-d H:i:s')]);
+        return $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
+    }
+
     public function close(int $propertyId, string $firstDay, string $lastDay, DateTimeImmutable $clock): ?string
     {
         $first = Property::bookingDate($firstDay);

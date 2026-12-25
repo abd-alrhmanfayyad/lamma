@@ -62,11 +62,8 @@ class Property
         }
 
         if (isset($filters['city'])) {
-            // The line breaks keep a match inside one name or city.
-            $sql .= ' AND ' . self::plainArabic("CONCAT_WS('\n', p.name_ar, p.name_en, p.city_ar, p.city_en)")
-                . ' LIKE ' . self::plainArabic('?');
-            // Escape the LIKE wildcards so a typed % or _ only matches itself.
-            $params[] = '%' . addcslashes($filters['city'], '\\%_') . '%';
+            $sql .= ' AND ' . self::containsText('p.name_ar, p.name_en, p.city_ar, p.city_en');
+            $params[] = self::searchText($filters['city']);
         }
 
         if (isset($filters['guests'])) {
@@ -108,6 +105,20 @@ class Property
             'page' => $page,
             'page_count' => $pageCount,
         ];
+    }
+
+    // Builds the SQL for "one of these columns contains the text". Its one parameter comes from searchText().
+    // The home page and the admin pages use it, so they all follow the same Arabic spelling rules.
+    public static function containsText(string $columns): string
+    {
+        // The line breaks keep a match inside one column.
+        return self::plainArabic("CONCAT_WS('\n', $columns)") . ' LIKE ' . self::plainArabic('?');
+    }
+
+    // Escapes the LIKE wildcards, so a typed % or _ only matches itself.
+    public static function searchText(string $text): string
+    {
+        return '%' . addcslashes($text, '\\%_') . '%';
     }
 
     // Builds SQL that removes common spelling differences, so "اربد" finds "إربد" and "عمان" finds "عمّان".

@@ -12,7 +12,7 @@ Lamma is a property reservation system with Arabic and English interfaces. Guest
 | `admin/property-list.php` and `admin/property-form.php` | List, add, edit, activate, and deactivate properties. A new property still goes through listing review |
 | `admin/categories.php` | Add and rename categories, and delete those that no property uses |
 | `admin/reservations.php` | Filter all reservations by status and cancel an upcoming one |
-| `admin/calendar.php` | Close a date range for a property and reopen it. A range with a reservation is refused |
+| `admin/calendar.php` | Find a place by name, city, host name or exact number, with 12 places per page. Then close a date range for it and reopen it. A range with a reservation is refused |
 | `admin/users.php` | List users and change their roles. Admins cannot change their own role |
 
 ### Guest
