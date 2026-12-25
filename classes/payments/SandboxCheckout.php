@@ -2,9 +2,18 @@
 
 require_once __DIR__ . '/Payment.php';
 require_once __DIR__ . '/StripeSandbox.php';
+require_once __DIR__ . '/../accounts/User.php';
 
 final class SandboxCheckout
 {
+    // The Stripe pages without a saved result: no payment and no review. A page that Stripe closed has no row.
+    // Older rows hold an invoice number of the gateway before Stripe, so Stripe cannot answer for them.
+    private const UNSETTLED = "FROM sandbox_checkouts c JOIN reservations r ON r.id = c.reservation_id
+        WHERE (c.invoice_id IS NULL OR LEFT(c.invoice_id, 3) = 'cs_')
+          AND NOT EXISTS (SELECT 1 FROM payments pay WHERE pay.reservation_id = c.reservation_id
+              AND pay.payment_method = 'mock' AND pay.payment_status = 'paid')
+          AND NOT EXISTS (SELECT 1 FROM sandbox_payment_reviews late WHERE late.reservation_id = c.reservation_id)";
+
     public function __construct(private PDO $pdo, private StripeSandbox $gateway)
     {
     }
@@ -57,7 +66,8 @@ final class SandboxCheckout
         }
         try {
             $hold = $this->lockHold($id, $user);
-            if (!$hold) {
+            // A block waits until the new row below is saved, so it always finds this payment.
+            if (!$hold || User::isBlocked($this->pdo, $user)) {
                 return 'payment_unavailable';
             }
             if (!in_array($type, ['deposit', 'full'], true)
@@ -124,19 +134,99 @@ final class SandboxCheckout
     {
         try {
             $session = $this->gateway->create($reference, $amount, $page);
-            $stmt = $this->pdo->prepare('UPDATE sandbox_checkouts SET invoice_id = ?, checkout_url = ?
-                WHERE reference = ? AND invoice_id IS NULL');
-            $stmt->execute([$session['id'], $session['url'], $reference]);
-            return $stmt->rowCount() === 1 ? $session['url'] : 'payment_unavailable';
+            $this->pdo->prepare('UPDATE sandbox_checkouts SET invoice_id = ?, checkout_url = ?
+                WHERE reference = ? AND invoice_id IS NULL')->execute([$session['id'], $session['url'], $reference]);
         } catch (Throwable $error) {
+            // The guest never got the address of a page, so nobody can pay.
             $this->remove($reference);
             throw $error;
         }
+        $checkout = $this->findByReference($reference);
+        if ($checkout && !User::isBlocked($this->pdo, (int) $checkout['user_id'])) {
+            return $session['url'];
+        }
+        // An admin blocked the guest while Stripe was making this page, or another request removed its row.
+        // Close the page and never show its address. If Stripe does not answer, the row stays for the admin.
+        $checkout ? $this->settle($checkout) : $this->close($session['id']);
+        return 'payment_unavailable';
     }
 
     private function remove(string $reference): void
     {
         $this->pdo->prepare('DELETE FROM sandbox_checkouts WHERE reference = ?')->execute([$reference]);
+    }
+
+    // A blocked guest cannot come back to check a payment, so Lamma asks Stripe about every page without a result.
+    // Call this after the block is saved. Returns how many pages still have no known result.
+    public function settleBlocked(int $user): int
+    {
+        // An old admin page must not close the payment page of a guest who is not blocked any more.
+        if (!User::isBlocked($this->pdo, $user)) {
+            return 0;
+        }
+        foreach ($this->unsettled($user) as $checkout) {
+            try {
+                $this->settle($checkout);
+            } catch (Throwable $error) {
+                error_log('Payment check failed: ' . get_class($error));
+                if ($error instanceof StripeException && $error->getCode() === 0) {
+                    // Without any answer from Stripe, the next page would only make the admin wait longer.
+                    break;
+                }
+            }
+        }
+        return count($this->unsettled($user));
+    }
+
+    // The newest page comes first, because it is the one that can still be open.
+    private function unsettled(int $user): array
+    {
+        $stmt = $this->pdo->prepare('SELECT c.*, r.user_id ' . self::UNSETTLED . '
+            AND r.user_id = ? ORDER BY c.created_at DESC, c.reservation_id DESC');
+        $stmt->execute([$user]);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // The blocked guests with a payment that Lamma does not know the result of, with their booking numbers.
+    public function blockedWaiting(): array
+    {
+        return $this->pdo->query("SELECT u.id, u.name, GROUP_CONCAT(w.reservation_id ORDER BY w.reservation_id SEPARATOR ', ') AS bookings
+            FROM users u JOIN (SELECT c.reservation_id, r.user_id " . self::UNSETTLED . ") w ON w.user_id = u.id
+            WHERE u.blocked_at IS NOT NULL GROUP BY u.id ORDER BY u.id")->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    // Finds out how one payment page ended and saves it. While that is not known, the row stays.
+    private function settle(array $checkout): void
+    {
+        if (!$checkout['invoice_id']) {
+            // The request that is making the page closes it by itself. After a minute that request has stopped.
+            // The guest never got an address then, so nobody can pay.
+            if (!$this->isBeingCreated((int) $checkout['reservation_id'])) {
+                $this->pdo->prepare('DELETE FROM sandbox_checkouts WHERE reference = ? AND invoice_id IS NULL')
+                    ->execute([$checkout['reference']]);
+            }
+            return;
+        }
+        $session = $this->gateway->find($checkout['invoice_id']);
+        if ($session['payment_status'] !== 'paid' && $session['status'] === 'open') {
+            $session = $this->close($checkout['invoice_id']);
+        }
+        if ($session['payment_status'] === 'paid') {
+            $this->confirm($checkout, $session);
+        } elseif ($session['status'] === 'expired') {
+            // Nobody paid on this page, and nobody can pay on it now.
+            $this->remove($checkout['reference']);
+        }
+    }
+
+    private function close(string $invoiceId): array
+    {
+        try {
+            return $this->gateway->expire($invoiceId);
+        } catch (StripeException) {
+            // The guest may have paid a moment ago, so ask again before deciding anything.
+            return $this->gateway->find($invoiceId);
+        }
     }
 
     // The guest is back from Stripe. Only Stripe's answer counts, never the address in the browser.

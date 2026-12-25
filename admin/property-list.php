@@ -11,8 +11,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     // The form sends the wanted value, so sending it twice is harmless.
     $active = formField('active');
     $noticeKey = 'admin_property_not_saved';
-    if ($propertyId && in_array($active, ['1', '0'], true) && $properties->setActive($propertyId, $active === '1')) {
-        $noticeKey = $active === '1' ? 'admin_property_activated' : 'admin_property_deactivated';
+    if ($propertyId && in_array($active, ['1', '0'], true)) {
+        $noticeKey = $properties->setActive($propertyId, $active === '1')
+            ?? ($active === '1' ? 'admin_property_activated' : 'admin_property_deactivated');
     }
     $_SESSION['admin_property_notice'] = $noticeKey;
     header("Location: property-list.php?lang=$locale", true, 303);
@@ -30,7 +31,7 @@ require __DIR__ . '/../includes/layout/header.php';
     <h1><?= $pageTitle ?></h1>
     <?php require __DIR__ . '/../includes/layout/admin-nav.php'; ?>
     <?php if ($notice): ?>
-        <p class="alert notice" role="<?= $notice === 'admin_property_not_saved' ? 'alert' : 'status' ?>"><?= $lang[$notice] ?></p>
+        <p class="alert notice" role="<?= in_array($notice, ['admin_property_not_saved', 'admin_property_owner_blocked'], true) ? 'alert' : 'status' ?>"><?= $lang[$notice] ?></p>
     <?php endif; ?>
     <p><a class="btn btn-primary" href="property-form.php?lang=<?= $locale ?>"><?= $lang['admin_property_add'] ?></a></p>
 

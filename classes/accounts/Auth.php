@@ -40,6 +40,10 @@ class Auth
         if ($user === null || !$this->passwordMatches($password, $user['password_hash'])) {
             return 'invalid';
         }
+        // Only the owner of the password learns that the account is blocked.
+        if ($user['blocked_at'] !== null) {
+            return 'blocked';
+        }
 
         $this->startUserSession((int) $user['id'], (int) $user['session_version']);
         return null;
@@ -135,12 +139,12 @@ class Auth
         }
         $version = $_SESSION['session_version'] ?? null;
         $user = $version === null ? null : $this->users->findById($_SESSION['user_id']);
-        // A password change on another device makes this session stale.
-        if ($user === null || (int) $user['session_version'] !== $version) {
+        // A password change on another device makes this session stale. A block ends it too.
+        if ($user === null || (int) $user['session_version'] !== $version || $user['blocked_at'] !== null) {
             $this->logout();
             return null;
         }
-        unset($user['session_version']);
+        unset($user['session_version'], $user['blocked_at']);
         return $user;
     }
 

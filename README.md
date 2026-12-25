@@ -11,9 +11,9 @@ Lamma is a property reservation system with Arabic and English interfaces. Guest
 | `admin/dashboard.php` | See total reservations, customers, revenue, and this month's occupancy rate |
 | `admin/property-list.php` and `admin/property-form.php` | List, add, edit, activate, and deactivate properties. A new property still goes through listing review |
 | `admin/categories.php` | Add and rename categories, and delete those that no property uses |
-| `admin/reservations.php` | Filter all reservations by status and cancel an upcoming one |
+| `admin/reservations.php` | Filter all reservations by status and cancel an upcoming one. With `?user=ID` it shows only the bookings of one user, as a guest or on their own places |
 | `admin/calendar.php` | Find a place by name, city, host name or exact number, with 12 places per page. Then close a date range for it and reopen it. A range with a reservation is refused |
-| `admin/users.php` | List users and change their roles. Admins cannot change their own role |
+| `admin/users.php` | Search users by name, email or phone, with 20 users per page. Change their roles, and block or unblock them. Admins cannot change their own role. The booking count opens the bookings of that user |
 
 ### Guest
 
@@ -22,6 +22,17 @@ Lamma is a property reservation system with Arabic and English interfaces. Guest
 | `index.php` | Browse a slider of up to five featured properties, best rated first. Search by part of a place name or city in Arabic or English, and sort the results by newest, price or rating. Each page shows 12 places |
 | `my-reservations.php` | Cancel an upcoming reservation, or change the date of a confirmed one. The booking type and price stay the same |
 | `profile.php` | Edit their name and phone number |
+
+## Blocking a user
+
+The column `users.blocked_at` holds the time of the block, and `NULL` means that the account is not blocked. `AdminUser::block()` holds the rules.
+
+- **Who.** An admin cannot block themselves or another admin. A blocked user cannot become an admin.
+- **Sessions.** Every open session ends on its next request. The login page says that the account is blocked only after the correct password.
+- **Listings.** They become inactive in the same transaction. Unblocking does not turn them on again.
+- **Bookings and payments.** They stay as they are. The confirmation shows how many upcoming bookings the user has as a guest and as a host.
+- **Open requests.** Every page and AJAX request checks the account first. Saving a new booking, listing or payment checks it again inside its own transaction, because an admin can block the user in between.
+- **Open Stripe pages.** Lamma saves the block first and then asks Stripe about them. The [Stripe guide](database/stripe-sandbox.md#when-a-guest-is-blocked) explains it.
 
 ## Property map
 
@@ -236,23 +247,24 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `classes/LanguageText.php` | Checks that an Arabic text has only Arabic letters and an English text only Latin letters. The listing forms and the categories use it |
 | `classes/AttemptLimit.php` | Limits wrong passwords, new accounts and photo uploads from one network |
 | `classes/accounts/` | User accounts and authentication |
-| `classes/admin/` | Admin statistics, properties, reservations, and calendar |
+| `classes/admin/` | Admin statistics, properties, reservations, calendar, and users |
 | `classes/properties/` | Properties, uploaded photos, map locations, cities, categories, availability, and reviews |
 | `classes/property-edits/` | Edit requests, revision history, photos, and publication |
 | `classes/reservations/` | Guest and host reservations, calendars, and cancellations |
 | `classes/payments/` | Payments, host earnings, and sandbox checkout |
 | `classes/favorites/` and `classes/notifications/` | Favorites, price alerts, and notifications |
 
-The final phase added four classes in `classes/admin/`.
+These classes in `classes/admin/` hold the admin actions.
 
-| New class | Role |
+| Class | Role |
 | --- | --- |
 | `AdminStats` | Calculates the dashboard numbers |
 | `AdminReservation` | Lists, filters, and cancels reservations |
 | `AdminProperty` | Lists, updates, activates, and deactivates properties |
 | `AdminCalendar` | Lists, closes, and reopens dates in `blocked_dates` |
+| `AdminUser` | Searches, blocks, and unblocks users |
 
-It also extended existing classes. `Category` and `User` gained the admin actions, `Property` selects the featured properties, and `GuestReservation` cancels a reservation or changes its date.
+The final phase also extended existing classes. `Category` and `User` gained the admin actions, `Property` selects the featured properties, and `GuestReservation` cancels a reservation or changes its date.
 
 ## Database updates and optional features
 

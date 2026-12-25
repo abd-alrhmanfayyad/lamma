@@ -13,6 +13,7 @@ require_once __DIR__ . '/../classes/reservations/HostReservation.php';
 require_once __DIR__ . '/../classes/reservations/GuestReservation.php';
 
 require_once __DIR__ . '/check.php';
+require_once __DIR__ . '/FakeStripe.php';
 
 $pdo = $testConnection;
 foreach (['payments', 'reservations', 'notifications', 'sandbox_checkouts', 'sandbox_payment_reviews',
@@ -33,43 +34,7 @@ foreach ([1, 2, 3, 4, 5, 6] as $id) {
             $now->modify('+1 day')->format('Y-m-d H:i:s'), $now->modify('+2 days')->format('Y-m-d H:i:s'),
             $now->modify('+10 minutes')->format('Y-m-d H:i:s')]);
 }
-// A fake Stripe. It keeps the payment pages in memory, so no test calls the internet.
-$stripe = new class extends StripeSandbox {
-    public array $sessions = [];
-    public array $fields = [];
-    public bool $ready = true;
-    public ?string $failure = null;
-
-    public function configured(): bool
-    {
-        return $this->ready;
-    }
-
-    protected function request(string $path, ?array $fields = null): array
-    {
-        if ($this->failure) {
-            throw new StripeException($this->failure);
-        }
-        if ($fields === null) {
-            return $this->sessions[substr($path, 1)];
-        }
-        // Real ids are longer than the 64 characters the old column could hold.
-        $id = 'cs_test_' . str_pad((string) (count($this->sessions) + 1), 60, 'aB', STR_PAD_LEFT);
-        $this->fields = $fields;
-        return $this->sessions[$id] = [
-            'id' => $id, 'url' => "https://checkout.stripe.com/c/pay/$id#code", 'livemode' => false,
-            'status' => 'open', 'payment_status' => 'unpaid', 'payment_intent' => null,
-            'amount_total' => $fields['line_items'][0]['price_data']['unit_amount'],
-            'currency' => $fields['line_items'][0]['price_data']['currency'],
-            'client_reference_id' => $fields['client_reference_id'],
-        ];
-    }
-
-    public function change(string $id, array $values): void
-    {
-        $this->sessions[$id] = $values + $this->sessions[$id];
-    }
-};
+$stripe = new FakeStripe();
 $service = new SandboxCheckout($pdo, $stripe);
 $page = ['locale' => 'ar', 'name' => 'دار', 'dates' => '2030-01-01 10:00', 'note' => 'Held until %s'];
 $paid = static fn (int $id): array => ['status' => 'complete', 'payment_status' => 'paid', 'payment_intent' => "pi_$id"];

@@ -32,7 +32,7 @@ class User
 
     public function findByEmail(string $email): ?array
     {
-        $stmt = $this->pdo->prepare('SELECT id, password_hash, session_version FROM users WHERE email = ?');
+        $stmt = $this->pdo->prepare('SELECT id, password_hash, session_version, blocked_at FROM users WHERE email = ?');
         $stmt->execute([$email]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
@@ -41,19 +41,19 @@ class User
     {
         // Reload permissions on each request so changes take effect during an active session.
         $stmt = $this->pdo->prepare(
-            'SELECT id, name, email, phone, role, can_list_properties, session_version FROM users WHERE id = ?'
+            'SELECT id, name, email, phone, role, can_list_properties, session_version, blocked_at FROM users WHERE id = ?'
         );
         $stmt->execute([$id]);
         return $stmt->fetch(PDO::FETCH_ASSOC) ?: null;
     }
 
-    public function getAll(): array
+    // The pages check the account when a request starts. Check it again before writing something new,
+    // because an admin can block it in between. The share lock makes a block wait for that write.
+    public static function isBlocked(PDO $pdo, int $id): bool
     {
-        return $this->pdo->query(
-            'SELECT id, name, email, phone, role, created_at,
-                (SELECT COUNT(*) FROM reservations WHERE user_id = users.id) AS reservation_count
-             FROM users ORDER BY id'
-        )->fetchAll(PDO::FETCH_ASSOC);
+        $stmt = $pdo->prepare('SELECT blocked_at FROM users WHERE id = ? LOCK IN SHARE MODE');
+        $stmt->execute([$id]);
+        return (bool) $stmt->fetchColumn();
     }
 
     // The role is read again on every request (findById), so a change applies without a new login.
@@ -69,9 +69,9 @@ class User
         if (!$this->findById($userId)) {
             return 'user_missing';
         }
-        $stmt = $this->pdo->prepare('UPDATE users SET role = ? WHERE id = ?');
-        $stmt->execute([$role, $userId]);
-        return null;
+        $stmt = $this->pdo->prepare("UPDATE users SET role = ? WHERE id = ? AND (? = 'user' OR blocked_at IS NULL)");
+        $stmt->execute([$role, $userId, $role]);
+        return $this->findById($userId)['role'] === $role ? null : 'user_blocked_role';
     }
 
     public function updateProfile(int $id, string $name, ?string $phone): void

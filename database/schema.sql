@@ -13,6 +13,8 @@ CREATE TABLE `users` (
   `can_list_properties` tinyint(1) NOT NULL DEFAULT 1,
   `created_at` timestamp NULL DEFAULT current_timestamp(),
   `session_version` int(10) unsigned NOT NULL DEFAULT 1,
+  -- NULL means the account is open. Otherwise it is the time an admin blocked it.
+  `blocked_at` datetime DEFAULT NULL,
   PRIMARY KEY (`id`),
   UNIQUE KEY `email` (`email`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

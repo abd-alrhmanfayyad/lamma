@@ -1,5 +1,6 @@
 <?php
 
+require_once __DIR__ . '/../accounts/User.php';
 require_once __DIR__ . '/../properties/Property.php';
 
 class Reservation
@@ -37,7 +38,7 @@ class Reservation
             );
             $stmt->execute([$propertyId]);
             $place = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!$place) {
+            if (!$place || User::isBlocked($this->pdo, $userId)) {
                 return 'booking_unavailable';
             }
             $availability = new PropertyAvailability($this->pdo);

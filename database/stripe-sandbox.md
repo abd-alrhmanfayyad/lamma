@@ -62,11 +62,22 @@ Stripe also refuses very small payments, below 0.50 USD or about 0.36 JOD.
 
 The payment choice, deposit or full, stays the same for the rest of that hold.
 
+## When a guest is blocked
+
+A blocked guest cannot come back to Lamma, so nobody would notice a payment on a page that is still open. After the block is saved, `SandboxCheckout::settleBlocked()` asks Stripe about every payment page of this guest without a saved result, also when the hold already ended.
+
+- **Paid.** The payment is saved in the same way as for any other guest. After the end of the hold, it goes to `sandbox_payment_reviews`.
+- **Not paid.** Lamma closes the Stripe page. If Stripe refuses, the guest may have just paid, so Lamma asks again.
+- **No answer.** The block stays. `admin/users.php` shows a warning with a "Check again" button until every payment has a result.
+- **A page that Stripe is just making.** Lamma closes it, and the guest never gets its address.
+
+The warning also stays when Stripe does not know the page, for example after a new sandbox key, or when the paid amount does not match. Lamma cannot decide these cases. Look for the payment in the Stripe dashboard.
+
 ## Good to know
 
 - **Cards and Apple Pay.** Lamma asks Stripe for cards only and hides Link, which also offered Bank and Klarna. Apple Pay or Google Pay can still appear, because Stripe has no setting for them in the code. To hide them, turn them off in the [Stripe payment method settings](https://dashboard.stripe.com/settings/payment_methods).
 - **Late payments.** A hold can end before the Stripe page closes, for example when the guest starts late or check-in is near. The Stripe page shows when the hold ends. A later payment is saved in `sandbox_payment_reviews` and never confirms the booking. Join that table with `sandbox_checkouts` on `reservation_id` to see the amount.
-- **No webhook.** Stripe cannot reach a site on localhost. If a guest pays, closes the tab and does not come back before the hold ends, Lamma does not notice the payment.
+- **No webhook.** Stripe cannot reach a site on localhost. If a guest pays, closes the tab and does not come back before the hold ends, Lamma does not notice the payment. It asks Stripe by itself only when an admin blocks the guest.
 - **No automatic refund.** Cancelling a paid booking does not return the money. The guest is told so, and the host records the refund by hand.
 - **Host earnings.** Test payments are saved with the method `mock`, so they never count as real earnings.
 - **Another address.** If the site is not at `http://localhost/reservation-system/`, copy `config/site.example.php` to `config/site.local.php` and write the address there. Stripe sends guests back to it.

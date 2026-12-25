@@ -197,9 +197,10 @@ header.admin-place { margin-block: 6px 20px; }
     overflow-wrap: normal;
 }
 .admin-table .admin-nowrap { white-space: nowrap; }
-.admin-table td:last-child > * { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.admin-table :is(td:last-child > *, td > form) { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
 .admin-delete { color: var(--link); min-height: 44px; }
 .admin-table .form-select { width: auto; min-height: 44px; }
+.admin-payment-check p { margin-block: 0 10px; }
 
 
 /* Admin dashboard only. The red is the same one as the host booking button. */
@@ -243,6 +244,8 @@ header.admin-place { margin-block: 6px 20px; }
 .dash-latest .badge { overflow-wrap: normal; }
 
 @media (min-width: 641px) {
+    /* Keep a role and its button on one line, so the rows stay short. */
+    .admin-table td > form:has(.form-select) { flex-wrap: nowrap; }
     /* Turn the revenue rows into columns: the number, the bar, then the month. */
     .dash-months { flex: 1; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 260px; }
     .dash-months li {

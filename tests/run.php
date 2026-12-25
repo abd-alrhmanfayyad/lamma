@@ -6,6 +6,9 @@ if (PHP_SAPI !== 'cli') {
 
 require_once __DIR__ . '/check.php';
 
+// The sign-in tests need a session, but no cookie.
+session_start(['use_cookies' => false, 'cache_limiter' => '']);
+
 // Never accept a database name or reuse an existing database.
 $server = new PDO('mysql:host=127.0.0.1;charset=utf8mb4', getenv('LAMMA_TEST_USER') ?: 'root',
     getenv('LAMMA_TEST_PASSWORD') ?: '', [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
@@ -74,11 +77,15 @@ try {
     (static function (PDO $pdo): void {
         require __DIR__ . '/admin-calendar.php';
     })($server);
+    (static function (PDO $pdo): void {
+        require __DIR__ . '/block-users.php';
+    })($server);
     (static function (PDO $testConnection): void {
         require __DIR__ . '/sandbox-checkout.php';
     })($server);
 } finally {
     // Always drop the temporary database, even when a check fails.
     $server->exec("DROP DATABASE $database");
+    session_destroy();
     echo "Removed $database\n";
 }

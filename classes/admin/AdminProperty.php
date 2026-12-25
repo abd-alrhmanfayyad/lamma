@@ -55,16 +55,24 @@ class AdminProperty
 
     public function getOwners(): array
     {
-        $stmt = $this->pdo->query('SELECT id, name, email FROM users WHERE can_list_properties = 1 ORDER BY name, id');
+        $stmt = $this->pdo->query('SELECT id, name, email FROM users
+            WHERE can_list_properties = 1 AND blocked_at IS NULL ORDER BY name, id');
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
-    public function setActive(int $id, bool $active): bool
+    // Returns null when the wanted value is saved, otherwise a language key.
+    public function setActive(int $id, bool $active): ?string
     {
-        $stmt = $this->pdo->prepare('UPDATE properties SET is_active = ? WHERE id = ?');
-        $stmt->execute([(int) $active, $id]);
+        // A blocked host cannot sign in to look after bookings, so their places stay inactive.
+        $stmt = $this->pdo->prepare('UPDATE properties SET is_active = ? WHERE id = ? AND (? = 0 OR NOT EXISTS
+            (SELECT 1 FROM users WHERE users.id = properties.owner_id AND users.blocked_at IS NOT NULL))');
+        $stmt->execute([(int) $active, $id, (int) $active]);
         // Saving the same value again changes no row and is still a success.
-        return $this->find($id) !== null;
+        $place = $this->find($id);
+        if (!$place) {
+            return 'admin_property_not_saved';
+        }
+        return (bool) $place['is_active'] === $active ? null : 'admin_property_owner_blocked';
     }
 
     public function update(int $id, int $adminId, array $data, array $options, array $amenities): ?string

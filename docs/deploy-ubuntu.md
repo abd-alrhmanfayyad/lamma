@@ -430,17 +430,27 @@ Delete the copy on the server with `rm ~/lamma-backup.tar.gz`. The file holds pa
 
 ## 15. Update the site, and undo an update
 
-**Update.** Make a backup, remember the current version, then download the new one.
+**Update.** Make a backup, remember the current version, then look for database changes.
 
 ```bash
 cd /var/www/lamma
 sudo /etc/cron.daily/lamma-backup
 git rev-parse HEAD > ~/lamma-previous
-git pull --ff-only
-git diff --stat "$(cat ~/lamma-previous)" HEAD -- database/schema.sql database/migrations
+git fetch
+git diff --stat HEAD origin/main -- database/schema.sql database/migrations
 ```
 
-If the last command lists a file, the update also changes the database. Follow the [migration guide](../database/migrations/README.md) before you go on.
+If the last command lists a file, the update also changes the database. Read the [migration guide](../database/migrations/README.md) and run every new script before you download the code. For example, for `user-blocking.sql`:
+
+```bash
+git show origin/main:database/migrations/user-blocking.sql | sudo mariadb --default-character-set=utf8mb4 lamma
+```
+
+Then download the new version.
+
+```bash
+git pull --ff-only
+```
 
 **Check:** the home page answers `200`, and the log has no new error. Then make one test booking.
 

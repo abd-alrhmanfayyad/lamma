@@ -47,12 +47,12 @@ check($listed[$property]['owner_name'] === 'Property owner' && $listed[$property
 $ownerIds = array_column($admin->getOwners(), 'id');
 check(in_array($owner, $ownerIds) && !in_array($blocked, $ownerIds), 'only users who may list can own a new property');
 
-check($admin->setActive($property, false) && $visible->findVisible($property) === null,
+check($admin->setActive($property, false) === null && $visible->findVisible($property) === null,
     'deactivated property is hidden');
-check($admin->setActive($property, false), 'deactivating twice is still a success');
-check($admin->setActive($property, true) && $visible->findVisible($property) !== null,
+check($admin->setActive($property, false) === null, 'deactivating twice is still a success');
+check($admin->setActive($property, true) === null && $visible->findVisible($property) !== null,
     'activated property is visible again');
-check(!$admin->setActive(999999, true), 'unknown property cannot be activated');
+check($admin->setActive(999999, true) === 'admin_property_not_saved', 'unknown property cannot be activated');
 
 $data = [
     'category_id' => 2, 'name_ar' => 'بيت', 'name_en' => 'New house', 'description_ar' => 'وصف جديد',

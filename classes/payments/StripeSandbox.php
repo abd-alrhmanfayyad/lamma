@@ -4,6 +4,7 @@ require_once __DIR__ . '/Payment.php';
 require_once __DIR__ . '/../Site.php';
 
 // The message of this exception is a language key, so the page can tell the guest what went wrong.
+// The code is the HTTP status, or 0 when Stripe did not answer at all.
 class StripeException extends RuntimeException
 {
 }
@@ -97,6 +98,12 @@ class StripeSandbox
         return $this->request('/' . rawurlencode($sessionId));
     }
 
+    // Closes a payment page, so nobody can pay on it. Stripe refuses when the page is not open any more.
+    public function expire(string $sessionId): array
+    {
+        return $this->request('/' . rawurlencode($sessionId) . '/expire', []);
+    }
+
     private function returnUrl(string $reference, string $locale): string
     {
         return Site::url('payment-return.php') . '?' . http_build_query(['ref' => $reference, 'lang' => $locale]);
@@ -125,7 +132,7 @@ class StripeSandbox
         }
         // Stripe hides the key in its own messages, so they are safe to log.
         error_log("Stripe HTTP $status: " . ($answer['error']['message'] ?? curl_error($curl)));
-        throw new StripeException(self::problem($status));
+        throw new StripeException(self::problem($status), $status);
     }
 
     public static function problem(int $status): string

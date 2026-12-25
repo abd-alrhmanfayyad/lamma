@@ -31,6 +31,7 @@ return [
     'mismatch' => 'The passwords do not match.',
     'existing' => 'Unable to register with this email. Try logging in.',
     'invalid' => 'Incorrect email or password.',
+    'blocked' => 'This account is blocked.',
     'too_many_attempts' => 'Too many attempts from your network. Try again later.',
     // An expired form needs a reload. An expired session needs a new sign-in.
     'expired' => 'This form has expired. Reload the page and try again.',

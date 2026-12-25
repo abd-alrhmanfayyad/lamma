@@ -113,8 +113,9 @@ class HostProperty
             $previousVersion = null;
             $listingReview = new ListingReview($this->pdo);
             if ($newListing) {
-                // A host can lose permission to add listings while the form is open.
-                $permission = $this->pdo->prepare('SELECT can_list_properties FROM users WHERE id = ? LOCK IN SHARE MODE');
+                // A host can lose permission to add listings, or be blocked, while the form is open.
+                $permission = $this->pdo->prepare('SELECT can_list_properties AND blocked_at IS NULL FROM users
+                    WHERE id = ? LOCK IN SHARE MODE');
                 $permission->execute([$ownerId]);
                 if (!$permission->fetchColumn()) {
                     $this->pdo->rollBack();

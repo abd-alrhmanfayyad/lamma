@@ -14,17 +14,19 @@ class AdminReservation
     {
     }
 
-    public function count(string $filter, DateTimeImmutable $clock): int
+    // The optional $guestId keeps the bookings of one user, and $hostId the bookings on their places.
+    public function count(string $filter, DateTimeImmutable $clock, ?int $guestId = null, ?int $hostId = null): int
     {
-        [$sql, $parameters] = $this->filtered($filter, $clock);
+        [$sql, $parameters] = $this->filtered($filter, $clock, $guestId, $hostId);
         $stmt = $this->pdo->prepare("SELECT COUNT(*) $sql");
         $stmt->execute($parameters);
         return (int) $stmt->fetchColumn();
     }
 
-    public function getPage(string $filter, DateTimeImmutable $clock, int $page): array
+    public function getPage(string $filter, DateTimeImmutable $clock, int $page,
+        ?int $guestId = null, ?int $hostId = null): array
     {
-        [$sql, $parameters] = $this->filtered($filter, $clock);
+        [$sql, $parameters] = $this->filtered($filter, $clock, $guestId, $hostId);
         $limit = self::PAGE_SIZE;
         $offset = ($page - 1) * $limit;
         $stmt = $this->pdo->prepare("SELECT b.* $sql ORDER BY b.id DESC LIMIT $limit OFFSET $offset");
@@ -50,10 +52,18 @@ class AdminReservation
     }
 
     // The FROM part and its parameters, shared by the count and the page.
-    private function filtered(string $filter, DateTimeImmutable $clock): array
+    private function filtered(string $filter, DateTimeImmutable $clock, ?int $guestId, ?int $hostId): array
     {
-        $sql = "FROM ({$this->rows()}) b";
+        $rows = $this->rows();
         $parameters = [$clock->format('Y-m-d H:i:s')];
+        if ($guestId !== null) {
+            $rows .= ' WHERE r.user_id = ?';
+            $parameters[] = $guestId;
+        } elseif ($hostId !== null) {
+            $rows .= ' WHERE p.owner_id = ?';
+            $parameters[] = $hostId;
+        }
+        $sql = "FROM ($rows) b";
         if ($filter !== 'all') {
             $sql .= ' WHERE b.status = ?';
             $parameters[] = $filter;

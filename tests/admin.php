@@ -5,6 +5,7 @@ if (PHP_SAPI !== 'cli' || !isset($pdo)) {
 }
 
 require_once __DIR__ . '/../classes/admin/AdminReservation.php';
+require_once __DIR__ . '/../classes/admin/AdminUser.php';
 require_once __DIR__ . '/../classes/admin/AdminStats.php';
 require_once __DIR__ . '/../classes/accounts/User.php';
 require_once __DIR__ . '/../classes/properties/Category.php';
@@ -133,7 +134,7 @@ try {
         'a booking without a guest account is cancelled without a notification');
 
     $users = new User($pdo);
-    $listed = array_column($users->getAll(), null, 'id');
+    $listed = array_column((new AdminUser($pdo))->getPage('', 1, $clock), null, 'id');
     check(isset($listed[$owner], $listed[$admin], $listed[$guest]) && !isset($listed[$guest]['password_hash']),
         'user list contains the users without password hashes');
     check((int) $listed[$guest]['reservation_count'] === 1 && (int) $listed[$owner]['reservation_count'] === 0,

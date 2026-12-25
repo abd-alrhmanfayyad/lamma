@@ -20,5 +20,8 @@ Back up the database and compare its schema with the migration scripts. Apply on
 14. `myfatoorah-sandbox.sql`
 15. `property-coordinates.sql`
 16. `stripe-checkout.sql`
+17. `user-blocking.sql`
+
+Every signed-in page reads the column that `user-blocking.sql` adds, so run that script before the new code goes live. The older code ignores the column, and running the script twice changes nothing.
 
 The optional [demo cleanup migration](../seeders/reservation-cleanup.sql) requires the reservation snapshot triggers. Install those triggers first and review the [demo seeder guide](../seeders/README.md) before applying the cleanup migration.
