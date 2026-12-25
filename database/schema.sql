@@ -1,4 +1,4 @@
--- Lamma 8.2 | MariaDB 10.11 | Import once into an empty database only.
+-- The whole Lamma database, for MariaDB 10.11. Import it once, into an empty database only.
 
 SET NAMES utf8mb4;
 

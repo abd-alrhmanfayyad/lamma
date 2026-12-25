@@ -2,7 +2,7 @@
 
 Lamma is a property reservation system with Arabic and English interfaces. Guests can search for properties and book stays, hosts can manage listings and reservations, and administrators can review listings and proposed changes.
 
-## Features added in the final phase
+## What admins and guests can do
 
 ### Admin
 
@@ -20,7 +20,7 @@ Lamma is a property reservation system with Arabic and English interfaces. Guest
 | Page | What the guest can do |
 | --- | --- |
 | `index.php` | Browse a slider of up to five featured properties, best rated first. Search by part of a place name or city in Arabic or English, and sort the results by newest, price or rating. Each page shows 12 places |
-| `my-reservations.php` | Cancel an upcoming reservation, or change the date of a confirmed one. The booking type and price stay the same |
+| `my-reservations.php` | Cancel an upcoming reservation, or change the date of a confirmed one. The booking type and price stay the same. The host gets a notification each time |
 | `profile.php` | Edit their name and phone number |
 
 ## Blocking a user
@@ -217,6 +217,22 @@ erDiagram
 
 A reservation reaches its property through `booking_options`. The [schema](database/schema.sql) also has tables for photos, amenities, reviews, favorites, notifications, and property edit requests.
 
+## Words used in the code
+
+Some things have more than one name. This list shows what each word means.
+
+| Word | Meaning |
+| --- | --- |
+| Property, place, stay | The same thing. `property` is the word in the database and the classes, `place` is common in variables and texts, and `stay` is on the guest pages and in the CSS. `stay` can also mean the time a guest spends there |
+| Listing | A property that a host adds or edits, or that waits for an admin, as in `listing-form.php` and `ListingReview` |
+| Owner, host | The user in `properties.owner_id`. The pages say host |
+| Reservation, booking | The same thing. The table is `reservations`, and many texts and variables say `booking` |
+| Hold | A reservation with the status `pending`. It keeps the date until `expires_at` while the guest pays |
+| Closure | A row in `blocked_dates`, a time when nobody can book |
+| Review | Stars and a comment from a guest in `PropertyReview`, the decision of an admin in `ListingReview`, or the step that shows the details before saving in the `$review` variables |
+| Snapshot | A saved copy that does not change later, such as the name of the property at the time of the booking |
+| Sandbox | The test mode of Stripe. No real money moves |
+
 ## Project structure
 
 | Folder | Role |
@@ -226,7 +242,7 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `host/` | Host pages |
 | `classes/` | Application rules and database queries, grouped by feature |
 | `includes/setup/` | Language selection, sessions, and page access checks. `account.php` checks the signed-in user and the CSRF token, and `login-redirect.php` returns users to their page after sign-in |
-| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, `displayAmount`, `showPageError`, `placeMap`, `pinMap`, and `languageAttributes` |
+| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, `displayAmount`, `showPageError`, `placeMap`, `mapSwitch`, `pinMap`, `languageAttributes`, and `languageError` |
 | `includes/setup/host-panel.php` | Prepares the shared data for the host dashboard, reservation, calendar, and payment pages |
 | `includes/` (other folders) | Shared layout, forms, and page sections, grouped by feature |
 | `languages/` | Arabic and English texts, one file per language for each area |
@@ -264,7 +280,7 @@ These classes in `classes/admin/` hold the admin actions.
 | `AdminCalendar` | Lists, closes, and reopens dates in `blocked_dates` |
 | `AdminUser` | Searches, blocks, and unblocks users |
 
-The final phase also extended existing classes. `Category` and `User` gained the admin actions, `Property` selects the featured properties, and `GuestReservation` cancels a reservation or changes its date.
+Some actions are in the other classes: `Category` saves the categories, `User` changes a role, `Property` selects the featured properties, and `GuestReservation` cancels a reservation or changes its date.
 
 ## Database updates and optional features
 

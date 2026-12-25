@@ -11,7 +11,7 @@ class ReservationProperty
         )->fetchColumn();
     }
 
-    // Use the live property for permissions and visibility only. Do not expose private addresses.
+    // A booking shows the name and city that were saved when it was made, even if the host changed them later.
     public static function displaySql(PDO $pdo): array
     {
         if (!self::installed($pdo)) {

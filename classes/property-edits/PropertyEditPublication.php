@@ -4,7 +4,8 @@ require_once __DIR__ . '/PropertyEditPhotos.php';
 require_once __DIR__ . '/../reservations/ReservationProperty.php';
 require_once __DIR__ . '/../favorites/FavoritePriceAlert.php';
 
-// PropertyEditRequest owns the decision, property lock and transaction.
+// Writes the new details of a property. The caller has already locked the property and opened the transaction:
+// PropertyEditRequest for an approved edit of a host, and AdminProperty when an admin edits directly.
 class PropertyEditPublication
 {
     private array $created = [];
