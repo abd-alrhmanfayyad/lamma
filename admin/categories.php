@@ -7,6 +7,7 @@ require_once __DIR__ . '/../classes/properties/Category.php';
 $categories = new Category($pdo);
 $successNotices = ['category_added', 'category_updated', 'category_deleted'];
 $error = null;
+$textErrors = [];
 $id = 0;
 $nameAr = '';
 $nameEn = '';
@@ -33,6 +34,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         header("Location: categories.php?lang=$locale", true, 303);
         exit;
     }
+    if ($error === 'category_wrong_language') {
+        // The messages are shown beside the two fields.
+        $textErrors = $categories->languageErrors($nameAr, $nameEn, $id);
+        $error = null;
+    }
     http_response_code(422);
 } else {
     // ?edit=ID fills the form. An unknown ID leaves the empty add form.
@@ -44,6 +50,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
+$saved = $categories->find($id);
 $notice = $_SESSION['category_notice'] ?? null;
 unset($_SESSION['category_notice']);
 $rows = $categories->getAllWithUsage();
@@ -68,12 +75,13 @@ require __DIR__ . '/../includes/layout/header.php';
             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
             <input type="hidden" name="action" value="save">
             <input type="hidden" name="id" value="<?= $id ?>">
-            <label><?= $lang['category_name_ar'] ?>
-                <input class="form-control" name="name_ar" dir="rtl" maxlength="80" required value="<?= escapeHtml($nameAr) ?>">
-            </label>
-            <label><?= $lang['category_name_en'] ?>
-                <input class="form-control" name="name_en" dir="ltr" maxlength="80" required value="<?= escapeHtml($nameEn) ?>">
-            </label>
+            <?php foreach (['name_ar' => $nameAr, 'name_en' => $nameEn] as $key => $name): ?>
+                <label><?= $lang['category_' . $key] ?>
+                    <input class="form-control" name="<?= $key ?>" dir="<?= $key === 'name_ar' ? 'rtl' : 'ltr' ?>" maxlength="80" required<?php languageAttributes($key, $textErrors, $saved); ?>
+                           value="<?= escapeHtml($name) ?>">
+                </label>
+                <?php languageError($key, $textErrors); ?>
+            <?php endforeach; ?>
             <button class="btn btn-primary"><?= $lang[$id ? 'category_save' : 'category_add'] ?></button>
             <?php if ($id): ?>
                 <a class="edit-link" href="categories.php?lang=<?= $locale ?>"><?= $lang['category_cancel'] ?></a>
@@ -122,5 +130,6 @@ require __DIR__ . '/../includes/layout/header.php';
         </table>
     </div>
 </main>
+<script src="<?= $hostAsset('assets/js/language-fields.js') ?>"></script>
 </body>
 </html>

@@ -50,6 +50,16 @@ Every new listing needs a pin on the map. An older listing can still be edited w
 
 See the [Leaflet license](assets/vendor/leaflet/LICENSE).
 
+## Arabic and English texts
+
+Listing names, descriptions and category names have one field for each language. `LanguageText` holds the rule for hosts and admins.
+
+- An Arabic text needs at least one Arabic letter and has no letters of another script. For example, a host writes "واي فاي" and not "WiFi".
+- An English text needs at least one Latin letter, such as `a` or `é`, and has no letters of another script.
+- Numbers, punctuation, tashkeel, emoji and new lines are fine in both.
+- The server decides. `assets/js/language-fields.js` shows the same message before the form is sent.
+- An older listing with a wrong text can still be edited. The text is checked only when it changes.
+
 ## Uploaded photos
 
 `UploadedPhoto::clean()` saves every uploaded photo again before it is stored. The new file has no GPS location or other hidden details. Phones often save a photo on its side with a note about how to turn it, so the photo itself is turned first. A photo longer than 3000 pixels is made smaller. A photo with more than 25 million pixels is refused, because opening it needs too much memory. Photos that were uploaded before this change stay as they are.
@@ -205,7 +215,7 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `host/` | Host pages |
 | `classes/` | Application rules and database queries, grouped by feature |
 | `includes/setup/` | Language selection, sessions, and page access checks. `account.php` checks the signed-in user and the CSRF token, and `login-redirect.php` returns users to their page after sign-in |
-| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, `displayAmount`, `showPageError`, `placeMap`, and `pinMap` |
+| `includes/helpers.php` | Small functions shared by the pages: `escapeHtml`, `formField`, `displayAmount`, `showPageError`, `placeMap`, `pinMap`, and `languageAttributes` |
 | `includes/reservations/host-setup.php` | Prepares the shared data for the host dashboard, reservation, calendar, and payment pages |
 | `includes/` (other folders) | Shared layout, forms, and page sections, grouped by feature |
 | `languages/` | Arabic and English texts, one file per language for each area |
@@ -223,6 +233,7 @@ A reservation reaches its property through `booking_options`. The [schema](datab
 | `classes/Database.php` | Opens the PDO connection using the local settings |
 | `classes/Site.php` | Knows the address of the site, whether it is a demo, and the Esri key |
 | `classes/PhoneNumber.php` | Checks a phone number and returns it in one form, such as +962791234567. The profile and the manual reservation use it |
+| `classes/LanguageText.php` | Checks that an Arabic text has only Arabic letters and an English text only Latin letters. The listing forms and the categories use it |
 | `classes/AttemptLimit.php` | Limits wrong passwords, new accounts and photo uploads from one network |
 | `classes/accounts/` | User accounts and authentication |
 | `classes/admin/` | Admin statistics, properties, reservations, and calendar |

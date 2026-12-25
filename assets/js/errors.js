@@ -39,6 +39,12 @@ function clearFieldError(field) {
 
 // Server-rendered pages and dialog fragments use the same field links and focus order.
 function showFormError(root) {
+    // The page already placed these messages beside their fields, so only go to the first one.
+    const wrong = root.querySelector('[data-field-error]:not(:disabled)');
+    if (wrong && wrong.getClientRects().length) {
+        wrong.focus();
+        return true;
+    }
     const message = [...root.querySelectorAll('[role="alert"]')].find(node =>
         node.textContent.trim() && node.getClientRects().length && !node.closest('dialog:not([open])'));
     if (!message) return false;

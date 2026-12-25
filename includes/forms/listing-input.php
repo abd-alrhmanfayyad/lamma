@@ -4,14 +4,18 @@ require_once __DIR__ . '/../../classes/properties/MapLocation.php';
 require_once __DIR__ . '/../../classes/properties/JordanCity.php';
 require_once __DIR__ . '/../../classes/properties/UploadedPhoto.php';
 require_once __DIR__ . '/../../classes/AttemptLimit.php';
+require_once __DIR__ . '/../../classes/LanguageText.php';
 
 const LISTING_FIELDS = ['name' => 150, 'description' => 5000];
 const LISTING_TIMES = ['day_use' => ['12:00', '22:00'], 'overnight' => ['12:00', '10:00']];
 
 // Both forms pass only string fields. Keep the database names in the result.
 // $cities comes from JordanCity::choices(). $saved is the listing being edited, or null for a new one.
-function readListingPlace(array $form, array $categories, array $cities, ?array $saved, array &$errors): array
-{
+// $draft is an edit request that the host opened again.
+// A text in the wrong language uses its field as the key, such as $errors['name_ar']. All other errors are a plain list.
+function readListingPlace(
+    array $form, array $categories, array $cities, ?array $saved, array &$errors, ?array $draft = null
+): array {
     $place = [];
     foreach (LISTING_FIELDS as $field => $limit) {
         foreach (['ar', 'en'] as $language) {
@@ -23,6 +27,7 @@ function readListingPlace(array $form, array $categories, array $cities, ?array 
             $place[$key] = $value;
         }
     }
+    $errors += LanguageText::errors(array_keys(LISTING_FIELDS), $place, $saved, $draft);
 
     $city = $cities[$form['city'] ?? ''] ?? null;
     if ($city === null) {

@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/../classes/Site.php';
+require_once __DIR__ . '/../classes/LanguageText.php';
 
 // Keep the original HTTP status when a request ends before the layout is available.
 function showPageError(string $message): never
@@ -73,6 +74,35 @@ function pinMap(array $place): void
         <div class="map-tools"><?php mapSwitch(); ?></div>
     </div>
     <?php
+}
+
+// Prints the attributes of an Arabic or English text field, such as name_ar. assets/js/language-fields.js reads them.
+// $old holds the saved versions of the row, because an old text that did not change is allowed.
+function languageAttributes(string $key, array $errors, ?array ...$old): void
+{
+    global $lang;
+    $language = substr($key, -2);
+    $attributes = ['data-language' => $language, 'data-language-error' => $lang[LanguageText::ERRORS[$language]]];
+    $wrongOld = array_filter(LanguageText::oldTexts($key, ...$old), fn (string $text): bool => !LanguageText::fits($text, $language));
+    if ($wrongOld) {
+        $attributes['data-old-texts'] = json_encode(array_values($wrongOld), JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    }
+    if (isset($errors[$key])) {
+        // errors.js moves the focus to the first field with data-field-error.
+        $attributes += ['aria-invalid' => 'true', 'aria-describedby' => $key . '-error', 'data-field-error' => $key . '-error'];
+    }
+    foreach ($attributes as $name => $value) {
+        echo ' ' . $name . '="' . escapeHtml($value) . '"';
+    }
+}
+
+// The message under a field that languageAttributes() marked as wrong.
+function languageError(string $key, array $errors): void
+{
+    global $lang;
+    if (isset($errors[$key])) {
+        echo '<span class="field-error" id="' . $key . '-error" role="alert">' . escapeHtml($lang[$errors[$key]]) . '</span>';
+    }
 }
 
 // Treat missing fields and array inputs like name[] as empty strings.

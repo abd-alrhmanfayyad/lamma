@@ -20,6 +20,9 @@
  * @var Closure $hostAsset
  * @var array|null $owners Admin add page only: the hosts to choose from.
  * @var bool|null $hidePhotos Admin edit page only: photos are changed by the host.
+ * @var array|null $place The listing being edited, or null for a new one.
+ * @var array $published Edit request only: the published listing.
+ * @var array $snapshot Edit request only: the version that the form opened with.
  */
 
 if (!defined('LISTING_FIELDS')) {
@@ -28,6 +31,11 @@ if (!defined('LISTING_FIELDS')) {
 }
 
 $propertyEditForm = $propertyEditForm ?? false;
+$oldPlaces = $propertyEditForm ? [$published['place'], $snapshot['place'] ?? null] : [$place];
+// These errors have a field name as the key and are shown beside their fields. The box at the top shows the others.
+$textErrors = array_filter($errors, 'is_string', ARRAY_FILTER_USE_KEY);
+$errors = array_diff_key($errors, $textErrors);
+$photosLost = !empty($photos) && !$propertyEditForm;
 $coverPath = $editCoverPath ?? '../assets/images/chalet.jpg';
 $hasCover = false;
 if ($propertyEditForm) {
@@ -60,7 +68,7 @@ if ($propertyEditForm) {
         <?php endif; ?>
     <?php endif; ?>
 
-    <?php if ($errors): ?>
+    <?php if ($errors || ($textErrors && $photosLost)): ?>
         <div class="alert notice" role="alert" data-error-field="<?= count($errors) === 1 ? match ($errors[0]) {
             'bad_category' => 'category_id',
             'bad_capacity' => 'capacity',
@@ -73,7 +81,7 @@ if ($propertyEditForm) {
             <?php foreach (array_unique($errors) as $error): ?>
                 <div><?= escapeHtml($lang[$error] ?? $lang['save_failed']) ?></div>
             <?php endforeach; ?>
-            <?php if (!empty($photos) && !$propertyEditForm): ?>
+            <?php if ($photosLost): ?>
                 <div><?= $lang['reselect'] ?></div>
             <?php endif; ?>
             <?php if (!empty($editLocked)): ?>
@@ -135,14 +143,17 @@ if ($propertyEditForm) {
                     <div class="pair grid">
                         <?php foreach ([$locale, $locale === 'ar' ? 'en' : 'ar'] as $language): ?>
                             <?php $key = $field . '_' . $language; ?>
-                            <label class="g-col-2 g-col-sm-1"><?= $lang[$field] ?> <small><?= $lang[$language] ?></small>
-                                <?php if ($field === 'description'): ?>
-                                    <textarea class="form-control" name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" rows="4" required><?= escapeHtml($form[$key] ?? '') ?></textarea>
-                                <?php else: ?>
-                                    <input class="form-control" name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" required
-                                           value="<?= escapeHtml($form[$key] ?? '') ?>">
-                                <?php endif; ?>
-                            </label>
+                            <div class="g-col-2 g-col-sm-1">
+                                <label class="d-block"><?= $lang[$field] ?> <small><?= $lang[$language] ?></small>
+                                    <?php if ($field === 'description'): ?>
+                                        <textarea class="form-control" name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" rows="4" required<?php languageAttributes($key, $textErrors, ...$oldPlaces); ?>><?= escapeHtml($form[$key] ?? '') ?></textarea>
+                                    <?php else: ?>
+                                        <input class="form-control" name="<?= $key ?>" dir="auto" maxlength="<?= $limit ?>" required<?php languageAttributes($key, $textErrors, ...$oldPlaces); ?>
+                                               value="<?= escapeHtml($form[$key] ?? '') ?>">
+                                    <?php endif; ?>
+                                </label>
+                                <?php languageError($key, $textErrors); ?>
+                            </div>
                         <?php endforeach; ?>
                     </div>
                 <?php endforeach; ?>
@@ -244,6 +255,7 @@ if ($propertyEditForm) {
 </div>
 <?php if (empty($editLocked)): ?>
 <script src="<?= $hostAsset('assets/js/listing-form.js') ?>"></script>
+<script src="<?= $hostAsset('assets/js/language-fields.js') ?>"></script>
 <?php /* Deferred, because it needs Leaflet and map.js from the page head. */ ?>
 <script src="<?= $hostAsset('assets/js/location-picker.js') ?>" defer></script>
 <?php if ($propertyEditForm): ?>

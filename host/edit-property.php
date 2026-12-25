@@ -166,7 +166,7 @@ if (!$editLocked) {
         $selected = readListingIds('amenities', $amenities, 'bad_amenities', $errors);
         if (!$stageOnly) {
             $proposal = [
-                'place' => readListingPlace($form, $categories, $cities, $published['place'], $errors),
+                'place' => readListingPlace($form, $categories, $cities, $published['place'], $errors, $snapshot['place']),
                 'options' => readOptions($form, $errors, true),
                 'amenities' => array_values($selected),
             ];

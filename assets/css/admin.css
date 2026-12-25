@@ -155,6 +155,8 @@
 }
 .admin-form form { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
 .admin-form label { flex: 1 1 220px; min-width: 0; font-weight: 700; }
+/* One field per row, so every error sits under its own field. */
+.admin-form form:has(.field-error) { display: grid; }
 .admin-form .form-control, .admin-form .form-select {
     min-height: 44px;
     background: var(--surface);

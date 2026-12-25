@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/../LanguageText.php';
+
 class Category
 {
     public function __construct(private PDO $pdo)
@@ -48,7 +50,7 @@ class Category
 
     public function update(int $id, string $nameAr, string $nameEn): ?string
     {
-        return $this->validate($nameAr, $nameEn) ?? $this->save(
+        return $this->validate($nameAr, $nameEn, $id) ?? $this->save(
             'UPDATE categories SET name_ar = ?, name_en = ? WHERE id = ?',
             [$nameAr, $nameEn, $id]
         );
@@ -69,7 +71,13 @@ class Category
         return null;
     }
 
-    private function validate(string $nameAr, string $nameEn): ?string
+    // The names in the wrong language, as field => error. When editing, an old name that did not change is allowed.
+    public function languageErrors(string $nameAr, string $nameEn, int $id = 0): array
+    {
+        return LanguageText::errors(['name'], ['name_ar' => $nameAr, 'name_en' => $nameEn], $this->find($id));
+    }
+
+    private function validate(string $nameAr, string $nameEn, int $id = 0): ?string
     {
         foreach ([$nameAr, $nameEn] as $name) {
             if (!mb_check_encoding($name, 'UTF-8') || $name === '' || mb_strlen($name, 'UTF-8') > 80) {
@@ -77,7 +85,7 @@ class Category
             }
         }
 
-        return null;
+        return $this->languageErrors($nameAr, $nameEn, $id) ? 'category_wrong_language' : null;
     }
 
     private function save(string $sql, array $params): ?string

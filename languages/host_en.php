@@ -59,6 +59,8 @@ return [
     'from' => 'From',
     'currency' => 'JOD',
     'missing_text' => 'Complete the name and description in both languages.',
+    'text_not_arabic' => 'Use only Arabic letters in this field. For example, write "واي فاي" and not "WiFi".',
+    'text_not_english' => 'Use only English letters in this field. For example, write "WiFi" and not "واي فاي".',
     'bad_city' => 'Choose a city from the list.',
     'missing_pin' => 'Place your pin on the map before you submit.',
     'bad_category' => 'Choose a property type from the list.',
