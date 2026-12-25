@@ -58,7 +58,7 @@ if (!isset($booking)) {
                 <p data-hold-expired class="stay-status" role="status" hidden><?= $lang['booking_status_expired'] ?></p>
                 <a class="btn btn-booking stay-booking-submit stay-payment-link" data-hold-action href="payment.php?reservation=<?= (int) $summary['id'] ?>"><?= $lang['payment_continue'] ?></a>
             </div>
-            <script src="assets/js/payment.js" defer></script>
+            <script src="<?= $hostAsset('assets/js/payment.js') ?>" defer></script>
         <?php endif; ?>
         <?php if ($showReceipt): ?>
             <a class="stay-back" href="index.php"><?= $lang['home'] ?></a>

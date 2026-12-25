@@ -8,6 +8,8 @@ function showPageError(string $message): never
 {
     global $lang, $locale, $dir;
     $base = in_array(basename(dirname($_SERVER['SCRIPT_NAME'])), ['host', 'admin'], true) ? '../' : '';
+    // The same rule as in header.php: a changed file gets a new address.
+    $asset = static fn (string $path): string => $base . $path . '?v=' . filemtime(dirname(__DIR__) . '/' . $path);
     ?>
     <!doctype html>
     <html lang="<?= $locale ?>" dir="<?= $dir ?>">
@@ -15,10 +17,10 @@ function showPageError(string $message): never
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title><?= escapeHtml($lang['site_title']) ?></title>
-        <script src="<?= $base ?>assets/js/theme.js"></script>
-        <link rel="stylesheet" href="<?= $base ?>assets/css/style.css">
-        <link rel="stylesheet" href="<?= $base ?>assets/css/errors.css">
-        <script src="<?= $base ?>assets/js/errors.js" defer
+        <script src="<?= $asset('assets/js/theme.js') ?>"></script>
+        <link rel="stylesheet" href="<?= $asset('assets/css/style.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/errors.css') ?>">
+        <script src="<?= $asset('assets/js/errors.js') ?>" defer
                 data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
     </head>
     <body>

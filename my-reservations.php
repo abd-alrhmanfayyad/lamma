@@ -220,6 +220,6 @@ require __DIR__ . '/includes/layout/header.php';
         </nav>
     <?php endif; ?>
 </main>
-<script src="assets/js/payment.js" defer></script>
+<script src="<?= $hostAsset('assets/js/payment.js') ?>" defer></script>
 </body>
 </html>

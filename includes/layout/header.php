@@ -124,7 +124,7 @@ function icon(string $name): void
         <script src="<?= $hostAsset('assets/js/map.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($photos)): ?>
-        <link rel="stylesheet" href="<?= $base ?>assets/css/photo-viewer.css">
+        <link rel="stylesheet" href="<?= $hostAsset('assets/css/photo-viewer.css') ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="<?= $hostAsset('assets/css/errors.css') ?>">
     <link rel="stylesheet" href="<?= $hostAsset('assets/css/header.css') ?>">

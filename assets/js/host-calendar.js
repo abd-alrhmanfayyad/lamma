@@ -204,7 +204,7 @@ if (monthly) {
         blocks.filter((block) => overlaps(block, selection)).forEach((block) => {
             const article = node('div');
             article.className = 'monthly-block';
-            const range = node('bdi', block.start.slice(0, 16) + ' ? ' + block.end.slice(0, 16));
+            const range = node('bdi', block.start.slice(0, 16) + ' – ' + block.end.slice(0, 16));
             article.append(node('p', data.labels.blocked), range);
             if (block.reason) article.append(node('p', block.reason));
             if (block.id && block.end > data.now && container.dataset.canEdit === '1') {
@@ -253,7 +253,7 @@ if (monthly) {
                 marker.dataset.status = slotStatus(slot, blocks);
                 description.push(data.types[marker.dataset.marker] + ' ' + data.labels[marker.dataset.status]);
             });
-            cell.setAttribute('aria-label', description.join(' ? '));
+            cell.setAttribute('aria-label', description.join(' · '));
         });
         const day = monthly.dataset.day;
         monthly.querySelectorAll('[data-slot-label]').forEach((status) => {
@@ -277,7 +277,7 @@ if (monthly) {
         const draft = monthly.querySelector('[data-monthly-draft]');
         if (draft) {
             draft.hidden = drafts.length === 0;
-            draft.textContent = drafts.length + ' ? ' + data.labels.draft;
+            draft.textContent = drafts.length + ' · ' + data.labels.draft;
             monthly.querySelector('[data-monthly-save]').disabled = drafts.length === 0;
             monthly.querySelector('[data-monthly-undo]').hidden = drafts.length === 0;
         }
