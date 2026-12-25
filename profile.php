@@ -162,6 +162,6 @@ require __DIR__ . '/includes/layout/header.php';
         <?php endif; ?>
     </div>
 </main>
-<script src="<?= $hostAsset('assets/js/profile.js') ?>" defer></script>
+<script src="<?= $asset('assets/js/profile.js') ?>" defer></script>
 </body>
 </html>

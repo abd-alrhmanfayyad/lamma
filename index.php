@@ -232,7 +232,7 @@ require __DIR__ . '/includes/layout/header.php';
             <p class="empty"><?= $isFiltered ? $lang['no_match'] : $lang['no_properties'] ?></p>
         <?php endif; ?>
         <?php require __DIR__ . '/includes/properties/stay-cards.php'; ?>
-        <?php require __DIR__ . '/includes/properties/property-pages.php'; ?>
+        <?php require __DIR__ . '/includes/layout/page-links.php'; ?>
     </section>
 </main>
 <script src="assets/js/home.js?v=<?= filemtime(__DIR__ . '/assets/js/home.js') ?>" defer></script>

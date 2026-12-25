@@ -144,7 +144,7 @@ $showPicker = static function (?string $lastCity) use ($cities): string {
     $locale = 'en';
     $editing = false;
     $form = $errors = [];
-    $hostAsset = static fn (string $path): string => $path;
+    $asset = static fn (string $path): string => $path;
     ob_start();
     require __DIR__ . '/../includes/forms/location-picker.php';
     $lang = $before;

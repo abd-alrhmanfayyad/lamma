@@ -7,7 +7,7 @@
 $hostDestination = 'host-calendar';
 $hostSection = 'calendar.php';
 require_once __DIR__ . '/../includes/setup/host.php';
-require_once __DIR__ . '/../includes/reservations/host-setup.php';
+require_once __DIR__ . '/../includes/setup/host-panel.php';
 require_once __DIR__ . '/../classes/reservations/HostCalendar.php';
 require_once __DIR__ . '/../classes/reservations/HostCalendarActions.php';
 
@@ -110,7 +110,7 @@ if (!$review || $review['scope'] !== $scope || $review['expires'] < time() || !$
     $review = null;
 }
 if ($manualFragment) {
-    require __DIR__ . '/../includes/reservations/host-calendar-actions.php';
+    require __DIR__ . '/../includes/reservations/host-manual-booking.php';
     exit;
 }
 $selectionStart = Property::bookingDate($day);

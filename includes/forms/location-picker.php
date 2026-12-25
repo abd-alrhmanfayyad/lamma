@@ -7,7 +7,7 @@
  * @var array $cities The choices from JordanCity.
  * @var array $errors
  * @var string|null $lastCity Host add page only: the city of the host's newest listing.
- * @var Closure $hostAsset
+ * @var Closure $asset
  */
 
 if (!defined('LISTING_FIELDS')) {
@@ -20,7 +20,7 @@ $hasPin = ($form['latitude'] ?? '') !== '';
 ?>
 <section class="location-picker" data-jordan="<?= escapeHtml(json_encode(MapLocation::JORDAN)) ?>"
          data-pin="<?= escapeHtml($lang['map_location']) ?>"
-         data-pin-image="<?= $hostAsset('assets/images/map-pin.svg') ?>"
+         data-pin-image="<?= $asset('assets/images/map-pin.svg') ?>"
          data-pin-required="<?= $editing ? '' : '1' ?>"
          data-pin-missing="<?= escapeHtml($lang['missing_pin']) ?>"
          data-set="<?= escapeHtml($lang['location_set']) ?>"

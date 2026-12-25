@@ -77,7 +77,7 @@ $notice = $_SESSION['admin_calendar_notice'] ?? null;
 unset($_SESSION['admin_calendar_notice']);
 $closures = $property ? $calendar->closures($propertyId, $clock) : [];
 $today = $clock->format('Y-m-d');
-$adminEditsPage = true;
+$adminPage = true;
 $filters = $property ? ['property' => $propertyId] + $listFilters : $listFilters;
 $pageTitle = $lang['admin_calendar_title'];
 require __DIR__ . '/../includes/layout/header.php';
@@ -128,7 +128,7 @@ require __DIR__ . '/../includes/layout/header.php';
                 <?php endforeach; ?>
             </ul>
             <?php $pagesFile = 'calendar.php'; ?>
-            <?php require __DIR__ . '/../includes/properties/property-pages.php'; ?>
+            <?php require __DIR__ . '/../includes/layout/page-links.php'; ?>
         </div>
     <?php else: ?>
         <a class="back d-inline-flex align-items-center gap-2" href="calendar.php?<?= escapeHtml(http_build_query($listFilters + ['lang' => $locale])) ?>">

@@ -7,7 +7,7 @@
 $hostDestination = 'host-earnings';
 $hostSection = 'earnings.php';
 require_once __DIR__ . '/../includes/setup/host.php';
-require_once __DIR__ . '/../includes/reservations/host-setup.php';
+require_once __DIR__ . '/../includes/setup/host-panel.php';
 
 $places = array_column($host->getByOwner($ownerId), null, 'id');
 $propertyInput = $_GET['property'] ?? '';

@@ -44,7 +44,7 @@ $place = $details['place'];
 $photos = $details['photos'];
 $galleryClass = 'review-photos';
 $filters = ['id' => $id];
-$adminEditsPage = true;
+$adminPage = true;
 $usesMap = $place['latitude'] !== null;
 $pageTitle = $lang['open_review'];
 require __DIR__ . '/../includes/layout/header.php';

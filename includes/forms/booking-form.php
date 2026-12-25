@@ -14,7 +14,7 @@
  * @var string $lastDate
  * @var string $dir
  * @var array|null $user
- * @var Closure $hostAsset
+ * @var Closure $asset
  */
 
 if (!isset($booking)) {
@@ -58,7 +58,7 @@ if (!isset($booking)) {
                 <p data-hold-expired class="stay-status" role="status" hidden><?= $lang['booking_status_expired'] ?></p>
                 <a class="btn btn-booking stay-booking-submit stay-payment-link" data-hold-action href="payment.php?reservation=<?= (int) $summary['id'] ?>"><?= $lang['payment_continue'] ?></a>
             </div>
-            <script src="<?= $hostAsset('assets/js/payment.js') ?>" defer></script>
+            <script src="<?= $asset('assets/js/payment.js') ?>" defer></script>
         <?php endif; ?>
         <?php if ($showReceipt): ?>
             <a class="stay-back" href="index.php"><?= $lang['home'] ?></a>
@@ -165,7 +165,7 @@ if (!isset($booking)) {
                 </dl>
                 <button class="btn btn-booking stay-booking-submit" type="submit"><?= $lang[$user ? ($quoteReview ? 'booking_quote_confirm' : 'booking_submit') : 'booking_login'] ?></button>
             </form>
-            <script src="<?= $hostAsset('assets/js/booking.js') ?>" defer></script>
+            <script src="<?= $asset('assets/js/booking.js') ?>" defer></script>
         <?php endif; ?>
     <?php endif; ?>
 </aside>

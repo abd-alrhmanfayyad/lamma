@@ -88,7 +88,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $hidePhotos = $editing;
 $filters = $editing ? ['id' => $id] : [];
 $editBackUrl = 'property-list.php?lang=' . $locale;
-$adminEditsPage = true;
+$adminPage = true;
 $usesMap = true;
 $pageTitle = $editing ? $lang['edit_listing'] : $lang['admin_property_add'];
 require __DIR__ . '/../includes/layout/header.php';

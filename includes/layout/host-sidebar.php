@@ -5,7 +5,7 @@
  * @var bool $fromCalendar
  * @var array $lang
  * @var string $locale
- * @var Closure $hostAsset
+ * @var Closure $asset
  */
 
 $hostLinks = [
@@ -49,4 +49,4 @@ $hostNavSection = match ($hostSection) {
             </nav>
         </details>
     </aside>
-    <script src="<?= $hostAsset('assets/js/host-navigation.js') ?>" defer></script>
+    <script src="<?= $asset('assets/js/host-navigation.js') ?>" defer></script>

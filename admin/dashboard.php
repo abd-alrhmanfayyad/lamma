@@ -27,7 +27,7 @@ $barSize = static fn (float $value, float $largest): string =>
 $bestMonth = (float) max($months);
 $mostBooked = (float) ($topProperties[0]['bookings'] ?? 0);
 
-$adminEditsPage = true;
+$adminPage = true;
 $metricCards = true;
 $pageTitle = $lang['admin_stat_title'];
 require __DIR__ . '/../includes/layout/header.php';

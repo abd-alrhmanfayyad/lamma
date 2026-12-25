@@ -65,7 +65,7 @@ $isGoodNews = in_array($notice, ['user_role_saved', 'user_blocked', 'user_unbloc
 $rows = $adminUsers->getPage($search, $page, $clock);
 $waiting = $checkouts->blockedWaiting();
 $roles = ['admin', 'user'];
-$adminEditsPage = true;
+$adminPage = true;
 $pageTitle = $lang['admin_user_title'];
 require __DIR__ . '/../includes/layout/header.php';
 ?>
@@ -195,7 +195,7 @@ require __DIR__ . '/../includes/layout/header.php';
         <?php
         $pagesFile = 'users.php';
         $pagesLabel = $lang['admin_user_pages'];
-        require __DIR__ . '/../includes/properties/property-pages.php';
+        require __DIR__ . '/../includes/layout/page-links.php';
         ?>
     </div>
 </main>

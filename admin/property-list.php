@@ -23,7 +23,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $notice = $_SESSION['admin_property_notice'] ?? null;
 unset($_SESSION['admin_property_notice']);
 $rows = $properties->getAll();
-$adminEditsPage = true;
+$adminPage = true;
 $pageTitle = $lang['admin_property_title'];
 require __DIR__ . '/../includes/layout/header.php';
 ?>

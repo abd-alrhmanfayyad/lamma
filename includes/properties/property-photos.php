@@ -1,7 +1,7 @@
 <?php
 /**
  * @var string $base
- * @var Closure $hostAsset
+ * @var Closure $asset
  * @var array $lang
  * @var string $dir
  */
@@ -37,4 +37,4 @@ if (empty($photos)) { return; } ?>
         </button>
     </div>
 </dialog>
-<script src="<?= $hostAsset('assets/js/photo-viewer.js') ?>" defer></script>
+<script src="<?= $asset('assets/js/photo-viewer.js') ?>" defer></script>

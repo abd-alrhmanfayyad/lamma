@@ -54,7 +54,7 @@ $saved = $categories->find($id);
 $notice = $_SESSION['category_notice'] ?? null;
 unset($_SESSION['category_notice']);
 $rows = $categories->getAllWithUsage();
-$adminEditsPage = true;
+$adminPage = true;
 $filters = $id ? ['edit' => $id] : [];
 $pageTitle = $lang['category_title'];
 require __DIR__ . '/../includes/layout/header.php';
@@ -130,6 +130,6 @@ require __DIR__ . '/../includes/layout/header.php';
         </table>
     </div>
 </main>
-<script src="<?= $hostAsset('assets/js/language-fields.js') ?>"></script>
+<script src="<?= $asset('assets/js/language-fields.js') ?>"></script>
 </body>
 </html>

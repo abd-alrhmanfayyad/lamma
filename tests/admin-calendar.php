@@ -186,7 +186,7 @@ $showPages = static function (array $filters, array $results): string {
     $pageCount = $results['page_count'];
     $pagesFile = 'calendar.php';
     ob_start();
-    require __DIR__ . '/../includes/properties/property-pages.php';
+    require __DIR__ . '/../includes/layout/page-links.php';
     return ob_get_clean();
 };
 check(str_contains($showPages(['search' => 'نزل & #1'], $first), 'href="calendar.php?'

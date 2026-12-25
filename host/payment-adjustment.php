@@ -7,7 +7,7 @@
 $hostDestination = 'host-payment-adjustment';
 $hostSection = 'payment-adjustment.php';
 require_once __DIR__ . '/../includes/setup/host.php';
-require_once __DIR__ . '/../includes/reservations/host-setup.php';
+require_once __DIR__ . '/../includes/setup/host-panel.php';
 
 $id = filter_input(INPUT_GET, 'reservation', FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
 $type = $_GET['type'] ?? '';

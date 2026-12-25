@@ -56,7 +56,7 @@ unset($_SESSION['admin_booking_notice']);
 $pageCount = max(1, (int) ceil($bookings->count($filter, $clock, $guestId, $hostId) / AdminReservation::PAGE_SIZE));
 $page = min($page, $pageCount);
 $rows = $bookings->getPage($filter, $clock, $page, $guestId, $hostId);
-$adminEditsPage = true;
+$adminPage = true;
 $filters = $personFilters + ['filter' => $filter, 'page' => $page];
 $pageTitle = $person ? sprintf($lang[$asHost ? 'admin_booking_on_places' : 'admin_booking_of'], $person['name']) : $lang['admin_booking_title'];
 require __DIR__ . '/../includes/layout/header.php';

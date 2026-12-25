@@ -56,7 +56,7 @@ $otherLocale = $locale === 'ar' ? 'en' : 'ar';
 $languageLink['lang'] = $otherLocale;
 $authSuffix = '?' . http_build_query(['lang' => $locale] + ($authQuery ?? []));
 // Changing a file gives it a new URL so browsers pick up the update.
-$hostAsset = static fn (string $path): string => $base . $path . '?v=' . filemtime(dirname(__DIR__, 2) . '/' . $path);
+$asset = static fn (string $path): string => $base . $path . '?v=' . filemtime(dirname(__DIR__, 2) . '/' . $path);
 if ($currentUser && !isset($notificationText)) {
     $notificationText = require __DIR__ . "/../../languages/notifications_$locale.php";
 }
@@ -74,64 +74,64 @@ function icon(string $name): void
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= escapeHtml($pageTitle) ?> | <?= $lang['site_title'] ?></title>
     <link rel="icon" href="<?= $base ?>assets/images/lamma.svg">
-    <script src="<?= $hostAsset('assets/js/theme.js') ?>"></script>
-    <link rel="stylesheet" href="<?= $hostAsset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
-    <link rel="stylesheet" href="<?= $hostAsset('assets/css/style.css') ?>">
-    <link rel="stylesheet" href="<?= $hostAsset("assets/css/$style.css") ?>">
+    <script src="<?= $asset('assets/js/theme.js') ?>"></script>
+    <link rel="stylesheet" href="<?= $asset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
+    <link rel="stylesheet" href="<?= $asset('assets/css/style.css') ?>">
+    <link rel="stylesheet" href="<?= $asset("assets/css/$style.css") ?>">
     <?php if (isset($lang['rv_title'])): ?>
         <?php require_once __DIR__ . '/../reviews/review-display.php'; ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/reviews.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/reviews.css') ?>">
         <?php if ($style !== 'home'): ?>
-            <script src="<?= $hostAsset('assets/js/reviews.js') ?>" defer></script>
+            <script src="<?= $asset('assets/js/reviews.js') ?>" defer></script>
         <?php endif; ?>
     <?php endif; ?>
-    <script src="<?= $hostAsset('assets/js/errors.js') ?>" defer
+    <script src="<?= $asset('assets/js/errors.js') ?>" defer
             data-validation="<?= escapeHtml(json_encode($lang['validation'], JSON_UNESCAPED_UNICODE)) ?>"></script>
     <?php if (isset($favoritePage)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/favorites.css') ?>">
-        <script src="<?= $hostAsset('assets/js/favorites.js') ?>" defer></script>
+        <link rel="stylesheet" href="<?= $asset('assets/css/favorites.css') ?>">
+        <script src="<?= $asset('assets/js/favorites.js') ?>" defer></script>
     <?php endif; ?>
     <?php if ($hostPanel || !empty($metricCards)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/dashboard.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/dashboard.css') ?>">
     <?php endif; ?>
     <?php if ($hostPanel): ?>
-        <script src="<?= $hostAsset('assets/js/number-step.js') ?>" defer></script>
+        <script src="<?= $asset('assets/js/number-step.js') ?>" defer></script>
     <?php endif; ?>
-    <?php if (!empty($adminEditsPage)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/admin.css') ?>">
+    <?php if (!empty($adminPage)): ?>
+        <link rel="stylesheet" href="<?= $asset('assets/css/admin.css') ?>">
     <?php elseif (!empty($propertyEditForm)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/property-edit.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/property-edit.css') ?>">
     <?php elseif (!empty($editReady)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/property-requests.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/property-requests.css') ?>">
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'cancellation.php', 'payment-adjustment.php'], true)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/host-payment.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/host-payment.css') ?>">
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php', 'dashboard.php', 'payment.php', 'payment-adjustment.php'], true)): ?>
-        <script src="<?= $hostAsset('assets/js/host-payment.js') ?>" defer></script>
+        <script src="<?= $asset('assets/js/host-payment.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['calendar.php', 'reservations.php'], true)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/host-calendar.css') ?>">
-        <script src="<?= $hostAsset('assets/js/host-calendar.js') ?>" defer></script>
+        <link rel="stylesheet" href="<?= $asset('assets/css/host-calendar.css') ?>">
+        <script src="<?= $asset('assets/js/host-calendar.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (in_array($hostSection ?? '', ['my-properties.php', 'reservations.php', 'earnings.php'], true)): ?>
-        <script src="<?= $hostAsset('assets/js/host-filters.js') ?>" defer></script>
+        <script src="<?= $asset('assets/js/host-filters.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($usesMap)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/vendor/leaflet/leaflet.css') ?>">
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/map.css') ?>">
-        <script src="<?= $hostAsset('assets/vendor/leaflet/leaflet.js') ?>" defer></script>
-        <script src="<?= $hostAsset('assets/js/map.js') ?>" defer></script>
+        <link rel="stylesheet" href="<?= $asset('assets/vendor/leaflet/leaflet.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/map.css') ?>">
+        <script src="<?= $asset('assets/vendor/leaflet/leaflet.js') ?>" defer></script>
+        <script src="<?= $asset('assets/js/map.js') ?>" defer></script>
     <?php endif; ?>
     <?php if (!empty($photos)): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/photo-viewer.css') ?>">
+        <link rel="stylesheet" href="<?= $asset('assets/css/photo-viewer.css') ?>">
     <?php endif; ?>
-    <link rel="stylesheet" href="<?= $hostAsset('assets/css/errors.css') ?>">
-    <link rel="stylesheet" href="<?= $hostAsset('assets/css/header.css') ?>">
-    <script src="<?= $hostAsset('assets/js/header.js') ?>" defer></script>
+    <link rel="stylesheet" href="<?= $asset('assets/css/errors.css') ?>">
+    <link rel="stylesheet" href="<?= $asset('assets/css/header.css') ?>">
+    <script src="<?= $asset('assets/js/header.js') ?>" defer></script>
     <?php if ($currentUser): ?>
-        <link rel="stylesheet" href="<?= $hostAsset('assets/css/notifications.css') ?>">
-        <script src="<?= $hostAsset('assets/js/notifications.js') ?>" defer></script>
+        <link rel="stylesheet" href="<?= $asset('assets/css/notifications.css') ?>">
+        <script src="<?= $asset('assets/js/notifications.js') ?>" defer></script>
     <?php endif; ?>
 </head>
 <body>

@@ -119,7 +119,7 @@ $beforeLabel = $lang[$baseline !== null ? 'admin_edit_current' : 'admin_edit_at_
 $afterLabel = $lang['admin_edit_proposed'];
 $allowDecision = $status === 'pending' && $baseMatches && !$baseChanged;
 $filters = ['id' => $requestId];
-$adminEditsPage = true;
+$adminPage = true;
 $usesMap = true;
 $pageTitle = $lang['admin_open_edit'];
 require __DIR__ . '/../includes/layout/header.php';

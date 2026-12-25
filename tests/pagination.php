@@ -18,7 +18,7 @@ $showLinks = static function (array $results, array $filters, string $locale): s
     $page = $results['page'];
     $pageCount = $results['page_count'];
     ob_start();
-    require __DIR__ . '/../includes/properties/property-pages.php';
+    require __DIR__ . '/../includes/layout/page-links.php';
     return ob_get_clean();
 };
 // Returns the parameters of each link, and checks that the link goes to the results.

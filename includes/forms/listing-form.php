@@ -17,7 +17,7 @@
  * @var array $cities The choices from JordanCity.
  * @var array $selected
  * @var int|false|null $requestId
- * @var Closure $hostAsset
+ * @var Closure $asset
  * @var array|null $owners Admin add page only: the hosts to choose from.
  * @var bool|null $hidePhotos Admin edit page only: photos are changed by the host.
  * @var array|null $place The listing being edited, or null for a new one.
@@ -254,12 +254,12 @@ if ($propertyEditForm) {
 </main>
 </div>
 <?php if (empty($editLocked)): ?>
-<script src="<?= $hostAsset('assets/js/listing-form.js') ?>"></script>
-<script src="<?= $hostAsset('assets/js/language-fields.js') ?>"></script>
+<script src="<?= $asset('assets/js/listing-form.js') ?>"></script>
+<script src="<?= $asset('assets/js/language-fields.js') ?>"></script>
 <?php /* Deferred, because it needs Leaflet and map.js from the page head. */ ?>
-<script src="<?= $hostAsset('assets/js/location-picker.js') ?>" defer></script>
+<script src="<?= $asset('assets/js/location-picker.js') ?>" defer></script>
 <?php if ($propertyEditForm): ?>
-    <script src="<?= $hostAsset('assets/js/property-edit.js') ?>"></script>
+    <script src="<?= $asset('assets/js/property-edit.js') ?>"></script>
 <?php endif; ?>
 <?php endif; ?>
 </body>

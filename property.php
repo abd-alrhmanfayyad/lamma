@@ -234,7 +234,7 @@ require __DIR__ . '/includes/layout/header.php';
                             <small><?= $lang['weather_source'] ?> <a href="https://open-meteo.com/" dir="ltr" target="_blank" rel="noopener noreferrer">Open-Meteo</a></small>
                         </div>
                     </section>
-                    <script src="<?= $hostAsset('assets/js/weather.js') ?>" defer></script>
+                    <script src="<?= $asset('assets/js/weather.js') ?>" defer></script>
                 <?php endif; ?>
                 <?php require __DIR__ . '/includes/reviews/property-reviews.php'; ?>
             </div>

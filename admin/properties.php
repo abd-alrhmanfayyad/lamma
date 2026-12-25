@@ -11,7 +11,7 @@ $showEdits = $editReady && ($_GET['tab'] ?? null) === 'edits';
 $noticeKey = $showEdits ? 'edit_review_notice' : 'listing_review_notice';
 $notice = $_SESSION[$noticeKey] ?? null;
 unset($_SESSION[$noticeKey]);
-$adminEditsPage = true;
+$adminPage = true;
 $filters = $showEdits ? ['tab' => 'edits'] : [];
 $pageTitle = $lang['review_listings'];
 require __DIR__ . '/../includes/layout/header.php';
