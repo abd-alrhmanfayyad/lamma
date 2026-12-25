@@ -3,6 +3,7 @@
 require_once __DIR__ . '/Reservation.php';
 require_once __DIR__ . '/ReservationProperty.php';
 require_once __DIR__ . '/../payments/PaymentLedger.php';
+require_once __DIR__ . '/../notifications/NotificationWriter.php';
 
 class GuestReservation
 {
@@ -165,8 +166,21 @@ class GuestReservation
              WHERE id = ? AND user_id = ? AND " . Reservation::CANCELLABLE_SQL
         );
         $now = $clock->format('Y-m-d H:i:s');
-        $stmt->execute([$now, $userId, $id, $userId, $now, $now]);
-        return $stmt->rowCount() === 1;
+        // One transaction, so the host is never told about a cancellation that was not saved.
+        $this->pdo->beginTransaction();
+        try {
+            $stmt->execute([$now, $userId, $id, $userId, $now, $now]);
+            if ($stmt->rowCount() !== 1) {
+                return false;
+            }
+            (new NotificationWriter($this->pdo))->guestChangedBooking('booking_guest_cancelled', $id, (string) $id);
+            $this->pdo->commit();
+            return true;
+        } finally {
+            if ($this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
+        }
     }
 
     // Returns null when the reservation was moved, otherwise a language key.
@@ -228,6 +242,9 @@ class GuestReservation
             return 'reservation_date_unavailable';
         }
         $this->saveDates($id, $period);
+        // A guest can move one booking many times, so the random part makes every move a new notification.
+        (new NotificationWriter($this->pdo))->guestChangedBooking('booking_guest_moved', $id,
+            $id . ':' . bin2hex(random_bytes(8)));
         return null;
     }
 

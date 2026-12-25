@@ -45,9 +45,6 @@ try {
         require __DIR__ . '/profile.php';
     })($server);
     (static function (PDO $pdo): void {
-        require __DIR__ . '/guest-cancel.php';
-    })($server);
-    (static function (PDO $pdo): void {
         require __DIR__ . '/featured.php';
     })($server);
     (static function (PDO $pdo): void {
@@ -61,6 +58,9 @@ try {
     })($server);
     (static function (PDO $pdo): void {
         require __DIR__ . '/admin-properties.php';
+    })($server);
+    (static function (PDO $pdo): void {
+        require __DIR__ . '/guest-cancel.php';
     })($server);
     (static function (PDO $pdo): void {
         require __DIR__ . '/change-date.php';

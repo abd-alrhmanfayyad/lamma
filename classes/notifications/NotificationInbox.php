@@ -3,7 +3,8 @@
 class NotificationInbox
 {
     public const GROUPS = [
-        'bookings' => ['booking_confirmed', 'booking_received', 'booking_cancelled'],
+        'bookings' => ['booking_confirmed', 'booking_received', 'booking_cancelled',
+            'booking_guest_cancelled', 'booking_guest_moved'],
         'payments' => ['payment_recorded', 'payment_adjusted'],
         'properties' => ['listing_submitted', 'listing_resubmitted', 'listing_approved', 'listing_rejected',
             'edit_submitted', 'edit_revised', 'edit_approved', 'edit_rejected'],
@@ -130,7 +131,8 @@ class NotificationInbox
     {
         return "LEFT JOIN properties p ON p.id = n.property_id
                 LEFT JOIN booking_options bo ON bo.property_id = p.id AND n.type IN (
-                    'booking_confirmed', 'booking_received', 'booking_cancelled', 'payment_recorded', 'payment_adjusted')
+                    'booking_confirmed', 'booking_received', 'booking_cancelled', 'booking_guest_cancelled',
+                    'booking_guest_moved', 'payment_recorded', 'payment_adjusted')
                     AND bo.id = (SELECT src.booking_option_id FROM reservations src WHERE src.id = n.subject_id)
                 LEFT JOIN reservations r ON r.id = n.subject_id AND r.booking_option_id = bo.id
                 LEFT JOIN property_edit_requests e ON e.id = n.subject_id AND e.property_id = p.id
@@ -156,7 +158,8 @@ class NotificationInbox
         return match ($row['type']) {
             'booking_confirmed', 'booking_cancelled', 'payment_recorded', 'payment_adjusted' => $guest
                 ? "payment.php?reservation=$bookingId&lang=$locale" : null,
-            'booking_received' => $owned && $bookingId ? "host/reservations.php?reservation=$bookingId&lang=$locale" : null,
+            'booking_received', 'booking_guest_cancelled', 'booking_guest_moved' => $owned && $bookingId
+                ? "host/reservations.php?reservation=$bookingId&lang=$locale" : null,
             'listing_submitted', 'listing_resubmitted' => $this->admin && $row['approval_status'] === 'pending'
                 ? "admin/review-property.php?id=$propertyId&lang=$locale" : null,
             'listing_approved', 'listing_rejected' => $owned ? "host/my-properties.php?lang=$locale#property-$propertyId" : null,

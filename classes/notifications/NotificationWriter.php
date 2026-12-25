@@ -24,6 +24,19 @@ class NotificationWriter
         $this->add($type, (string) $eventId, $propertyId, $reservationId, (int) $guest->fetchColumn());
     }
 
+    // Tells the host. $eventId must be new for every change, because the inbox keeps each event only once.
+    public function guestChangedBooking(string $type, int $reservationId, string $eventId): void
+    {
+        $stmt = $this->pdo->prepare('SELECT r.user_id, p.id AS property_id, p.owner_id FROM reservations r
+            JOIN booking_options o ON o.id = r.booking_option_id
+            JOIN properties p ON p.id = o.property_id WHERE r.id = ?');
+        $stmt->execute([$reservationId]);
+        $booking = $stmt->fetch(PDO::FETCH_ASSOC);
+        if ($booking['owner_id'] !== $booking['user_id']) {
+            $this->add($type, $eventId, (int) $booking['property_id'], $reservationId, (int) $booking['owner_id']);
+        }
+    }
+
     public function forAdmins(string $type, string $event, int $propertyId, ?int $requestId = null): void
     {
         $this->write(

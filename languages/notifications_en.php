@@ -42,6 +42,8 @@ return [
         'booking_confirmed' => 'Your booking is confirmed',
         'booking_received' => 'A new booking is confirmed',
         'booking_cancelled' => 'Your booking was cancelled',
+        'booking_guest_cancelled' => 'A guest cancelled their booking',
+        'booking_guest_moved' => 'A guest changed the date of their booking',
         'payment_recorded' => 'The host recorded a payment',
         'payment_adjusted' => 'The host updated your payment history',
         'listing_submitted' => 'A new listing is awaiting review',
