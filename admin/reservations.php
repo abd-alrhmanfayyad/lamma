@@ -146,7 +146,6 @@ require __DIR__ . '/../includes/layout/header.php';
     <?php
     $pagesFile = 'reservations.php';
     $pagesLabel = $lang['reservation_pages'];
-    $pagesClass = 'admin-pages align-items-center gap-2';
     require __DIR__ . '/../includes/layout/page-links.php';
     ?>
 </main>

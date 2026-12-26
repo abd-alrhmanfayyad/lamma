@@ -50,6 +50,8 @@ $results = Property::pageOf($property->getVisible($categoryId, $filters), $_GET[
 $properties = $results['places'];
 $page = $results['page'];
 $pageCount = $results['page_count'];
+$previousPhotos = $results['previous_photos'];
+$nextPhotos = $results['next_photos'];
 // The forms leave out the page number, so a new search, category or sort starts at page 1.
 $formFilters = $filters;
 if ($page > 1) {

@@ -82,7 +82,6 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
     if (!$selected) {
         $pagesFile = 'reservations.php';
         $pagesLabel = $lang['reservation_pages'];
-        $pagesClass = 'host-pages justify-content-center align-items-end';
         require __DIR__ . '/../includes/layout/page-links.php';
     }
     ?>

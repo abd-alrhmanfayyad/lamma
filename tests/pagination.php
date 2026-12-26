@@ -17,24 +17,26 @@ $showLinks = static function (array $results, array $filters, string $locale): s
     $dir = $locale === 'ar' ? 'rtl' : 'ltr';
     $page = $results['page'];
     $pageCount = $results['page_count'];
+    $previousPhotos = $results['previous_photos'];
+    $nextPhotos = $results['next_photos'];
     ob_start();
     require __DIR__ . '/../includes/layout/page-links.php';
     return ob_get_clean();
 };
 // Prints the page links of a reservation list. The host lists do not know the page count.
-$showListLinks = static function (int $page, bool $hasNext, ?int $pageCount = null): string {
-    $lang = array_merge(require __DIR__ . '/../languages/en.php', require __DIR__ . '/../languages/reservations_en.php');
-    [$locale, $dir] = ['en', 'ltr'];
+$showListLinks = static function (int $page, bool $hasNext, ?int $pageCount = null, string $pagesFile = 'reservations.php',
+    string $locale = 'en'): string {
+    $lang = array_merge(require __DIR__ . "/../languages/$locale.php", require __DIR__ . "/../languages/reservations_$locale.php");
+    $dir = $locale === 'ar' ? 'rtl' : 'ltr';
     $filters = ['filter' => 'all', 'page' => $page];
-    [$pagesFile, $pagesLabel, $pagesClass] = ['reservations.php', 'Booking pages', 'host-pages'];
+    $pagesLabel = 'Booking pages';
     ob_start();
     require __DIR__ . '/../includes/layout/page-links.php';
     return ob_get_clean();
 };
-$arrow = static function (string $name): string {
-    ob_start();
-    icon($name);
-    return ob_get_clean();
+$pageText = static function (string $html): string {
+    preg_match('/aria-current="page">(.*?)<\/span>/s', $html, $match);
+    return trim(preg_replace('/\s+/', ' ', strip_tags($match[1])));
 };
 // Returns the parameters of each link, and checks that the link goes to the results.
 $linkQueries = static function (string $html): array {
@@ -85,19 +87,48 @@ try {
     check($pageNumber('3') === 3 && $pageNumber('4') === 3 && $pageNumber('99999999999999999999') === 3,
         'a page after the last one shows the last page');
     $none = Property::pageOf([], '5');
-    check($none === ['places' => [], 'page' => 1, 'page_count' => 1], 'an empty list has one empty page');
+    check($none['places'] === [] && $none['page'] === 1 && $none['page_count'] === 1
+        && $none['previous_photos'] === [] && $none['next_photos'] === [], 'an empty list has one empty page');
+
+    // Give each place a distinct cover in its current sort order.
+    foreach (array_keys($places) as $i) {
+        $places[$i]['image_path'] = "cover-$i.jpg";
+    }
+    $first = Property::pageOf($places, '1');
+    $second = Property::pageOf($places, '2');
+    $last = Property::pageOf($places, '3');
+    check($first['previous_photos'] === [] && $first['next_photos'] === ['cover-12.jpg', 'cover-13.jpg'],
+        'the first page previews the start of page two');
+    check($second['previous_photos'] === ['cover-0.jpg', 'cover-1.jpg']
+        && $second['next_photos'] === ['cover-24.jpg', 'cover-25.jpg'], 'the middle page previews both neighbours');
+    check($last['previous_photos'] === $first['next_photos'] && $last['next_photos'] === [],
+        'the last page previews only the previous page');
+    $single = $showLinks(Property::pageOf(array_slice($places, 0, 13), '1'), [], 'en');
+    check(substr_count($single, '<img ') === 1 && str_contains($single, 'src="cover-12.jpg"')
+        && str_contains($single, 'alt="" width="49" height="49" loading="lazy"'), 'a single place gets one decorative photo');
+    $missing = $places;
+    $missing[12]['image_path'] = null;
+    $missing[13]['image_path'] = 'villa & "pool".jpg';
+    $preview = $showLinks(Property::pageOf($missing, '1'), [], 'en');
+    check(str_contains($preview, 'icons.svg#host') && substr_count($preview, '<img ') === 1
+        && str_contains($preview, 'villa &amp; &quot;pool&quot;.jpg'), 'a missing photo keeps its slot beside the escaped second photo');
 
     $filters = ['category' => 1, 'city' => 'عمّان & "100%"', 'guests' => 2, 'date' => '2027-01-10', 'type' => 'day_use',
         'sort' => 'price_low', 'page' => 2];
     $middle = $showLinks(Property::pageOf($places, '2'), $filters, 'en');
-    // A link holds text only, so compare the values as text.
+    // Query parameters are strings.
     $expected = static fn (int $page, string $locale): array => array_map('strval', array_replace($filters, ['page' => $page, 'lang' => $locale]));
     check($linkQueries($middle) == [$expected(1, 'en'), $expected(3, 'en')], 'page links keep every filter, the category, the sort and the language');
-    check(substr_count($middle, 'aria-current="page"') === 1 && str_contains($middle, '<bdi aria-current="page">2 / 3</bdi>'),
+    check(substr_count($middle, 'aria-current="page"') === 1 && $pageText($middle) === 'Page 2 of 3',
         'the current page is marked');
-    check(str_contains($middle, $arrow('left') . ' Previous page') && str_contains($middle, 'Next page ' . $arrow('right')), 'English arrows');
+    preg_match_all('/<img src="([^"]+)"/', $middle, $images);
+    check($images[1] === [...$second['previous_photos'], ...$second['next_photos']], 'both pairs are rendered in order');
+    check(preg_match('/rel="prev" aria-label="Previous page".*?icons.svg#left.*?rel="next" aria-label="Next page".*?icons.svg#right/s', $middle),
+        'English arrows');
     $middle = $showLinks(Property::pageOf($places, '2'), $filters, 'ar');
-    check(str_contains($middle, $arrow('right') . ' الصفحة السابقة') && str_contains($middle, 'الصفحة التالية ' . $arrow('left')), 'Arabic arrows');
+    check($pageText($middle) === 'الصفحة 2 من 3'
+        && preg_match('/rel="prev" aria-label="الصفحة السابقة".*?icons.svg#right.*?rel="next" aria-label="الصفحة التالية".*?icons.svg#left/s', $middle),
+        'Arabic count and arrows');
     check($linkQueries($middle) == [$expected(1, 'ar'), $expected(3, 'ar')], 'Arabic links keep the filters too');
     check($linkQueries($showLinks(Property::pageOf($places, '1'), [], 'en')) == [['page' => '2', 'lang' => 'en']]
         && $linkQueries($showLinks(Property::pageOf($places, '3'), [], 'en')) == [['page' => '2', 'lang' => 'en']],
@@ -110,11 +141,17 @@ try {
     $links = $showListLinks(2, true);
     check(str_contains($links, 'href="reservations.php?filter=all&amp;page=1&amp;lang=en"')
         && str_contains($links, 'href="reservations.php?filter=all&amp;page=3&amp;lang=en"'), 'a host list links to the page before and after');
-    check(str_contains($links, '<bdi aria-current="page">2</bdi>') && str_contains($links, 'class="d-flex flex-wrap host-pages" aria-label="Booking pages"')
-        && !str_contains($links, 'icons.svg'), 'a host list shows only the page number and no arrows');
+    check($pageText($links) === 'Page 2' && str_contains($links, 'aria-label="Booking pages"')
+        && substr_count($links, 'icons.svg#date') === 2 && !str_contains($links, '<img'), 'host bookings show calendar icons and no total');
+    $earnings = $showListLinks(4, true, null, 'earnings.php', 'ar');
+    check($pageText($earnings) === 'الصفحة 4' && substr_count($earnings, 'icons.svg#wallet') === 2
+        && !str_contains($earnings, '#results'), 'host earnings show a wallet and no total');
     check(substr_count($showListLinks(1, true), '<a ') === 1 && substr_count($showListLinks(3, false), '<a ') === 1
         && $showListLinks(1, false) === '', 'the first and last page of a host list have one link and a single page has none');
-    check(str_contains($showListLinks(2, true, 3), '<bdi aria-current="page">2 / 3</bdi>'), 'a list that knows its page count shows it');
+    check($pageText($showListLinks(2, true, 3)) === 'Page 2 of 3', 'a list that knows its page count shows it');
+    $users = $showListLinks(1, true, 3, 'users.php');
+    check(str_contains($users, 'icons.svg#people') && str_contains($users, 'users.php?filter=all&amp;page=2&amp;lang=en#results'),
+        'admin users keep the results anchor and use a people icon');
 
     // Close and book places from the first page, so LIMIT 12 in the SQL would leave holes there.
     $day = Property::bookingClock()->modify('+3 days');

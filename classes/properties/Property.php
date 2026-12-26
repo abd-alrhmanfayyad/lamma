@@ -102,10 +102,14 @@ class Property
         // Anything that is not a positive number shows page 1.
         $page = is_string($requested) && ctype_digit($requested) ? max(1, (int) $requested) : 1;
         $page = min($page, $pageCount);
+        $offset = ($page - 1) * self::PAGE_SIZE;
+        // Keep null paths so a missing photo still has a place in the preview.
         return [
-            'places' => array_slice($places, ($page - 1) * self::PAGE_SIZE, self::PAGE_SIZE),
+            'places' => array_slice($places, $offset, self::PAGE_SIZE),
             'page' => $page,
             'page_count' => $pageCount,
+            'previous_photos' => $page > 1 ? array_column(array_slice($places, $offset - self::PAGE_SIZE, 2), 'image_path') : [],
+            'next_photos' => array_column(array_slice($places, $offset + self::PAGE_SIZE, 2), 'image_path'),
         ];
     }
 

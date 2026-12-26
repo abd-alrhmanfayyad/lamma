@@ -147,23 +147,95 @@ input:is([type="date"], [type="time"], [type="month"], [type="datetime-local"]):
     fill: none;
 }
 
-/* Previous and next page, on the home page and in my reservations */
-.page-links { margin-block-start: 18px; }
-.page-links a {
+/* Page links use the width of their list, including inside the host panel. */
+.postcards {
+    container-type: inline-size;
+    display: grid;
+    justify-items: center;
+    gap: 13px;
+    margin-block-start: 44px;
+    line-height: 1.4;
+}
+#results:has(> .stay-cards + .postcards) { padding-block-end: 60px; }
+@media (max-width: 640px) {
+    #results:has(> .stay-cards + .postcards) { padding-block-end: 48px; }
+    .postcards:has(a:only-child) { margin-block-start: 38px; }
+}
+.postcard-count {
+    display: flex;
+    align-items: baseline;
+    gap: .35em;
+    font-size: 16px;
+    color: var(--muted);
+}
+.postcard-count bdi { color: var(--text); font-weight: 700; }
+.postcard-count bdi:first-of-type { font-weight: 900; }
+.postcard-count::before, .postcard-count::after {
+    content: "";
+    align-self: center;
+    width: 68px;
+    height: 1px;
+    margin-inline: 10px;
+    background: var(--line);
+}
+.postcard-links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+}
+.postcard-links a {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    min-height: 44px;
-    padding: 7px 12px;
-    color: var(--link);
+    justify-content: center;
+    gap: 17px;
+    min-height: 48px;
+    padding: 7px 8px;
+    border: 1px solid var(--line);
+    border-radius: 60px;
+    background: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+    font-size: 18px;
     font-weight: 700;
 }
-.page-links a:hover { text-decoration: underline; }
-.page-links .icon { width: 18px; height: 18px; }
-/* Keeps the longer Arabic links on one line at 360px. */
-@media (max-width: 480px) {
-    .page-links a { gap: 4px; padding-inline: 8px; font-size: 15px; }
-    .page-links .icon { width: 16px; height: 16px; }
+.postcard-links a:hover { border-color: var(--text); }
+.postcard-links a:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
+.postcard-links .icon { width: 21px; height: 21px; }
+.postcard-short { display: none; }
+.postcard-arrow, .postcard-symbol, .postcard-photos > span {
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--soft);
+}
+.postcard-arrow, .postcard-symbol { width: 46px; height: 46px; }
+.postcard-links [rel="next"] .postcard-arrow { background: var(--text); color: var(--background); }
+.postcard-photos { display: flex; }
+.postcard-photos > * {
+    width: 49px;
+    height: 49px;
+    border: 2px solid var(--surface);
+    border-radius: 50%;
+    object-fit: cover;
+}
+/* Both arrows face outwards. Keep the photos nearest the centre. */
+.postcard-links [rel="prev"], .postcard-links [rel="prev"] .postcard-photos { flex-direction: row-reverse; }
+.postcard-links [rel="next"] .postcard-photos > :nth-child(2) { margin-inline-start: -18px; }
+.postcard-links [rel="prev"] .postcard-photos > :nth-child(2) { margin-inline-end: -18px; }
+@container (max-width: 605px) {
+    .postcard-count::before, .postcard-count::after { width: 44px; }
+    .postcard-links { gap: 10px; }
+    .postcard-links a { gap: 11px; padding: 6px; font-size: 17px; }
+    /* With two links, keep the full accessible name and use the short label on screen. */
+    .postcard-links a:not(:only-child) { gap: 6px; font-size: 15px; }
+    .postcard-links a:not(:only-child) .postcard-short { display: inline; }
+    .postcard-links a:not(:only-child) :is(.postcard-label, .postcard-photos > :nth-child(2)) { display: none; }
+    .postcard-links a:not(:only-child) :is(.postcard-photos > *, .postcard-arrow, .postcard-symbol) {
+        width: 32px;
+        height: 32px;
+    }
+    .postcard-links a:not(:only-child) .icon { width: 18px; height: 18px; }
 }
 
 /* Navigation */

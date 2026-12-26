@@ -94,7 +94,7 @@
 .saved-photos img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; }
 .saved-photos span { display: flex; align-items: center; gap: 8px; padding: 8px; cursor: pointer; }
 .saved-photos label:has(:checked) img { opacity: .45; }
-.edit-link, .admin-pages a { display: block; color: var(--link); text-underline-offset: 4px; text-decoration: underline; padding-block: 10px; }
+.edit-link { display: block; color: var(--link); text-underline-offset: 4px; text-decoration: underline; padding-block: 10px; }
 .listing .btn-primary { padding: 13px 32px; }
 
 /* Listing preview and the owner's cards */

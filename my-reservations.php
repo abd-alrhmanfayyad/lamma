@@ -215,7 +215,6 @@ require __DIR__ . '/includes/layout/header.php';
     <?php
     $pagesFile = 'my-reservations.php';
     $pagesLabel = $lang['reservation_pages'];
-    $pagesClass = 'page-links justify-content-center align-items-center gap-2';
     require __DIR__ . '/includes/layout/page-links.php';
     ?>
 </main>

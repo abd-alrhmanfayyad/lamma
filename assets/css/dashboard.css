@@ -30,8 +30,7 @@
 }
 .host-side-menu a { display: flex; }
 .host-side-menu a:hover { background: var(--soft); }
-.host-side-menu :is(a, summary):focus-visible,
-.host-pages a:focus-visible {
+.host-side-menu :is(a, summary):focus-visible {
     outline: 2px solid var(--link);
     outline-offset: 2px;
 }
@@ -100,7 +99,7 @@
 }
 .dashboard-page .section-title h2 { margin: 0; }
 .section-title { margin-block-end: 10px; }
-.section-title a, .host-pages a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
+.section-title a { color: var(--link); text-decoration: underline; text-underline-offset: 3px; }
 .dashboard-page .host-empty { padding: 16px; }
 .host-bookings { gap: 12px; }
 .host-booking { padding: 16px; }
@@ -124,11 +123,10 @@
 .places article[id] { scroll-margin-block-start: 16px; }
 .places article:target { outline: 2px solid var(--link); outline-offset: 3px; }
 .host-latest img, .host-latest .no-photo { display: grid; width: 100%; aspect-ratio: 2; object-fit: cover; }
-.host-filters, .host-pages {
+.host-filters {
     gap: 12px;
-    margin-block: 16px;
+    margin-block: 14px 16px;
 }
-.host-filters { margin-block-start: 14px; }
 .host-filters :is(select, input[type="month"]) {
     inline-size: min(100%, clamp(8.5rem, (100% - 12px) / 2, 12.5rem));
     min-inline-size: 0;
@@ -138,12 +136,6 @@
     padding: 8px 12px;
     background: var(--surface);
     font-weight: 700;
-}
-.host-pages a {
-    display: inline-flex;
-    align-items: center;
-    min-block-size: 44px;
-    padding-inline: 6px;
 }
 /* Move the menu above the dashboard when space gets tight. */
 @media (max-width: 940px) {

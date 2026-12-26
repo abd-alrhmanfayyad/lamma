@@ -6,6 +6,8 @@
  * @var string $dir
  * @var int $page
  * @var int|null $pageCount The host lists do not know it. They give $hasNext instead.
+ * @var array $previousPhotos Only the home page supplies photos.
+ * @var array $nextPhotos
  */
 
 if (!isset($filters, $page)) {
@@ -14,21 +16,64 @@ if (!isset($filters, $page)) {
 }
 $hasNext = $hasNext ?? $page < $pageCount;
 if ($page === 1 && !$hasNext) return;
-// The home page is the default. Another list gives its own file name in $pagesFile and its own name in $pagesLabel.
 $pagesFile = $pagesFile ?? 'index.php';
 $pagesLabel = $pagesLabel ?? $lang['properties'];
-// The reservation lists give their own CSS classes. Their links have no arrows and open the top of the page.
-$plainLinks = isset($pagesClass);
-$pagesClass = $pagesClass ?? 'page-links justify-content-center align-items-center gap-2';
-$pageUrl = static fn (int $number): string => escapeHtml($pagesFile . '?'
-    . http_build_query(array_replace($filters, ['page' => $number, 'lang' => $locale])) . ($plainLinks ? '' : '#results'));
+// Only the home, user and calendar lists have a results anchor.
+$anchor = in_array($pagesFile, ['index.php', 'users.php', 'calendar.php'], true) ? '#results' : '';
+$pageIcon = match ($pagesFile) {
+    'earnings.php' => 'wallet',
+    'users.php' => 'people',
+    default => 'date',
+};
+
+$pageLinks = [];
+if ($page > 1) {
+    $pageLinks['prev'] = [
+        'number' => $page - 1,
+        'photos' => $previousPhotos ?? [],
+        'label' => $lang['reservation_previous_page'],
+        'short' => $lang['page_previous_short'],
+        'arrow' => $dir === 'rtl' ? 'right' : 'left',
+    ];
+}
+if ($hasNext) {
+    $pageLinks['next'] = [
+        'number' => $page + 1,
+        'photos' => $nextPhotos ?? [],
+        'label' => $lang['reservation_next_page'],
+        'short' => $lang['page_next_short'],
+        'arrow' => $dir === 'rtl' ? 'left' : 'right',
+    ];
+}
 ?>
-<nav class="d-flex flex-wrap <?= $pagesClass ?>" aria-label="<?= $pagesLabel ?>">
-    <?php if ($page > 1): ?>
-        <a href="<?= $pageUrl($page - 1) ?>"><?php if (!$plainLinks) icon($dir === 'rtl' ? 'right' : 'left'); ?> <?= $lang['reservation_previous_page'] ?></a>
-    <?php endif; ?>
-    <bdi aria-current="page"><?= $page ?><?= isset($pageCount) ? " / $pageCount" : '' ?></bdi>
-    <?php if ($hasNext): ?>
-        <a href="<?= $pageUrl($page + 1) ?>"><?= $lang['reservation_next_page'] ?> <?php if (!$plainLinks) icon($dir === 'rtl' ? 'left' : 'right'); ?></a>
-    <?php endif; ?>
+<nav class="postcards" aria-label="<?= escapeHtml($pagesLabel) ?>">
+    <span class="postcard-count" aria-current="page">
+        <?= $lang['page_number'] ?> <bdi><?= $page ?></bdi>
+        <?php if (isset($pageCount)): ?>
+            <?= $lang['page_of'] ?> <bdi><?= $pageCount ?></bdi>
+        <?php endif; ?>
+    </span>
+    <div class="postcard-links">
+        <?php foreach ($pageLinks as $rel => $link): ?>
+            <?php $query = http_build_query(array_replace($filters, ['page' => $link['number'], 'lang' => $locale])); ?>
+            <a href="<?= escapeHtml($pagesFile . '?' . $query . $anchor) ?>" rel="<?= $rel ?>" aria-label="<?= escapeHtml($link['label']) ?>">
+                <?php if ($link['photos']): ?>
+                    <span class="postcard-photos">
+                        <?php foreach ($link['photos'] as $path): ?>
+                            <?php if ($path): ?>
+                                <img src="<?= escapeHtml($path) ?>" alt="" width="49" height="49" loading="lazy">
+                            <?php else: ?>
+                                <span><?php icon('host'); ?></span>
+                            <?php endif; ?>
+                        <?php endforeach; ?>
+                    </span>
+                <?php else: ?>
+                    <span class="postcard-symbol"><?php icon($pageIcon); ?></span>
+                <?php endif; ?>
+                <span class="postcard-label"><?= $link['label'] ?></span>
+                <span class="postcard-short"><?= $link['short'] ?></span>
+                <span class="postcard-arrow"><?php icon($link['arrow']); ?></span>
+            </a>
+        <?php endforeach; ?>
+    </div>
 </nav>
