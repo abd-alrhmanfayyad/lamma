@@ -109,17 +109,18 @@ Every colour of a button or a link comes from one place: the variables at the to
 | `--button` | Fills a main button, the letter beside the user's name and the revenue card |
 | `--button-hover` | Fills a main button under the mouse |
 | `--button-text` | The text on a main button |
-| `--danger-button` | The border and text of a dangerous button |
+| `--danger-button` | The red border and text of a dangerous button. Never a fill |
 | `--link` | Links to another page, small icons, a selected choice and the keyboard focus ring |
 | `--coral` | Decoration only, such as chart bars and the edge of a notice. Never text |
 | `--error-text`, `--error-border`, `--error-bg` | Error messages. They stay red |
 
-Every page uses the same three shapes:
+Every page uses the same four shapes:
 
 | The user wants to | Shape | Write |
 | --- | --- | --- |
 | Do the main action: search, book, pay, save, sign up | A filled button | `class="btn btn-primary"` |
-| Do something dangerous: delete, block, cancel a booking, reject, remove | A button with a border and no fill, at least 44px high | `class="btn btn-danger"` and a confirmation message |
+| Do something dangerous: delete, block, cancel a booking, reject, remove, withdraw | A button with a red border, red text and no fill, at least 44px high | `class="btn btn-danger"` and a confirmation message |
+| Do something that is neither: log out, deactivate a listing | The same button in the colour of the text | `class="btn btn-neutral"` |
 | Go to another page | A text link | A normal link in `--link` |
 
 Something that changes data never looks like a link. A link that only opens a page never looks like a dangerous button.
@@ -129,7 +130,7 @@ Something that changes data never looks like a link. A link that only opens a pa
 - `button_color` in `classes/payments/StripeSandbox.php` must match the light `--button`, because Stripe shows its own payment page.
 - The house in `assets/images/lamma.svg` has the same orange. The browser tab uses this file too.
 
-To make dangerous buttons red, set `--danger-button` to `#b52b20` in light mode and `#ff887b` in dark mode. Keep a contrast of at least 4.5 between a text and its background.
+Dangerous buttons are red: `--danger-button` is `#b52b20` in light mode and `#ff887b` in dark mode. Only the border and the text are red. The button never gets a red fill, also under the mouse, with keyboard focus or when pressed. Keep a contrast of at least 4.5 between a text and its background.
 
 ## Bootstrap layout
 

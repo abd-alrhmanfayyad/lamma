@@ -86,7 +86,7 @@ require __DIR__ . '/includes/layout/header.php';
             </dl>
             <form method="post" action="logout.php">
                 <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
-                <button type="submit" class="btn btn-danger btn-booking"><?= escapeHtml($lang['logout']) ?></button>
+                <button type="submit" class="btn btn-neutral btn-booking"><?= escapeHtml($lang['logout']) ?></button>
             </form>
         </section>
 

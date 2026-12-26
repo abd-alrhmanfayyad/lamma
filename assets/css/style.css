@@ -13,8 +13,7 @@
     --button: #ff922b;                /* fill of a main button. StripeSandbox.php has the same color */
     --button-hover: #e88119;          /* a main button under the mouse */
     --button-text: #291b0c;           /* text on a main button */
-    /* To make dangerous buttons red, use #b52b20 here and #ff887b in dark mode. */
-    --danger-button: var(--text);     /* border and text of delete, block, cancel, reject and remove */
+    --danger-button: #b52b20;         /* red border and text of delete, block, cancel, reject, remove and withdraw. Never a fill */
     --link: #964700;                  /* links to another page, small accents and keyboard focus */
     --coral: #ff922b;                 /* decoration only: bars, borders and light tints */
     --shadow: 0 8px 28px #22253523;
@@ -46,7 +45,7 @@
     --button: #ffa653;
     --button-hover: #ffba79;
     --button-text: #291b0c;
-    --danger-button: var(--text);     /* #ff887b makes dangerous buttons red here */
+    --danger-button: #ff887b;         /* a lighter red, so it stays readable on dark */
     --link: #ffad64;
     --coral: #ffa653;
     --shadow: 0 8px 28px #0004;
@@ -92,21 +91,24 @@ a { color: inherit; text-decoration: none; }
     --bs-btn-disabled-bg: var(--button);
 }
 .btn-primary:focus-visible:where(:not(:hover)) { background-color: var(--bs-btn-bg); }
-/* Dangerous action: delete, block, cancel a booking, reject, remove. It has a border and no fill. */
-.btn-danger {
+/* Two buttons with a border and no fill. The dangerous one is red: delete, block, cancel a booking, reject, remove, withdraw.
+   The neutral one has the color of the text: log out, deactivate a listing. */
+.btn-danger { --border-button: var(--danger-button); }
+.btn-neutral { --border-button: var(--text); }
+.btn-danger, .btn-neutral {
     --bs-btn-padding-y: 9px;
     --bs-btn-border-width: 2px;
-    --bs-btn-color: var(--danger-button);
-    --bs-btn-border-color: var(--danger-button);
-    --bs-btn-hover-color: var(--danger-button);
+    --bs-btn-color: var(--border-button);
+    --bs-btn-border-color: var(--border-button);
+    --bs-btn-hover-color: var(--border-button);
     --bs-btn-hover-bg: transparent;
-    --bs-btn-hover-border-color: var(--danger-button);
-    --bs-btn-active-color: var(--danger-button);
-    --bs-btn-active-border-color: var(--danger-button);
+    --bs-btn-hover-border-color: var(--border-button);
+    --bs-btn-active-color: var(--border-button);
+    --bs-btn-active-border-color: var(--border-button);
     min-height: 44px;
 }
 /* The border gets thicker under the mouse, so the button never needs a fill. */
-.btn-danger:hover { box-shadow: inset 0 0 0 1px; }
+:is(.btn-danger, .btn-neutral):hover { box-shadow: inset 0 0 0 1px; }
 .card {
     display: block;
     position: static;
@@ -122,7 +124,7 @@ a { color: inherit; text-decoration: none; }
 .reservation-status[data-status="completed"] { color: var(--completed-text); background: var(--completed-back); }
 .reservation-status[data-status="cancelled"] { color: var(--cancelled-text); background: var(--cancelled-back); }
 .alert { --bs-alert-bg: var(--soft); }
-/* Booking and payment buttons are less round. The color comes from btn-primary or btn-danger. */
+/* Booking and payment buttons are less round. The color comes from btn-primary, btn-danger or btn-neutral. */
 .btn-booking {
     --bs-btn-border-radius: 10px;
     min-height: 44px;
@@ -200,7 +202,6 @@ input:is([type="date"], [type="time"], [type="month"], [type="datetime-local"]):
     font-weight: 700;
 }
 .postcard-links a:hover { border-color: var(--text); }
-.postcard-links a:focus-visible { outline: 3px solid var(--text); outline-offset: 3px; }
 .postcard-links .icon { width: 21px; height: 21px; }
 .postcard-short { display: none; }
 .postcard-arrow, .postcard-symbol, .postcard-photos > span {
