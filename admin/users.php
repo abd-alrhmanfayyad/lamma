@@ -181,7 +181,7 @@ require __DIR__ . '/../includes/layout/header.php';
                                             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                                             <input type="hidden" name="action" value="<?= $action ?>">
                                             <input type="hidden" name="user_id" value="<?= $id ?>">
-                                            <button class="admin-delete"
+                                            <button class="btn <?= $isBlocked ? 'btn-primary' : 'btn-danger' ?>"
                                                     aria-label="<?= escapeHtml($lang["admin_user_$action"] . ' ' . $row['name']) ?>"><?= $lang["admin_user_$action"] ?></button>
                                         </form>
                                     <?php endif; ?>

@@ -137,7 +137,7 @@ require __DIR__ . '/../includes/layout/header.php';
                 <label for="reason"><?= $lang['rejection_reason'] ?></label>
                 <textarea class="form-control" id="reason" name="reason" rows="4" maxlength="500" dir="auto"
                           required><?= escapeHtml($reason) ?></textarea>
-                <button class="review-reject" name="decision" value="rejected" type="submit"><?= $lang['reject_listing'] ?></button>
+                <button class="btn btn-danger" name="decision" value="rejected" type="submit"><?= $lang['reject_listing'] ?></button>
             </form>
         </aside>
     </div>

@@ -20,5 +20,5 @@ unset($_SESSION['favorite_notice']);
      data-unavailable="<?= escapeHtml($lang['favorite_unavailable']) ?>"
      data-expired="<?= escapeHtml($lang['expired']) ?>">
     <p role="status"><?= $favoriteNotice ? escapeHtml($lang[$favoriteNotice]) : '' ?></p>
-    <button type="button" data-favorite-undo hidden><?= escapeHtml($lang['favorite_undo']) ?></button>
+    <button type="button" class="btn btn-primary" data-favorite-undo hidden><?= escapeHtml($lang['favorite_undo']) ?></button>
 </div>

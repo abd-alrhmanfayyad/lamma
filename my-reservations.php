@@ -163,7 +163,7 @@ require __DIR__ . '/includes/layout/header.php';
                     <?php $reviewEntry = $reviewEntries[$id] ?? null; require __DIR__ . '/includes/reviews/reservation-review.php'; ?>
                     <div class="reservation-actions d-flex flex-wrap align-items-center gap-2">
                         <?php if ($pending): ?>
-                            <a class="reservation-primary" data-hold-action href="<?= $details ?>"><?= $lang['payment_continue'] ?></a>
+                            <a class="btn btn-primary btn-booking" data-hold-action href="<?= $details ?>"><?= $lang['payment_continue'] ?></a>
                         <?php endif; ?>
                         <?php if ($status !== 'expired'): ?>
                             <a href="<?= $details ?>"><?= $lang[$row['payments'] ? 'reservation_receipt' : 'reservation_details'] ?></a>
@@ -176,7 +176,7 @@ require __DIR__ . '/includes/layout/header.php';
                         <?php endif; ?>
                         <?php if ($status === 'confirmed' && $row['property_visible']): ?>
                             <details class="reservation-date">
-                                <summary><?= $lang['reservation_date_button'] ?></summary>
+                                <summary class="btn btn-primary btn-booking"><?= $lang['reservation_date_button'] ?></summary>
                                 <form method="post" action="change-reservation-date.php?lang=<?= $locale ?>">
                                     <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                                     <input type="hidden" name="reservation_id" value="<?= $id ?>">
@@ -186,7 +186,7 @@ require __DIR__ . '/includes/layout/header.php';
                                         <input class="form-control" type="date" name="date" required
                                                min="<?= $clock->format('Y-m-d') ?>" value="<?= escapeHtml(substr($row['start_datetime'], 0, 10)) ?>">
                                     </label>
-                                    <button type="submit"><?= $lang['reservation_date_save'] ?></button>
+                                    <button class="btn btn-primary btn-booking" type="submit"><?= $lang['reservation_date_save'] ?></button>
                                     <p><?= $lang['reservation_date_hint'] ?></p>
                                 </form>
                             </details>
@@ -204,7 +204,7 @@ require __DIR__ . '/includes/layout/header.php';
                                 <input type="hidden" name="reservation_id" value="<?= $id ?>">
                                 <input type="hidden" name="filter" value="<?= escapeHtml($filter) ?>">
                                 <input type="hidden" name="page" value="<?= $page ?>">
-                                <button type="submit"><?= $lang['reservation_cancel_button'] ?></button>
+                                <button class="btn btn-danger btn-booking" type="submit"><?= $lang['reservation_cancel_button'] ?></button>
                             </form>
                         <?php endif; ?>
                     </div>

@@ -7,7 +7,6 @@
     --payment-tint: var(--soft);
     --payment-secondary: #e9e9eb;
     --payment-secondary-hover: #dbdbdf;
-    --payment-accent: #a72c22;
     --payment-inset: clamp(14px, 4vw, 22px);
     background: var(--payment-surface);
     color: var(--text);
@@ -20,7 +19,6 @@
     --payment-tint: #2d2e31;
     --payment-secondary: #414246;
     --payment-secondary-hover: #505156;
-    --payment-accent: #93bfff;
 }
 .host-payment-dialog {
     inline-size: min(560px, calc(100% - 20px));
@@ -169,7 +167,7 @@
     block-size: 18px;
     margin: 3px 0 0;
     flex: none;
-    accent-color: var(--payment-accent);
+    accent-color: var(--link);
 }
 .host-payment-buttons {
     grid-template-columns: minmax(0, 4fr) minmax(0, 3fr);

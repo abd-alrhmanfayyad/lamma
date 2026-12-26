@@ -134,7 +134,7 @@
     border-color: var(--link); color: var(--link);
 }
 .host-monthly button:disabled { opacity: .64; cursor: default; }
-.monthly-nav a { min-width: 44px; }
+.monthly-nav a { min-width: 44px; color: var(--link); }
 .monthly-days { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 5px; text-align: center; }
 .monthly-weekday { min-width: 0; font-size: 13px; color: var(--muted); }
 .monthly-date {
@@ -186,11 +186,13 @@
 .monthly-panel :is(.monthly-wide,form button) { grid-column: 1 / -1; }
 .monthly-panel footer { margin-block-start: 12px; }
 [data-monthly-draft], .monthly-error { font-size: 14px; }
-.monthly-error { color: var(--link); }
+.monthly-error { color: var(--error-text); }
 .monthly-error:empty { display: none; }
 .monthly-buttons { margin-block-start: 6px; }
-.host-monthly .monthly-primary { flex: 1; background: #bd3025; border-color: #bd3025; color: #fff; }
-.host-monthly .monthly-primary:enabled:hover { background: #a72c22; color: #fff; }
+.host-monthly .monthly-primary { flex: 1; background: var(--button); border-color: var(--button); color: var(--button-text); }
+.host-monthly .monthly-primary:enabled:hover { background: var(--button-hover); border-color: var(--button-hover); color: var(--button-text); }
+/* There is nothing to save yet, so it does not look like a main button. */
+.host-monthly .monthly-primary:disabled { opacity: 1; background: var(--soft); border-color: var(--line); color: var(--muted); }
 .monthly-block { border-block-start: 1px solid var(--line); padding-block: 8px; font-size: 14px; }
 .monthly-block details summary { cursor: pointer; color: var(--link); }
 /* Stack the details based on the calendar's width, even inside a wide page. */

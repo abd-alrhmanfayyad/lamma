@@ -118,7 +118,7 @@ require __DIR__ . '/../includes/layout/header.php';
                                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                                         <input type="hidden" name="action" value="delete">
                                         <input type="hidden" name="id" value="<?= (int) $row['id'] ?>">
-                                        <button class="admin-delete"
+                                        <button class="btn btn-danger"
                                                 aria-label="<?= escapeHtml($lang['category_delete'] . ' ' . $row["name_$locale"]) ?>"><?= $lang['category_delete'] ?></button>
                                     </form>
                                 <?php endif; ?>

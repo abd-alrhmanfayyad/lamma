@@ -47,7 +47,7 @@ $hasPin = ($form['latitude'] ?? '') !== '';
         </div>
         <div class="map-tools">
             <?php mapSwitch(); ?>
-            <button type="button" class="map-button" data-location-clear <?= $hasPin ? '' : 'hidden' ?>><?= $lang['location_clear'] ?></button>
+            <button type="button" class="btn btn-danger map-clear" data-location-clear <?= $hasPin ? '' : 'hidden' ?>><?= $lang['location_clear'] ?></button>
         </div>
         <button type="button" class="map-button map-locate" data-location-current
                 aria-label="<?= escapeHtml($lang['location_current']) ?>" title="<?= escapeHtml($lang['location_current']) ?>"><?php icon('locate'); ?></button>

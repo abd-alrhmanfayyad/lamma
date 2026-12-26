@@ -9,12 +9,22 @@
     --muted: #66666d;
     --line: #dededf;
     --soft: #f6f6f6;
-    --coral: #ec4233;
-    --link: #b52b20;
+    /* Buttons and accents. The "Colours" part of the README explains them. */
+    --button: #ff922b;                /* fill of a main button. StripeSandbox.php has the same color */
+    --button-hover: #e88119;          /* a main button under the mouse */
+    --button-text: #291b0c;           /* text on a main button */
+    /* To make dangerous buttons red, use #b52b20 here and #ff887b in dark mode. */
+    --danger-button: var(--text);     /* border and text of delete, block, cancel, reject and remove */
+    --link: #964700;                  /* links to another page, small accents and keyboard focus */
+    --coral: #ff922b;                 /* decoration only: bars, borders and light tints */
     --shadow: 0 8px 28px #22253523;
+    /* Error messages stay red. */
+    --error-border: #c02a36;
+    --error-text: #951824;
+    --error-bg: #fff0f1;
     /* Status colors of bookings and listings: the text and its background. */
-    --pending-text: #7a4d0a;
-    --pending-back: #fff0d8;
+    --pending-text: #655000;
+    --pending-back: #fff3b8;          /* a clear yellow, so the label never looks like an orange button */
     --confirmed-text: #237344;
     --confirmed-back: #e5f4eb;
     --ongoing-text: #523088;
@@ -33,10 +43,18 @@
     --muted: #c2c3c7;
     --line: #414247;
     --soft: #303136;
-    --link: #ff887b;
+    --button: #ffa653;
+    --button-hover: #ffba79;
+    --button-text: #291b0c;
+    --danger-button: var(--text);     /* #ff887b makes dangerous buttons red here */
+    --link: #ffad64;
+    --coral: #ffa653;
     --shadow: 0 8px 28px #0004;
-    --pending-text: #f4cf8d;
-    --pending-back: #42321e;
+    --error-border: #ff7d85;
+    --error-text: #ffccd0;
+    --error-bg: #421f26;
+    --pending-text: #f5e08a;
+    --pending-back: #403916;
     --confirmed-text: #a9e3bd;
     --confirmed-back: #20392a;
     --ongoing-text: #ead9ff;
@@ -60,19 +78,35 @@ button, summary, select { cursor: pointer; }
 button { border: none; background: none; padding: 0; }
 a { color: inherit; text-decoration: none; }
 .btn, .badge { vertical-align: baseline; }
+.btn { --bs-btn-focus-box-shadow: none; }
 .btn:disabled { pointer-events: auto; }
-/* White text is easier to read on this red than on the lighter brand red. */
+/* Main action: search, book, pay, save, sign up. */
 .btn-primary {
-    --bs-btn-bg: #c23428;
-    --bs-btn-border-color: #c23428;
-    --bs-btn-hover-bg: #a72c22;
-    --bs-btn-hover-border-color: #a72c22;
-    --bs-btn-active-bg: #a72c22;
-    --bs-btn-active-border-color: #a72c22;
-    --bs-btn-disabled-bg: #c23428;
-    --bs-btn-disabled-border-color: #c23428;
+    --bs-btn-color: var(--button-text);
+    --bs-btn-bg: var(--button);
+    --bs-btn-hover-color: var(--button-text);
+    --bs-btn-hover-bg: var(--button-hover);
+    --bs-btn-active-color: var(--button-text);
+    --bs-btn-active-bg: var(--button-hover);
+    --bs-btn-disabled-color: var(--button-text);
+    --bs-btn-disabled-bg: var(--button);
 }
 .btn-primary:focus-visible:where(:not(:hover)) { background-color: var(--bs-btn-bg); }
+/* Dangerous action: delete, block, cancel a booking, reject, remove. It has a border and no fill. */
+.btn-danger {
+    --bs-btn-padding-y: 9px;
+    --bs-btn-border-width: 2px;
+    --bs-btn-color: var(--danger-button);
+    --bs-btn-border-color: var(--danger-button);
+    --bs-btn-hover-color: var(--danger-button);
+    --bs-btn-hover-bg: transparent;
+    --bs-btn-hover-border-color: var(--danger-button);
+    --bs-btn-active-color: var(--danger-button);
+    --bs-btn-active-border-color: var(--danger-button);
+    min-height: 44px;
+}
+/* The border gets thicker under the mouse, so the button never needs a fill. */
+.btn-danger:hover { box-shadow: inset 0 0 0 1px; }
 .card {
     display: block;
     position: static;
@@ -88,15 +122,8 @@ a { color: inherit; text-decoration: none; }
 .reservation-status[data-status="completed"] { color: var(--completed-text); background: var(--completed-back); }
 .reservation-status[data-status="cancelled"] { color: var(--cancelled-text); background: var(--cancelled-back); }
 .alert { --bs-alert-bg: var(--soft); }
+/* Booking and payment buttons are less round. The color comes from btn-primary or btn-danger. */
 .btn-booking {
-    --bs-btn-bg: var(--link);
-    --bs-btn-color: var(--background);
-    --bs-btn-hover-bg: var(--bs-btn-bg);
-    --bs-btn-hover-color: var(--bs-btn-color);
-    --bs-btn-active-bg: var(--bs-btn-bg);
-    --bs-btn-active-color: var(--bs-btn-color);
-    --bs-btn-disabled-bg: var(--bs-btn-bg);
-    --bs-btn-disabled-color: var(--bs-btn-color);
     --bs-btn-border-radius: 10px;
     min-height: 44px;
 }
@@ -104,9 +131,11 @@ a { color: inherit; text-decoration: none; }
     appearance: auto;
     background-clip: border-box;
 }
-.form-control:focus-visible, .form-select:focus-visible, .btn:focus-visible,
 /* Show which control has keyboard focus. */
+.form-control:focus-visible, .form-select:focus-visible, .btn:focus-visible,
 :focus-visible { outline: 3px solid var(--link); outline-offset: 4px; }
+/* The small calendar button inside these fields takes focus by itself, so the ring must follow it. */
+input:is([type="date"], [type="time"], [type="month"], [type="datetime-local"]):focus-within { outline: 3px solid var(--link); outline-offset: 2px; }
 .icon {
     width: 23px;
     height: 23px;
@@ -124,9 +153,10 @@ a { color: inherit; text-decoration: none; }
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
+    min-height: 44px;
     padding: 7px 12px;
+    color: var(--link);
+    font-weight: 700;
 }
 .page-links a:hover { text-decoration: underline; }
 .page-links .icon { width: 18px; height: 18px; }
@@ -148,7 +178,7 @@ a { color: inherit; text-decoration: none; }
     gap: 4vw;
     font-weight: 700;
 }
-.brand { font-weight: 900; font-size: 40px; color: var(--coral); }
+.brand { font-weight: 900; font-size: 40px; color: var(--text); }
 .navbar nav { margin-inline-start: auto; gap: clamp(12px, 1.65vw, 26px); }
 .header-tools { gap: 6px; }
 @media (min-width: 1201px) {
@@ -172,8 +202,8 @@ a { color: inherit; text-decoration: none; }
     width: 38px;
     height: 38px;
     border-radius: 50%;
-    background: var(--coral);
-    color: white;
+    background: var(--button);
+    color: var(--button-text);
 }
 .dropdown {
     border-radius: 16px;

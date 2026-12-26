@@ -91,7 +91,7 @@ require __DIR__ . '/../includes/layout/header.php';
                                     <input type="hidden" name="property_id" value="<?= $id ?>">
                                     <input type="hidden" name="active" value="<?= $row['is_active'] ? '0' : '1' ?>">
                                     <?php $action = $lang[$row['is_active'] ? 'admin_property_deactivate' : 'admin_property_activate']; ?>
-                                    <button class="admin-delete" aria-label="<?= escapeHtml($action . ' ' . $name) ?>"><?= $action ?></button>
+                                    <button class="btn <?= $row['is_active'] ? 'btn-danger' : 'btn-primary' ?>" aria-label="<?= escapeHtml($action . ' ' . $name) ?>"><?= $action ?></button>
                                 </form>
                             </div>
                         </td>

@@ -21,12 +21,13 @@
     padding: 6px 14px;
     border: 1px solid var(--line);
     border-radius: 24px;
+    color: var(--link);
     font-weight: 700;
 }
 .admin-edit-tabs a:hover { background: var(--soft); }
 .admin-edit-tabs a[aria-current="page"] {
-    border-color: var(--link);
-    color: var(--link);
+    border-color: currentColor;
+    background: var(--soft);
 }
 .admin-edit-tabs bdi {
     min-width: 24px;
@@ -198,19 +199,19 @@ header.admin-place { margin-block: 6px 20px; }
 }
 .admin-table .admin-nowrap { white-space: nowrap; }
 .admin-table :is(td:last-child > *, td > form) { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
-.admin-delete { color: var(--link); min-height: 44px; }
 .admin-table .form-select { width: auto; min-height: 44px; }
+.admin-table .btn { white-space: nowrap; }
 .admin-payment-check p { margin-block: 0 10px; }
 
 
-/* Admin dashboard only. The red is the same one as the host booking button. */
+/* Admin dashboard only. The revenue card has the colors of a main button. */
 .dash-highlight {
-    --bs-card-bg: #c23428;
-    --bs-card-border-color: #c23428;
-    color: #fff;
+    --bs-card-bg: var(--button);
+    --bs-card-border-color: var(--button);
+    color: var(--button-text);
 }
 .dash-highlight dt { color: inherit; }
-.dash-highlight .metric-icon { background: #ffffff2e; color: #fff; }
+.dash-highlight .metric-icon { background: color-mix(in srgb, currentColor 14%, transparent); color: inherit; }
 
 .dash-panels {
     display: grid;

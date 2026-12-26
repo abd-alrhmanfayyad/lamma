@@ -73,7 +73,6 @@
 }
 .price-alert strong { color: var(--link); }
 .price-alert s { color: var(--muted); margin-inline-end: 6px; }
-.price-alert button { min-height: 44px; min-width: 44px; text-decoration: underline; }
 .mobile-menu a[aria-current="page"] {
     color: var(--link);
     text-decoration: underline;
@@ -93,7 +92,7 @@
     fill: color-mix(in srgb, currentColor 10%, transparent);
 }
 .favorites-empty p { margin: 12px 0 20px; font-size: 1.1rem; }
-.favorites-empty a { display: inline-block; }
+.favorites-empty a { display: inline-block; color: var(--link); text-decoration: underline; }
 .favorite-feedback { position: fixed; z-index: 20; inset-inline: 16px; inset-block-end: 18px; margin-inline: auto; width: fit-content; max-width: calc(100% - 32px); }
 /* Only show the feedback box while it has a message. */
 .favorite-feedback:has(p:not(:empty)) {
@@ -109,11 +108,7 @@
 }
 .favorite-feedback p { margin: 0; font-size: 1rem; }
 .favorite-feedback button {
-    min-height: 44px;
-    min-width: 44px;
+    --bs-btn-padding-x: 16px;
+    --bs-btn-padding-y: 6px;
     flex-shrink: 0;
-    color: var(--link);
-    font-weight: 700;
-    text-decoration: underline;
-    text-underline-offset: 3px;
 }

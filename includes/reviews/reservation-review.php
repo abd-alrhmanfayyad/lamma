@@ -35,7 +35,7 @@ $label = $lang[$mine ? 'rv_edit' : 'rv_create'];
         <?php if ($deadline): ?>
             <small><?= sprintf($lang['rv_until'], '<bdi>' . $deadline->format('d/m/Y H:i') . '</bdi>') ?></small>
         <?php endif; ?>
-        <button type="button" class="<?= $mine ? 'rv-link' : 'rv-primary' ?>" data-open-review
+        <button type="button" class="btn btn-primary rv-primary" data-open-review
             <?php if ($deadline): ?>data-edit-seconds="<?= max(0, $deadline->getTimestamp() - $clock->getTimestamp()) ?>"<?php endif; ?>>
             <?php if (!$mine) icon('star'); ?> <?= $label ?>
         </button>
@@ -75,7 +75,7 @@ $label = $lang[$mine ? 'rv_edit' : 'rv_create'];
                 <small class="rv-counter"><bdi><span><?= mb_strlen($comment) ?></span> / 1000</bdi></small>
                 <small id="rv-note-<?= $id ?>"><?= $lang['rv_privacy'] ?></small>
                 <div class="rv-error" id="rv-error-<?= $id ?>" role="alert" data-error></div>
-                <button type="submit" class="rv-primary w-100"><?= $lang[$mine ? 'rv_save' : 'rv_submit'] ?></button>
+                <button type="submit" class="btn btn-primary rv-primary w-100"><?= $lang[$mine ? 'rv_save' : 'rv_submit'] ?></button>
                 <button type="button" class="w-100" data-close><?= $lang['rv_cancel'] ?></button>
             </form>
         </dialog>

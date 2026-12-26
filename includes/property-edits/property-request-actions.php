@@ -20,7 +20,7 @@ $query = 'id=' . $propertyId . '&lang=' . $locale;
     <p class="edit-reason"><strong><?= $lang['edit_reason'] ?></strong> <bdi><?= escapeHtml($request['reason']) ?></bdi></p>
 <?php endif; ?>
 <div class="request-actions d-flex flex-wrap align-items-center">
-    <a class="edit-main" href="edit-property.php?<?= escapeHtml($query . ($pending ? '&request=' . $request['id'] : '')) ?>">
+    <a href="edit-property.php?<?= escapeHtml($query . ($pending ? '&request=' . $request['id'] : '')) ?>">
         <?= $lang[$pending ? 'edit_request' : 'edit_start'] ?>
     </a>
     <?php if ($rejected): ?>
@@ -33,7 +33,7 @@ $query = 'id=' . $propertyId . '&lang=' . $locale;
 </div>
 <?php if ($pending): ?>
     <details class="request-withdraw">
-        <summary><?= $lang['edit_withdraw'] ?></summary>
+        <summary class="btn btn-danger"><?= $lang['edit_withdraw'] ?></summary>
         <form method="post">
             <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
             <input type="hidden" name="action" value="withdraw">
@@ -42,7 +42,7 @@ $query = 'id=' . $propertyId . '&lang=' . $locale;
 <?php /* Include the version so a stale form cannot withdraw a newer edit. */ ?>
             <input type="hidden" name="version" value="<?= (int) $request['current_version'] ?>">
             <p><?= $lang['edit_confirm'] ?></p>
-            <button class="btn btn-primary" type="submit"><?= $lang['edit_confirm_button'] ?></button>
+            <button class="btn btn-danger" type="submit"><?= $lang['edit_confirm_button'] ?></button>
         </form>
     </details>
 <?php endif; ?>

@@ -58,7 +58,7 @@ if (!isset($properties)) {
                                     <b><bdi><?= displayAmount($alert['new_price']) ?></bdi> <?= $lang['jod'] ?></b>
                                 </div>
                             </div>
-                            <button name="dismiss" value="<?= (int) $alert['id'] ?>"><?= $lang['price_dismiss'] ?></button>
+                            <button class="btn btn-danger" name="dismiss" value="<?= (int) $alert['id'] ?>"><?= $lang['price_dismiss'] ?></button>
                         </form>
                     <?php endforeach; ?>
                 </div>

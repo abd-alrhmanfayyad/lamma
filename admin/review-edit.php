@@ -173,7 +173,7 @@ require __DIR__ . '/../includes/layout/header.php';
                     <input type="hidden" name="version" value="<?= $version ?>">
                     <label for="reason"><?= $lang['rejection_reason'] ?></label>
                     <textarea class="form-control" id="reason" name="reason" rows="4" maxlength="500" dir="auto" required><?= escapeHtml($reason) ?></textarea>
-                    <button class="review-reject" name="decision" value="rejected" type="submit"><?= $lang['admin_edit_reject'] ?></button>
+                    <button class="btn btn-danger" name="decision" value="rejected" type="submit"><?= $lang['admin_edit_reject'] ?></button>
                 </form>
             </aside>
         <?php endif; ?>

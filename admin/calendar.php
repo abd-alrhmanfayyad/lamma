@@ -182,7 +182,7 @@ require __DIR__ . '/../includes/layout/header.php';
                                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                                         <input type="hidden" name="action" value="reopen">
                                         <input type="hidden" name="closure_id" value="<?= (int) $closure['id'] ?>">
-                                        <button class="admin-delete"
+                                        <button class="btn btn-primary"
                                                 aria-label="<?= escapeHtml($lang['admin_calendar_reopen'] . ' ' . $from) ?>"><?= $lang['admin_calendar_reopen'] ?></button>
                                     </form>
                                 </td>

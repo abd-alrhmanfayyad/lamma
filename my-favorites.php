@@ -48,7 +48,7 @@ require __DIR__ . '/includes/layout/header.php';
     <div class="favorites-empty" data-favorites-empty <?= $properties ? 'hidden' : '' ?>>
         <?php icon('heart'); ?>
         <p><?= escapeHtml($lang['favorites_empty']) ?></p>
-        <a class="btn btn-primary" href="index.php?lang=<?= $locale ?>#results"><?= escapeHtml($lang['favorites_explore']) ?></a>
+        <a href="index.php?lang=<?= $locale ?>#results"><?= escapeHtml($lang['favorites_explore']) ?></a>
     </div>
     <?php require __DIR__ . '/includes/properties/stay-cards.php'; ?>
 </main>

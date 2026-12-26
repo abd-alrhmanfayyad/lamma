@@ -43,7 +43,7 @@
 /* Limit collapsed reviews to three lines. */
 .rv-short { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; }
 .rv-link, .rv-more { display: inline-flex; align-items: center; min-height: 44px; color: var(--link); font-weight: 700; }
-.rv-more { border: 1px solid currentColor; border-radius: 10px; padding: 8px 22px; }
+.rv-more { padding-block: 8px; }
 .rv-more[aria-busy], .rv-primary:disabled { cursor: wait; opacity: .7; }
 .rv-primary:disabled::before, .rv-more[aria-busy]::before {
     content: "";
@@ -58,8 +58,7 @@
 @keyframes rv-spin { to { transform: rotate(360deg); } }
 .rv-own { margin: 16px 0; padding-top: 14px; overflow-wrap: anywhere; }
 .rv-own small { display: block; margin-top: 4px; }
-.rv-primary { background: #cb3428; color: white; border-radius: 11px; justify-content: center; padding: 10px 18px; min-height: 46px; margin-top: 12px; font-weight: 700; }
-.rv-primary:hover { background: #b52b20; }
+.rv-primary { justify-content: center; --bs-btn-border-radius: 11px; --bs-btn-padding-x: 18px; --bs-btn-padding-y: 10px; min-height: 46px; margin-top: 12px; }
 .rv-primary .icon { width: 19px; height: 19px; }
 .rv-notice { background: var(--soft); color: var(--text); padding: 10px 14px; border-inline-start: 4px solid var(--coral); border-radius: 8px; }
 /* Stop the page from scrolling behind the review dialog. */
@@ -103,7 +102,7 @@ body:has(.rv-dialog[open]) { overflow: hidden; }
     color: inherit;
 }
 .rv-counter { text-align: end; }
-.rv-error, [data-load-error] { color: var(--link); font-weight: 700; }
+.rv-error, [data-load-error] { color: var(--error-text); font-weight: 700; }
 .rv-error:not(:empty) { margin-top: 6px; }
 @media (max-width: 620px) {
     .rv-dialog { width: 100%; margin: auto 0 0; border-radius: 20px 20px 0 0; }

@@ -31,7 +31,7 @@ if (!isset($booking)) {
         $showReceipt = in_array($status, ['confirmed', 'ongoing', 'completed'], true);
         ?>
         <h2 id="stay-rate-heading"><?= $lang['booking_summary'] ?> <bdi>#<?= (int) $summary['id'] ?></bdi></h2>
-        <p class="stay-status" id="booking-status"><?= $lang['booking_status_' . $status] ?></p>
+        <p><span class="badge reservation-status" id="booking-status" data-status="<?= $status ?>"><?= $lang['booking_status_' . $status] ?></span></p>
         <dl class="stay-booking-details">
 <?php /* Show the original name or city only if it has changed. */ ?>
             <?php foreach (['name' => 'place_name', 'city' => 'city'] as $field => $label): ?>
@@ -55,8 +55,8 @@ if (!isset($booking)) {
         <?php if ($status === 'pending' && !$summary['payment_status']): ?>
             <div data-hold-seconds="<?= $remaining ?>" data-hold-status="booking-status">
                 <p data-hold-timer><?= $lang['payment_time_left'] ?> <bdi data-countdown><?= sprintf('%02d:%02d', intdiv($remaining, 60), $remaining % 60) ?></bdi></p>
-                <p data-hold-expired class="stay-status" role="status" hidden><?= $lang['booking_status_expired'] ?></p>
-                <a class="btn btn-booking stay-booking-submit stay-payment-link" data-hold-action href="payment.php?reservation=<?= (int) $summary['id'] ?>"><?= $lang['payment_continue'] ?></a>
+                <p data-hold-expired class="stay-expired" role="status" hidden><?= $lang['booking_status_expired'] ?></p>
+                <a class="btn btn-primary btn-booking stay-booking-submit stay-payment-link" data-hold-action href="payment.php?reservation=<?= (int) $summary['id'] ?>"><?= $lang['payment_continue'] ?></a>
             </div>
             <script src="<?= $asset('assets/js/payment.js') ?>" defer></script>
         <?php endif; ?>
@@ -163,7 +163,7 @@ if (!isset($booking)) {
                     <div><dt><?= $lang['stay_deposit'] ?> <bdi>(<?= $depositPercentage ?>%)</bdi></dt>
                         <dd><bdi data-booking-deposit></bdi> <?= $lang['jod'] ?></dd></div>
                 </dl>
-                <button class="btn btn-booking stay-booking-submit" type="submit"><?= $lang[$user ? ($quoteReview ? 'booking_quote_confirm' : 'booking_submit') : 'booking_login'] ?></button>
+                <button class="btn btn-primary btn-booking stay-booking-submit" type="submit"><?= $lang[$user ? ($quoteReview ? 'booking_quote_confirm' : 'booking_submit') : 'booking_login'] ?></button>
             </form>
             <script src="<?= $asset('assets/js/booking.js') ?>" defer></script>
         <?php endif; ?>

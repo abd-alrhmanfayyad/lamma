@@ -67,8 +67,8 @@ class StripeSandbox
             // Apple Pay and Google Pay can only be turned off in the Stripe Dashboard.
             'allowed_payment_method_types' => ['card'],
             'wallet_options' => ['link' => ['display' => 'never']],
-            // The same red as the button on our payment page.
-            'branding_settings' => ['display_name' => 'Lamma', 'button_color' => '#b52b20', 'border_style' => 'rounded'],
+            // Stripe's page cannot read our CSS, so this must match --button in assets/css/style.css.
+            'branding_settings' => ['display_name' => 'Lamma', 'button_color' => '#ff922b', 'border_style' => 'rounded'],
             // Always charge in USD, not in the currency of the guest's country.
             'adaptive_pricing' => ['enabled' => 'false'],
             'line_items' => [[

@@ -131,7 +131,7 @@ require __DIR__ . '/../includes/layout/header.php';
                                           onsubmit="return confirm(this.dataset.confirm)">
                                         <input type="hidden" name="csrf" value="<?= escapeHtml($_SESSION['csrf']) ?>">
                                         <input type="hidden" name="reservation_id" value="<?= $id ?>">
-                                        <button class="admin-delete"
+                                        <button class="btn btn-danger"
                                                 aria-label="<?= escapeHtml($lang['admin_booking_cancel'] . ' #' . $id) ?>"><?= $lang['admin_booking_cancel'] ?></button>
                                     </form>
                                 <?php endif; ?>

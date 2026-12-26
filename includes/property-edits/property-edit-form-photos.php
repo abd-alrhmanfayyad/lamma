@@ -47,6 +47,6 @@ if (empty($propertyEditForm)) { return; } ?>
     <span><?= $lang['pick_photos'] ?></span>
 </label>
 <?php /* Let the host add photos before filling out the rest of the form. */ ?>
-<button class="edit-stage-photos" type="submit" name="edit_action" value="photos" formnovalidate>
+<button class="btn btn-primary edit-stage-photos" type="submit" name="edit_action" value="photos" formnovalidate>
     <?= $lang['edit_add_photos'] ?>
 </button>

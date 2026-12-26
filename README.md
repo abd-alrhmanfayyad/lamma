@@ -100,6 +100,37 @@ These instructions assume XAMPP on Windows, PHP 8.2, and MariaDB 10.11.
 
 The [Ubuntu guide](docs/deploy-ubuntu.md) puts Lamma on a public server. The root `.htaccess` file hides the private folders there and on XAMPP. When `demo` is on in `config/site.local.php`, the site asks search engines not to list it and locks the name, phone number and password of the shared demo accounts.
 
+## Colours
+
+Every colour of a button or a link comes from one place: the variables at the top of `assets/css/style.css`. Each variable has a light value in `:root` and a dark value in `[data-theme="dark"]`.
+
+| Variable | What it does |
+| --- | --- |
+| `--button` | Fills a main button, the letter beside the user's name and the revenue card |
+| `--button-hover` | Fills a main button under the mouse |
+| `--button-text` | The text on a main button |
+| `--danger-button` | The border and text of a dangerous button |
+| `--link` | Links to another page, small icons, a selected choice and the keyboard focus ring |
+| `--coral` | Decoration only, such as chart bars and the edge of a notice. Never text |
+| `--error-text`, `--error-border`, `--error-bg` | Error messages. They stay red |
+
+Every page uses the same three shapes:
+
+| The user wants to | Shape | Write |
+| --- | --- | --- |
+| Do the main action: search, book, pay, save, sign up | A filled button | `class="btn btn-primary"` |
+| Do something dangerous: delete, block, cancel a booking, reject, remove | A button with a border and no fill, at least 44px high | `class="btn btn-danger"` and a confirmation message |
+| Go to another page | A text link | A normal link in `--link` |
+
+Something that changes data never looks like a link. A link that only opens a page never looks like a dangerous button.
+
+**To change a colour,** change its light value and its dark value in `style.css`. Nothing else is needed, except for these copies that cannot read the CSS:
+
+- `button_color` in `classes/payments/StripeSandbox.php` must match the light `--button`, because Stripe shows its own payment page.
+- The house in `assets/images/lamma.svg` has the same orange. The browser tab uses this file too.
+
+To make dangerous buttons red, set `--danger-button` to `#b52b20` in light mode and `#ff887b` in dark mode. Keep a contrast of at least 4.5 between a text and its background.
+
 ## Bootstrap layout
 
 The shared header loads a local Bootstrap 5.3.8 CSS build before the site styles. The compiled file is included, so the site runs without Node.js or a CDN. Bootstrap provides the page container, responsive CSS Grid, navigation visibility, layout utilities and UI components. Lamma keeps its own typography, colors and JavaScript.
@@ -116,12 +147,13 @@ The shared header loads a local Bootstrap 5.3.8 CSS build before the site styles
 | Bootstrap class | Examples in Lamma |
 | --- | --- |
 | `btn`, `btn-primary` | Search, sign-in, host actions and admin decisions |
+| `btn`, `btn-danger` | Delete, block, cancel, reject and remove. [Colours](#colours) explains the button shapes |
 | `card` | Property cards, account panels, dashboard metrics, reservations and payment summaries |
 | `form-control`, `form-select` | Account fields, property forms, payments and cancellation forms |
 | `alert`, `badge` | Listing notices, review feedback and reservation statuses |
 | `table` | Side-by-side comparison of a published property and a proposed edit |
 
-The Sass entry point sets shared component defaults. Site styles use Bootstrap CSS variables for variations such as the `btn-booking` button and the status badges. Native date and time pickers, dialogs and existing event handlers retain their original behavior. Bootstrap JavaScript and Reboot are excluded.
+The Sass entry point sets shared component defaults. Site styles use Bootstrap CSS variables for variations such as the button colours and the status badges. `btn-booking` only makes a button less round. Native date and time pickers, dialogs and existing event handlers retain their original behavior. Bootstrap JavaScript and Reboot are excluded.
 
 ### Rebuilding Bootstrap
 

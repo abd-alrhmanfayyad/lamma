@@ -54,16 +54,7 @@
 }
 
 .property-edit .edit-stage-photos {
-    min-height: 44px;
     margin-block-start: 10px;
-    padding-inline: 14px;
-    color: var(--link);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font: inherit;
-    font-weight: 700;
-    cursor: pointer;
 }
 
 .property-edit .edit-stage-photos:disabled {

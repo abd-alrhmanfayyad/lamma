@@ -61,7 +61,7 @@ $table-color: var(--text);
 @import "bootstrap/scss/grid";
 @import "bootstrap/scss/utilities";
 
-// Only the primary button needs a color variant. Status colors come from Lamma.
+// No color variants here. The button and status colors are in assets/css/style.css.
 $theme-colors: ();
 @import "bootstrap/scss/buttons";
 @import "bootstrap/scss/card";
@@ -70,13 +70,6 @@ $theme-colors: ();
 @import "bootstrap/scss/tables";
 @import "bootstrap/scss/forms/form-control";
 @import "bootstrap/scss/forms/form-select";
-
-.btn-primary {
-  @include button-variant(#ec4233, #ec4233, white,
-    $hover-background: #d63528, $hover-color: white,
-    $active-background: #d63528, $active-color: white, $disabled-color: white);
-  --bs-btn-focus-box-shadow: none;
-}
 
 // Keep the site width and remove the default container gutters.
 .container {

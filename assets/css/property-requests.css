@@ -2,20 +2,21 @@
     gap: 2px 16px;
     margin-top: 12px;
 }
-.request-actions a, .request-withdraw summary, .request-versions a {
+.request-actions a, .request-versions a {
     min-height: 44px;
     padding-block: 9px;
+    color: var(--link);
     text-decoration: underline;
     text-underline-offset: 4px;
     font-weight: 700;
 }
-.request-actions .edit-main, .request-versions a {
+.request-versions a {
     padding-inline: 14px;
     border-radius: 12px;
     background: var(--soft);
     text-decoration: none;
 }
-.edit-main, .request-withdraw summary, .request-actions a:hover, .request-versions a:hover { color: var(--link); }
+.request-withdraw { margin-top: 10px; }
 .request-withdraw form, .request-history .edit-reason, .places .edit-reason {
     background: var(--soft);
     border-inline-start: 3px solid var(--link);
@@ -23,7 +24,6 @@
     padding: 12px;
     border-radius: 8px;
 }
-.request-withdraw summary { width: fit-content; }
 .request-history, .places .preview-text { overflow-wrap: anywhere; }
 .request-history .back { margin-bottom: 12px; }
 .request-grid {

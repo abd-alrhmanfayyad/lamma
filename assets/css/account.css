@@ -65,15 +65,7 @@
     min-height: 44px;
     padding: 8px 12px;
 }
-.profile-logout, .profile-submit {
-    min-height: 44px;
-    padding: 8px 15px;
-    border: 1px solid var(--line);
-    border-radius: 10px;
-    font-weight: 700;
-}
-.profile-logout { background: #c52230; border-color: transparent; color: white; }
-.profile-logout:hover { background: #a31724; }
+.profile .btn { --bs-btn-padding-x: 15px; --bs-btn-padding-y: 8px; }
 /* Leave room for the eye button at the end of the field. */
 [dir="rtl"] .profile-password input { padding-left: 48px; }
 [dir="ltr"] .profile-password input { padding-right: 48px; }
@@ -91,8 +83,6 @@
 }
 .profile-password button:hover { color: var(--text); }
 .profile-password input[type="password"] ~ button .eye-slash { display: none; }
-.profile-submit { border-color: transparent; background: #bc362a; color: #fff; }
-.profile-submit:hover { background: #a72b20; }
 .profile-success {
     padding: 10px 12px;
     border: 1px solid #36764e;
@@ -109,5 +99,5 @@
 }
 @media (max-width: 680px) {
     .profile-layout { grid-template-columns: minmax(0, 1fr); }
-    .profile-submit { width: 100%; }
+    .profile .btn-primary { width: 100%; }
 }

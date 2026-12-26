@@ -1,13 +1,4 @@
-:root {
-    --error-border: #c02a36;
-    --error-text: #951824;
-    --error-bg: #fff0f1;
-}
-[data-theme="dark"] {
-    --error-border: #ff7d85;
-    --error-text: #ffccd0;
-    --error-bg: #421f26;
-}
+/* The error colors are in style.css with the other colors. */
 /* Only draw the alert box when it has a visible message. */
 body [role="alert"]:not(:empty) {
     display: block;

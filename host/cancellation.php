@@ -159,7 +159,7 @@ require __DIR__ . '/../includes/layout/host-sidebar.php';
                         <?= $lang['host_cancel_confirm_check'] ?>
                     </label>
                     <div class="host-payment-buttons d-grid">
-                        <button class="btn btn-primary" type="submit" name="action" value="cancel"><?= $lang['host_cancel_confirm'] ?></button>
+                        <button class="btn btn-danger" type="submit" name="action" value="cancel"><?= $lang['host_cancel_confirm'] ?></button>
                         <button class="host-payment-secondary" type="submit" name="action" value="edit" formnovalidate><?= $lang['host_collection_edit'] ?></button>
                     </div>
                 </form>

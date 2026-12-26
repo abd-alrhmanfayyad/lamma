@@ -90,8 +90,10 @@
     color: var(--link);
 }
 .notification-action { color: var(--link); }
+/* Marking a notification changes data, so these icons do not have the color of a link. */
 .notification-action:is([data-mark-all], .notification-toggle) {
     position: relative;
+    color: var(--text);
     display: grid;
     place-items: center;
     flex: 0 0 44px;

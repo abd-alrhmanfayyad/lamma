@@ -60,7 +60,7 @@
 .listing input[type="checkbox"] {
     width: 19px;
     height: 19px;
-    accent-color: var(--coral);
+    accent-color: var(--link);
     flex-shrink: 0;
     margin: 0;
 }
@@ -71,7 +71,7 @@
 }
 .amenities label, .rate > label { min-height: 44px; cursor: pointer; }
 /* Highlight the whole option when its checkbox is selected. */
-.amenities label:has(:checked), .rate:has(:checked) { border-color: var(--coral); }
+.amenities label:has(:checked), .rate:has(:checked) { border-color: var(--link); }
 .rate { margin-bottom: 15px; }
 .rate-inputs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .deposit { display: block; max-width: 210px; }
@@ -145,11 +145,10 @@
 .no-photo { display: grid; place-items: center; background: var(--soft); color: var(--muted); }
 .no-photo .icon { width: 44px; height: 44px; }
 .status { --bs-badge-border-radius: 20px; --bs-badge-padding-x: 12px; --bs-badge-font-size: 15px; background: var(--soft); }
-.pending { color: #76450a; background: #fff0cc; }
+.pending { color: var(--pending-text); background: var(--pending-back); }
 .approved { color: #07563f; background: #d8f6e9; }
 .rejected { color: var(--cancelled-text); background: var(--cancelled-back); }
-/* In dark mode listings use the same yellow and green as bookings. */
-[data-theme="dark"] .pending { color: var(--pending-text); background: var(--pending-back); }
+/* In dark mode listings use the same green as bookings. */
 [data-theme="dark"] .approved { color: var(--confirmed-text); background: var(--confirmed-back); }
 
 /* Admin listing review */
@@ -174,8 +173,6 @@
     font: inherit;
     resize: vertical;
 }
-.review-reject { border: 1px solid var(--link); border-radius: 24px; color: var(--link); font-weight: 700; }
-.review-reject:hover { background: var(--soft); }
 @media (max-width: 850px) {
     .listing { display: block; }
     .preview { display: none; }

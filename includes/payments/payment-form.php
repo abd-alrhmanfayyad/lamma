@@ -54,7 +54,7 @@ $balances = ['deposit' => displayAmount($summary['deposit_remaining']), 'full' =
         </dl>
         <p class="payment-small"><?= $lang['payment_usd_note'] ?></p>
         <?php if ($gateway->configured()): ?>
-            <button class="btn btn-booking payment-button" type="submit"><?= $lang[$lockedType ? 'payment_recheck' : 'payment_gateway'] ?></button>
+            <button class="btn btn-primary btn-booking payment-button" type="submit"><?= $lang[$lockedType ? 'payment_recheck' : 'payment_gateway'] ?></button>
         <?php else: ?>
             <p role="status"><?= $lang['payment_setup'] ?></p>
         <?php endif; ?>

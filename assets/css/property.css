@@ -48,7 +48,7 @@
     inset-inline-end: 14px;
     padding: 8px 14px;
     background: var(--surface);
-    color: var(--text);
+    color: var(--link);
     border: 1px solid var(--line);
     border-radius: 10px;
     box-shadow: var(--shadow);
@@ -124,7 +124,7 @@
 .stay-booking-details { display: grid; margin: 0; gap: 8px; }
 .stay-booking-details div { display: flex; gap: 4px 12px; justify-content: space-between; flex-wrap: wrap; }
 .stay-booking-details dd { margin: 0; font-weight: 700; }
-.stay-booking-error, .stay-status { color: var(--link); font-weight: 700; }
+.stay-booking-error, .stay-expired { color: var(--error-text); font-weight: 700; }
 .stay-payment-link { display: block; text-align: center; margin-block: 12px; text-decoration: none; }
 .stay-booking-submit {
     --bs-btn-padding-x: 12px;
@@ -207,7 +207,7 @@
     text-underline-offset: 3px;
 }
 .stay-calendar-message { margin: 0; color: var(--muted); font-size: 14px; }
-.stay-calendar-message[role="alert"] { color: var(--link); font-weight: 700; }
+.stay-calendar-message[role="alert"] { color: var(--error-text); font-weight: 700; }
 /* Put the booking form above the description on small screens. */
 @media (max-width: 720px) {
     .stay-layout { grid-template-columns: 1fr; gap: 8px; margin-top: 22px; }

@@ -81,8 +81,19 @@
     font-size: 15px;
     font-weight: 700;
 }
-.map-switch button[aria-pressed="true"] { background: #c23428; color: #fff; }
-.map-switch button:focus-visible, .map-button:focus-visible { outline: 2px solid var(--link); outline-offset: -2px; }
+/* This dangerous button lies on a satellite photo, so it needs a background to stay readable. */
+.map-clear {
+    --bs-btn-padding-x: 12px;
+    --bs-btn-bg: var(--surface);
+    --bs-btn-hover-bg: var(--surface);
+    --bs-btn-active-bg: var(--surface);
+    --bs-btn-font-size: 15px;
+    --bs-btn-border-radius: 10px;
+}
+.map-switch button[aria-pressed="true"] { background: var(--button); color: var(--button-text); }
+.map-switch button:focus-visible, .map-button:focus-visible, .map-clear:focus-visible { outline: 3px solid var(--link); outline-offset: -3px; }
+/* The focus line is inside the button, and the link color is hard to see there. */
+.map-switch button[aria-pressed="true"]:focus-visible { outline-color: var(--button-text); }
 .map-locate { position: absolute; top: 180px; left: 13px; z-index: 2; display: grid; place-items: center; padding: 0; }
 .map-locate .icon { width: 22px; height: 22px; }
 .picker-map .finger-hint {
