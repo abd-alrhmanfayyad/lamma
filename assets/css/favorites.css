@@ -73,6 +73,21 @@
 }
 .price-alert strong { color: var(--link); }
 .price-alert s { color: var(--muted); margin-inline-end: 6px; }
+/* Hiding an alert is a small action, so this button stays quiet: not orange and not dangerous. */
+.price-alert .btn {
+    --bs-btn-padding-y: 9px;
+    --bs-btn-border-width: 1px;
+    --bs-btn-color: var(--muted);
+    --bs-btn-bg: var(--surface);
+    --bs-btn-border-color: var(--line);
+    --bs-btn-hover-color: var(--text);
+    --bs-btn-hover-bg: var(--surface);
+    --bs-btn-hover-border-color: var(--muted);
+    --bs-btn-active-color: var(--text);
+    --bs-btn-active-bg: var(--surface);
+    --bs-btn-active-border-color: var(--muted);
+    min-height: 44px;
+}
 .mobile-menu a[aria-current="page"] {
     color: var(--link);
     text-decoration: underline;

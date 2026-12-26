@@ -67,7 +67,7 @@ if ($currentUser && !isset($notificationText)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= escapeHtml($pageTitle) ?> | <?= $lang['site_title'] ?></title>
-    <link rel="icon" href="<?= $base ?>assets/images/lamma.svg">
+    <link rel="icon" href="<?= $asset('assets/images/lamma.svg') ?>">
     <script src="<?= $asset('assets/js/theme.js') ?>"></script>
     <link rel="stylesheet" href="<?= $asset('assets/vendor/bootstrap/bootstrap.min.css') ?>">
     <link rel="stylesheet" href="<?= $asset('assets/css/style.css') ?>">
@@ -135,7 +135,7 @@ if ($currentUser && !isset($notificationText)) {
 <body>
 <header class="navbar container <?= $hostPanel ? 'host-navbar' : '' ?>">
     <a class="brand" href="<?= $base . $brandPage ?>?lang=<?= $locale ?>" aria-label="<?= $lang[$hostPanel ? 'host_dashboard' : 'home'] ?>"<?= $pageState($brandPage) ?>>
-        <img src="<?= $base ?>assets/images/lamma.svg" width="52" height="46" alt="">
+        <img src="<?= $asset('assets/images/lamma.svg') ?>" width="52" height="46" alt="">
         <?= $lang['site_title'] ?>
     </a>
 
